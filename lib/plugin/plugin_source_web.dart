@@ -1,5 +1,6 @@
 import '../music/models.dart';
 import '../music/source.dart';
+import 'diagnostics.dart';
 import 'manifest.dart';
 
 typedef PluginAsk = Future<Object?> Function(
@@ -8,10 +9,13 @@ typedef PluginAsk = Future<Object?> Function(
   Map<String, Object?> args,
 );
 
+typedef PluginClosing = void Function(PluginSource source);
+
 class PluginSource extends Source {
   PluginSource._();
 
   static PluginAsk? onAsk;
+  static PluginClosing? onClosing;
   static String language = 'en';
 
   String get dir => '';
@@ -31,6 +35,8 @@ class PluginSource extends Source {
   Account? get cachedAccount => null;
   void Function()? onStop;
   void Function(PluginSource)? onStopped;
+  void Function(String level, String msg)? onLog;
+  void Function(PluginCallTrace trace)? onTrace;
 
   String tr(String s) => s;
   void setLanguage(String tag) {}
@@ -61,6 +67,7 @@ Future<List<PluginSource>> startPlugins(
   Set<String> disabled = const {},
   Map<String, PluginManifest>? skipped,
   Map<String, String>? failed,
+  Map<String, String>? failedDetails,
   List<String>? appearanceDirs,
   String? appVersion,
   void Function(String id, String level, String msg)? onLog,

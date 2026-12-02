@@ -34,13 +34,28 @@ class WebUiServer {
   final String? webDirOverride;
 
   HttpServer? _http;
+  HttpClient? _proxyClient;
   WebUiConfig _config = const WebUiConfig();
   final Set<WebSocket> _wsClients = {};
   String? _error;
   bool _listeningState = false;
   Timer? _posBroadcast;
+  Timer? _stateDebounce;
+  String? _lastStateJson;
   List<String> _lanAddresses = const [];
   String? _resolvedWebDir;
+
+  // Short-lived cache for resolved stream URLs so repeated HTTP Range requests
+  // from <audio> don't re-invoke plugin/source stream() on every chunk.
+  final Map<String, ({m.AudioStream stream, DateTime expiresAt})> _streamCache =
+      {};
+  static const _streamCacheTtl = Duration(seconds: 60);
+  static const _streamCacheMax = 64;
+
+  // In-memory gzip cache for large static bundle assets (main.dart.js, wasm, etc.)
+  // keyed by file path so repeated LAN loads avoid re-compressing multi-MB files.
+  final Map<String, ({String etag, List<int> bytes})> _gzipCache = {};
+  static const _gzipMaxFileBytes = 16 * 1024 * 1024;
 
   WebUiConfig get config => _config;
   bool get running => _http != null;
@@ -115,6 +130,13 @@ class WebUiServer {
   Future<void> stop({bool notify = true}) async {
     _posBroadcast?.cancel();
     _posBroadcast = null;
+    _stateDebounce?.cancel();
+    _stateDebounce = null;
+    _lastStateJson = null;
+    _streamCache.clear();
+    _gzipCache.clear();
+    _proxyClient?.close(force: true);
+    _proxyClient = null;
     if (_listeningState) {
       app.removeListener(_onAppStateChanged);
       _listeningState = false;
@@ -135,11 +157,21 @@ class WebUiServer {
 
   void _onAppStateChanged() {
     if (_wsClients.isEmpty) return;
-    _broadcast({'type': 'state', 'data': _playbackSnapshot()});
+    if (_stateDebounce?.isActive ?? false) return;
+    _stateDebounce = Timer(const Duration(milliseconds: 50), () {
+      if (_wsClients.isEmpty) return;
+      final text = jsonEncode({'type': 'state', 'data': _playbackSnapshot()});
+      if (text == _lastStateJson) return;
+      _lastStateJson = text;
+      _broadcastText(text);
+    });
   }
 
   void _broadcast(Map<String, Object?> payload) {
-    final text = jsonEncode(payload);
+    _broadcastText(jsonEncode(payload));
+  }
+
+  void _broadcastText(String text) {
     for (final ws in _wsClients.toList()) {
       try {
         ws.add(text);
@@ -297,7 +329,9 @@ class WebUiServer {
     final ws = await WebSocketTransformer.upgrade(req);
     _wsClients.add(ws);
     onStatusChanged?.call();
-    ws.add(jsonEncode({'type': 'state', 'data': _playbackSnapshot()}));
+    final initial = jsonEncode({'type': 'state', 'data': _playbackSnapshot()});
+    _lastStateJson = initial;
+    ws.add(initial);
     ws.listen(
       (_) {},
       onDone: () {
@@ -559,6 +593,41 @@ class WebUiServer {
     }
   }
 
+  HttpClient _ensureProxyClient() {
+    final existing = _proxyClient;
+    if (existing != null) return existing;
+    final c = HttpClient()
+      ..userAgent = 'YesPlayMusic'
+      ..connectionTimeout = const Duration(seconds: 15)
+      ..idleTimeout = const Duration(seconds: 30);
+    final proxy = systemProxy();
+    if (proxy != null) c.findProxy = proxy.findProxy;
+    _proxyClient = c;
+    return c;
+  }
+
+  Future<m.AudioStream> _resolveStream(
+    Source s,
+    String sourceId,
+    String trackId,
+    String quality,
+  ) async {
+    final key = '$sourceId\x00$trackId\x00$quality';
+    final now = DateTime.now();
+    final cached = _streamCache[key];
+    if (cached != null && now.isBefore(cached.expiresAt)) {
+      return cached.stream;
+    }
+    final stream = await s.stream(trackId, quality: quality);
+    if (stream.url.isNotEmpty) {
+      if (_streamCache.length >= _streamCacheMax) {
+        _streamCache.remove(_streamCache.keys.first);
+      }
+      _streamCache[key] = (stream: stream, expiresAt: now.add(_streamCacheTtl));
+    }
+    return stream;
+  }
+
   Future<void> _handleStreamProxy(HttpRequest req) async {
     final sourceId = req.uri.queryParameters['source'] ?? '';
     final trackId = req.uri.queryParameters['id'] ?? '';
@@ -570,7 +639,7 @@ class WebUiServer {
       return;
     }
 
-    final stream = await s.stream(trackId, quality: quality);
+    final stream = await _resolveStream(s, sourceId, trackId, quality);
     final url = stream.url;
     if (url.isEmpty) {
       req.response.statusCode = HttpStatus.notFound;
@@ -587,38 +656,32 @@ class WebUiServer {
       return;
     }
 
-    // Remote HTTP(S) audio stream: proxy with Range & custom headers
-    final client = HttpClient()..userAgent = 'YesPlayMusic';
-    final proxy = systemProxy();
-    if (proxy != null) client.findProxy = proxy.findProxy;
-    try {
-      final upstreamReq = await client.getUrl(Uri.parse(url));
-      stream.headers.forEach((k, v) => upstreamReq.headers.set(k, v));
-      final range = req.headers.value(HttpHeaders.rangeHeader);
-      if (range != null) {
-        upstreamReq.headers.set(HttpHeaders.rangeHeader, range);
-      }
-      final upstreamRes = await upstreamReq.close();
-      req.response.statusCode = upstreamRes.statusCode;
-      req.response.headers.set(
-        HttpHeaders.contentTypeHeader,
-        upstreamRes.headers.value(HttpHeaders.contentTypeHeader) ??
-            _audioMime(stream.type, url),
-      );
-      req.response.headers.set(HttpHeaders.acceptRangesHeader, 'bytes');
-      final contentRange = upstreamRes.headers.value(
-        HttpHeaders.contentRangeHeader,
-      );
-      if (contentRange != null) {
-        req.response.headers.set(HttpHeaders.contentRangeHeader, contentRange);
-      }
-      if (upstreamRes.contentLength >= 0) {
-        req.response.contentLength = upstreamRes.contentLength;
-      }
-      await upstreamRes.pipe(req.response);
-    } finally {
-      client.close(force: true);
+    // Remote HTTP(S) audio stream: proxy with Range & custom headers via pooled HttpClient.
+    final client = _ensureProxyClient();
+    final upstreamReq = await client.getUrl(Uri.parse(url));
+    stream.headers.forEach((k, v) => upstreamReq.headers.set(k, v));
+    final range = req.headers.value(HttpHeaders.rangeHeader);
+    if (range != null) {
+      upstreamReq.headers.set(HttpHeaders.rangeHeader, range);
     }
+    final upstreamRes = await upstreamReq.close();
+    req.response.statusCode = upstreamRes.statusCode;
+    req.response.headers.set(
+      HttpHeaders.contentTypeHeader,
+      upstreamRes.headers.value(HttpHeaders.contentTypeHeader) ??
+          _audioMime(stream.type, url),
+    );
+    req.response.headers.set(HttpHeaders.acceptRangesHeader, 'bytes');
+    final contentRange = upstreamRes.headers.value(
+      HttpHeaders.contentRangeHeader,
+    );
+    if (contentRange != null) {
+      req.response.headers.set(HttpHeaders.contentRangeHeader, contentRange);
+    }
+    if (upstreamRes.contentLength >= 0) {
+      req.response.contentLength = upstreamRes.contentLength;
+    }
+    await upstreamRes.pipe(req.response);
   }
 
   Future<void> _serveFileWithRange(
@@ -676,14 +739,23 @@ class WebUiServer {
         await req.response.close();
         return;
       }
-      req.response.headers.set(
-        HttpHeaders.contentTypeHeader,
-        _guessImageMime(bytes),
-      );
+      final etag =
+          '"${raw.hashCode.toRadixString(16)}-${bytes.length.toRadixString(16)}"';
+      req.response.headers.set(HttpHeaders.etagHeader, etag);
       req.response.headers.set(
         HttpHeaders.cacheControlHeader,
         'public, max-age=86400',
       );
+      if (_matchesEtag(req, etag)) {
+        req.response.statusCode = HttpStatus.notModified;
+        await req.response.close();
+        return;
+      }
+      req.response.headers.set(
+        HttpHeaders.contentTypeHeader,
+        _guessImageMime(bytes),
+      );
+      req.response.contentLength = bytes.length;
       req.response.add(bytes);
       await req.response.close();
       return;
@@ -698,15 +770,25 @@ class WebUiServer {
       await req.response.close();
       return;
     }
+    final stat = await file.stat();
+    final etag =
+        '"${stat.size.toRadixString(16)}-${stat.modified.millisecondsSinceEpoch.toRadixString(16)}"';
+    req.response.headers.set(HttpHeaders.etagHeader, etag);
+    req.response.headers.set(
+      HttpHeaders.cacheControlHeader,
+      'public, max-age=86400',
+    );
+    if (_matchesEtag(req, etag)) {
+      req.response.statusCode = HttpStatus.notModified;
+      await req.response.close();
+      return;
+    }
     final bytes = await file.readAsBytes();
     req.response.headers.set(
       HttpHeaders.contentTypeHeader,
       _guessImageMime(bytes),
     );
-    req.response.headers.set(
-      HttpHeaders.cacheControlHeader,
-      'public, max-age=86400',
-    );
+    req.response.contentLength = bytes.length;
     req.response.add(bytes);
     await req.response.close();
   }
@@ -821,11 +903,93 @@ class WebUiServer {
       return;
     }
 
+    final stat = await file.stat();
+    final modifiedUtc = stat.modified.toUtc();
+    final etag =
+        '"${stat.size.toRadixString(16)}-${stat.modified.millisecondsSinceEpoch.toRadixString(16)}"';
+    final name = p.basename(file.path);
+    final isEntrypoint =
+        name == 'index.html' ||
+        name == 'flutter_bootstrap.js' ||
+        name == 'flutter_service_worker.js' ||
+        name == 'version.json' ||
+        name == 'manifest.json';
+
+    req.response.headers.set(HttpHeaders.etagHeader, etag);
     req.response.headers.set(
-      HttpHeaders.contentTypeHeader,
-      _staticMime(file.path),
+      HttpHeaders.lastModifiedHeader,
+      HttpDate.format(modifiedUtc),
     );
+    req.response.headers.set(
+      HttpHeaders.cacheControlHeader,
+      isEntrypoint ? 'no-cache' : 'public, max-age=86400',
+    );
+
+    if (_matchesEtag(req, etag) || _notModifiedSince(req, modifiedUtc)) {
+      req.response.statusCode = HttpStatus.notModified;
+      await req.response.close();
+      return;
+    }
+
+    final mime = _staticMime(file.path);
+    req.response.headers.set(HttpHeaders.contentTypeHeader, mime);
+
+    if (_acceptsGzip(req) &&
+        _isCompressibleMime(mime) &&
+        stat.size >= 1024 &&
+        stat.size <= _gzipMaxFileBytes) {
+      var cached = _gzipCache[file.path];
+      if (cached == null || cached.etag != etag) {
+        final raw = await file.readAsBytes();
+        final gz = gzip.encode(raw);
+        cached = (etag: etag, bytes: gz);
+        _gzipCache[file.path] = cached;
+      }
+      req.response.headers.set(HttpHeaders.contentEncodingHeader, 'gzip');
+      req.response.headers.set(HttpHeaders.varyHeader, 'Accept-Encoding');
+      req.response.contentLength = cached.bytes.length;
+      req.response.add(cached.bytes);
+      await req.response.close();
+      return;
+    }
+
+    req.response.contentLength = stat.size;
     await file.openRead().pipe(req.response);
+  }
+
+  static bool _acceptsGzip(HttpRequest req) {
+    final ae = req.headers.value(HttpHeaders.acceptEncodingHeader);
+    return ae != null && ae.toLowerCase().contains('gzip');
+  }
+
+  static bool _isCompressibleMime(String mime) =>
+      mime.startsWith('text/') ||
+      mime.startsWith('application/javascript') ||
+      mime.startsWith('application/json') ||
+      mime == 'application/wasm' ||
+      mime == 'image/svg+xml';
+
+  static bool _matchesEtag(HttpRequest req, String etag) {
+    final inm = req.headers.value(HttpHeaders.ifNoneMatchHeader);
+    if (inm == null || inm.isEmpty) return false;
+    if (inm.trim() == '*') return true;
+    for (final part in inm.split(',')) {
+      final candidate = part.trim();
+      if (candidate == etag || candidate == 'W/$etag') return true;
+    }
+    return false;
+  }
+
+  static bool _notModifiedSince(HttpRequest req, DateTime modifiedUtc) {
+    final ims = req.headers.value(HttpHeaders.ifModifiedSinceHeader);
+    if (ims == null || ims.isEmpty) return false;
+    try {
+      final parsed = HttpDate.parse(ims);
+      // HTTP-date has 1-second resolution.
+      return !modifiedUtc.isAfter(parsed.add(const Duration(seconds: 1)));
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> _sendJson(
@@ -833,9 +997,19 @@ class WebUiServer {
     Object? body, {
     int status = HttpStatus.ok,
   }) async {
+    final raw = utf8.encode(jsonEncode(body));
     req.response.statusCode = status;
     req.response.headers.contentType = ContentType.json;
-    req.response.write(jsonEncode(body));
+    if (_acceptsGzip(req) && raw.length >= 512) {
+      final gz = gzip.encode(raw);
+      req.response.headers.set(HttpHeaders.contentEncodingHeader, 'gzip');
+      req.response.headers.set(HttpHeaders.varyHeader, 'Accept-Encoding');
+      req.response.contentLength = gz.length;
+      req.response.add(gz);
+    } else {
+      req.response.contentLength = raw.length;
+      req.response.add(raw);
+    }
     await req.response.close();
   }
 

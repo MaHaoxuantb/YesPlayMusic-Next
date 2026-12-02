@@ -11,6 +11,7 @@ import 'package:yesplaymusic/webui/webui_server.dart';
 class _FakeSource extends Source {
   _FakeSource(this.audioFile);
   final File audioFile;
+  int streamCalls = 0;
 
   @override
   SourceInfo get info => const SourceInfo(id: 'fake', name: 'Fake Source');
@@ -42,8 +43,10 @@ class _FakeSource extends Source {
       const Lyrics(lrc: '[00:00.00]Hello world');
 
   @override
-  Future<AudioStream> stream(String id, {String quality = 'high'}) async =>
-      AudioStream(url: audioFile.uri.toString(), type: 'mp3');
+  Future<AudioStream> stream(String id, {String quality = 'high'}) async {
+    streamCalls++;
+    return AudioStream(url: audioFile.uri.toString(), type: 'mp3');
+  }
 }
 
 Future<int> _freePort() async {
@@ -82,9 +85,12 @@ void main() {
         ..writeAsBytesSync(List<int>.generate(100, (i) => i));
       final webDir = Directory('${tmp.path}/web')..createSync();
       File('${webDir.path}/index.html').writeAsStringSync('<html>OK</html>');
+      File('${webDir.path}/main.dart.js')
+          .writeAsStringSync('console.log("yesplaymusic");' * 64);
 
+      final fakeSource = _FakeSource(audioFile);
       final app = AppState(safeMode: true);
-      app.sources.add(_FakeSource(audioFile));
+      app.sources.add(fakeSource);
       app.setSource('fake');
 
       final port = await _freePort();
@@ -126,19 +132,85 @@ void main() {
         final tracks = (opBody['data'] as Map)['tracks'] as List;
         expect((tracks.first as Map)['name'], 'Song for hello');
 
-        // 4. Audio stream proxy with Range header
-        final stReq = await client.getUrl(
-          Uri.parse('http://127.0.0.1:$port/api/stream?source=fake&id=t1'),
+        // 4. Audio stream proxy with Range header + stream URL caching
+        for (final (range, expectedRange, expectedBytes) in [
+          ('bytes=0-9', 'bytes 0-9/100', List<int>.generate(10, (i) => i)),
+          (
+            'bytes=10-19',
+            'bytes 10-19/100',
+            List<int>.generate(10, (i) => i + 10),
+          ),
+        ]) {
+          final stReq = await client.getUrl(
+            Uri.parse('http://127.0.0.1:$port/api/stream?source=fake&id=t1'),
+          );
+          stReq.headers.set(HttpHeaders.rangeHeader, range);
+          final stRes = await stReq.close();
+          expect(stRes.statusCode, 206);
+          expect(
+            stRes.headers.value(HttpHeaders.contentRangeHeader),
+            expectedRange,
+          );
+          final bytes = await stRes.expand((c) => c).toList();
+          expect(bytes, expectedBytes);
+        }
+        expect(fakeSource.streamCalls, 1);
+
+        // 5. Static caching (ETag / 304) and gzip compression
+        final rawClient = HttpClient()..autoUncompress = false;
+        try {
+          final jsReq = await rawClient.getUrl(
+            Uri.parse('http://127.0.0.1:$port/main.dart.js'),
+          );
+          jsReq.headers.set(HttpHeaders.acceptEncodingHeader, 'gzip');
+          final jsRes = await jsReq.close();
+          expect(jsRes.statusCode, 200);
+          expect(
+            jsRes.headers.value(HttpHeaders.cacheControlHeader),
+            'public, max-age=86400',
+          );
+          expect(
+            jsRes.headers.value(HttpHeaders.contentEncodingHeader),
+            'gzip',
+          );
+          final etag = jsRes.headers.value(HttpHeaders.etagHeader);
+          expect(etag, isNotNull);
+          await jsRes.drain<void>();
+        } finally {
+          rawClient.close(force: true);
+        }
+
+        final jsMetaReq = await client.getUrl(
+          Uri.parse('http://127.0.0.1:$port/main.dart.js'),
         );
-        stReq.headers.set(HttpHeaders.rangeHeader, 'bytes=10-19');
-        final stRes = await stReq.close();
-        expect(stRes.statusCode, 206);
+        final jsMetaRes = await jsMetaReq.close();
+        final etag = jsMetaRes.headers.value(HttpHeaders.etagHeader);
+        await jsMetaRes.drain<void>();
+
+        final revalReq = await client.getUrl(
+          Uri.parse('http://127.0.0.1:$port/main.dart.js'),
+        );
+        revalReq.headers.set(HttpHeaders.ifNoneMatchHeader, etag!);
+        final revalRes = await revalReq.close();
+        expect(revalRes.statusCode, 304);
+        await revalRes.drain<void>();
+
         expect(
-          stRes.headers.value(HttpHeaders.contentRangeHeader),
-          'bytes 10-19/100',
+          idxRes.headers.value(HttpHeaders.cacheControlHeader),
+          'no-cache',
         );
-        final bytes = await stRes.expand((c) => c).toList();
-        expect(bytes, List<int>.generate(10, (i) => i + 10));
+
+        // 6. WebSocket deduplicates/debounces unchanged state notifications
+        final ws = await WebSocket.connect('ws://127.0.0.1:$port/api/ws');
+        final received = <String>[];
+        ws.listen((event) => received.add('$event'));
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        expect(received.length, 1); // initial snapshot only
+        app.notifyListeners();
+        app.notifyListeners();
+        await Future<void>.delayed(const Duration(milliseconds: 120));
+        expect(received.length, 1);
+        await ws.close();
       } finally {
         client.close(force: true);
         await srv.stop();

@@ -12,6 +12,8 @@ class PluginPackage {
     this.release = '',
     this.published,
     this.appearance,
+    this.localSource,
+    this.isLocalZip = false,
   });
 
   final String dir;
@@ -23,6 +25,8 @@ class PluginPackage {
   final String source;
   final String release;
   final DateTime? published;
+  final String? localSource;
+  final bool isLocalZip;
 
   String? get blocked => null;
   Future<void> discard() async {}
@@ -46,7 +50,11 @@ class GitHubRef {
 GitHubRef? parseGitHub(String input) => null;
 bool sameOrigin(String a, String b) => false;
 String originLabel(String origin) => origin;
+bool permissionsGrow(PluginManifest current, PluginManifest next) => false;
 bool needsReview(PluginManifest current, PluginManifest next) => false;
+bool isSymlinkPluginDir(String dir) => false;
+bool pluginPathsOverlap(String a, String b) => false;
+Future<void> cleanupPluginTempDirs(String pluginsRoot) async {}
 bool appearanceCapabilitiesGrow(
   AppearanceSummary? current,
   AppearanceSummary? next,
@@ -62,6 +70,12 @@ Future<PluginPackage> fetchPlugin(
 
 Future<PluginPackage> fetchPluginFromFolder(
   String folder, {
+  String? pluginsRoot,
+}) async =>
+    throw InstallError('Plugin installation is only supported on desktop');
+
+Future<PluginPackage> fetchPluginFromZip(
+  String zipPath, {
   String? pluginsRoot,
 }) async =>
     throw InstallError('Plugin installation is only supported on desktop');
