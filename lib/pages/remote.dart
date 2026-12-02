@@ -4,6 +4,7 @@
 // so one generic layout here is shared by all plugins.
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -150,25 +151,36 @@ class Notice extends StatelessWidget {
   final VoidCallback? onAction;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 48),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: tx(text, 15, w: w600, c: P.faint, lines: 4, h: 1.5),
-        ),
-        if (action != null) ...[
-          const SizedBox(height: 16),
-          Btn(
-            label: action!,
-            size: BtnSize.m,
-            kind: BtnKind.secondary,
-            onTap: onAction,
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: tx(
+              text,
+              15,
+              w: w600,
+              c: P.faint,
+              lines: 4,
+              h: 1.5,
+              align: TextAlign.center,
+            ),
           ),
+          if (action != null) ...[
+            const SizedBox(height: 16),
+            Btn(
+              label: action!,
+              size: BtnSize.m,
+              kind: BtnKind.secondary,
+              onTap: onAction,
+            ),
+          ],
         ],
-      ],
+      ),
     ),
   );
 }
@@ -215,33 +227,61 @@ class Art extends StatelessWidget {
 }
 
 /// Page scaffold: scrollable, horizontal margins, room at the bottom for the player bar.
+/// When [center] is given, it is centered vertically in the remaining viewport space.
 class _Scroll extends StatelessWidget {
   const _Scroll({
     required this.children,
+    this.center,
     this.restorationKey = '',
     this.restoreToken,
   });
   final List<Widget> children;
+  final Widget? center;
   final String restorationKey;
   final Object? restoreToken;
 
   @override
   Widget build(BuildContext context) {
-    final body = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: children,
-    );
     const padding = EdgeInsets.fromLTRB(40, 20, 40, 140);
-    return ScrollEdgeFade(
+    Widget scroll(Widget child) => ScrollEdgeFade(
       child: restorationKey.isEmpty
-          ? SingleChildScrollView(padding: padding, child: body)
+          ? SingleChildScrollView(padding: padding, child: child)
           : RestoredSingleChildScrollView(
               store: context.appRead.scrollMemory,
               restorationKey: restorationKey,
               restoreToken: restoreToken,
               padding: padding,
-              child: body,
+              child: child,
             ),
+    );
+    if (center == null) {
+      return scroll(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: children,
+        ),
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, box) => scroll(
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: math.max(0, box.maxHeight - padding.vertical),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: children,
+              ),
+              center!,
+              const SizedBox.shrink(),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -697,20 +737,18 @@ class RemoteHomePage extends StatelessWidget {
     if (s == null && !app.pluginsLoaded) {
       return HomeSkeleton(head: head, layout: app.homeLayout(_key));
     }
-    if (s == null) return _Scroll(children: [...head, _missing(source)]);
+    if (s == null) return _Scroll(center: _missing(source), children: head);
     if (!s.can(discover ? Op.browse : Op.home)) {
       return _Scroll(
-        children: [
-          ...head,
-          Notice(discover ? l.remoteNoDiscover : l.remoteNoHome),
-        ],
+        center: Notice(discover ? l.remoteNoDiscover : l.remoteNoHome),
+        children: head,
       );
     }
     if (discover) return _Discover(source: source, head: head);
     return Loaded<m.Browse>(
       req: DataReq.home(source),
       placeholder: HomeSkeleton(head: head, layout: app.homeLayout(_key)),
-      frame: (n) => _Scroll(children: [...head, n]),
+      frame: (n) => _Scroll(center: n, children: head),
       builder: (context, b) => _BrowseBody(
         source: source,
         layoutKey: _key,
@@ -736,19 +774,26 @@ class _BrowseBody extends StatelessWidget {
   final List<Widget> head;
 
   @override
-  Widget build(BuildContext context) => _Scroll(
-    restorationKey: restorationKey,
-    children: [
-      ...head,
-      ...browseSections(
-        context,
-        source,
-        layoutKey,
-        browse,
-        restorationPrefix: ['home', source],
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final sections = browseSections(
+      context,
+      source,
+      layoutKey,
+      browse,
+      restorationPrefix: ['home', source],
+    );
+    if (sections.length == 1 && sections.first is Notice) {
+      return _Scroll(
+        restorationKey: restorationKey,
+        center: sections.first,
+        children: head,
+      );
+    }
+    return _Scroll(
+      restorationKey: restorationKey,
+      children: [...head, ...sections],
+    );
+  }
 }
 
 /// Page sections; the layout is remembered for the next skeleton. A message when there's no content.
@@ -1021,38 +1066,51 @@ class _DiscoverState extends State<_Discover> {
     }
     final cur = _cur, err = _error;
     final loading = cur == null && err == null;
-    final Widget body;
+    final restorationKey = scrollRestoreKey([
+      'discover',
+      widget.source,
+      _page,
+      'vertical',
+    ]);
     if (err != null) {
-      body = Notice(
-        errorText(err),
-        action: context.l10n.actionRetry,
-        onAction: () => setState(_load),
-      );
-    } else if (cur == null) {
-      body = SkeletonSections(_layoutOf(_layoutKey, _familyKey));
-    } else {
-      body = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: browseSections(
-          context,
-          widget.source,
-          _layoutKey,
-          cur,
-          family: _familyKey,
-          restorationPrefix: ['discover', widget.source, _page],
+      return _Scroll(
+        restorationKey: restorationKey,
+        restoreToken: 'error',
+        center: Notice(
+          errorText(err),
+          action: context.l10n.actionRetry,
+          onAction: () => setState(_load),
         ),
+        children: [...widget.head, _bars(loading)],
       );
     }
+    final List<Widget>? sections = cur == null
+        ? null
+        : browseSections(
+            context,
+            widget.source,
+            _layoutKey,
+            cur,
+            family: _familyKey,
+            restorationPrefix: ['discover', widget.source, _page],
+          );
+    if (sections != null && sections.length == 1 && sections.first is Notice) {
+      return _Scroll(
+        restorationKey: restorationKey,
+        restoreToken: identityHashCode(cur),
+        center: sections.first,
+        children: [...widget.head, _bars(loading)],
+      );
+    }
+    final body = sections == null
+        ? SkeletonSections(_layoutOf(_layoutKey, _familyKey))
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: sections,
+          );
     return _Scroll(
-      restorationKey: scrollRestoreKey([
-        'discover',
-        widget.source,
-        _page,
-        'vertical',
-      ]),
-      restoreToken: cur != null
-          ? identityHashCode(cur)
-          : (err != null ? 'error' : 'loading'),
+      restorationKey: restorationKey,
+      restoreToken: cur != null ? identityHashCode(cur) : 'loading',
       children: [
         ...widget.head,
         _bars(loading),
@@ -1062,7 +1120,7 @@ class _DiscoverState extends State<_Discover> {
           layoutBuilder: (cur, prev) =>
               Stack(alignment: Alignment.topLeft, children: [...prev, ?cur]),
           child: KeyedSubtree(
-            key: ValueKey(cur != null ? _cacheKey : (err != null ? 2 : 0)),
+            key: ValueKey(cur != null ? _cacheKey : 0),
             child: body,
           ),
         ),
@@ -1524,10 +1582,8 @@ class RemoteAlbumPage extends StatelessWidget {
     final s = _src(context, source);
     if (s == null) {
       return _Scroll(
-        children: [
-          BackBtn(onTap: app.back),
-          _missing(source),
-        ],
+        center: _missing(source),
+        children: [BackBtn(onTap: app.back)],
       );
     }
     return Loaded<m.AlbumPage>(
@@ -1550,10 +1606,8 @@ class RemoteArtistPage extends StatelessWidget {
     final s = _src(context, source);
     if (s == null) {
       return _Scroll(
-        children: [
-          BackBtn(onTap: app.back),
-          _missing(source),
-        ],
+        center: _missing(source),
+        children: [BackBtn(onTap: app.back)],
       );
     }
     // The same artist page as the design (final · artist page)
@@ -1656,10 +1710,8 @@ class RemotePlaylistPage extends StatelessWidget {
     final s = _src(context, source);
     if (s == null) {
       return _Scroll(
-        children: [
-          BackBtn(onTap: app.back),
-          _missing(source),
-        ],
+        center: _missing(source),
+        children: [BackBtn(onTap: app.back)],
       );
     }
     final key = AppState.playlistKey(source, id);

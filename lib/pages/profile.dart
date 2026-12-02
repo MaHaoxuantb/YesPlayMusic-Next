@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../cache/requests.dart';
@@ -34,8 +36,32 @@ class ProfilePage extends StatelessWidget {
         ),
       ),
     );
+    Widget noticePage(Widget notice) => LayoutBuilder(
+      builder: (context, box) => ScrollEdgeFade(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(40, 20, 40, 140),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: math.max(0, box.maxHeight - 160),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: BackBtn(onTap: app.back),
+                ),
+                notice,
+                const SizedBox.shrink(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
     if (s == null || !s.can(Op.profile)) {
-      return page([
+      return noticePage(
         Notice(
           s == null
               ? l.profileLocalUnsupported
@@ -43,10 +69,10 @@ class ProfilePage extends StatelessWidget {
           action: l.actionManageSources,
           onAction: () => openPluginSettings(app),
         ),
-      ]);
+      );
     }
     if (app.accounts[s.id] == null && s.can(Op.signIn)) {
-      return page([
+      return noticePage(
         Notice(
           l.profileSignInHint(s.info.name),
           action: app.signingIn.contains(s.id)
@@ -54,12 +80,12 @@ class ProfilePage extends StatelessWidget {
               : l.actionSignIn,
           onAction: () => app.signIn(s),
         ),
-      ]);
+      );
     }
     return Loaded<m.Profile>(
       req: DataReq.profile(s.id),
-      placeholder: page([Notice(l.stateLoading)]),
-      frame: (n) => page([n]),
+      placeholder: noticePage(Notice(l.stateLoading)),
+      frame: noticePage,
       builder: (context, p) => page([
         const SizedBox(height: 24),
         FadeIn(

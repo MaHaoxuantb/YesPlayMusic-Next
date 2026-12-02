@@ -12,7 +12,7 @@ import '../ui.dart';
 import 'common.dart';
 import 'library.dart' show HeartSmall;
 import 'links.dart';
-import 'remote.dart' show errorText;
+import 'remote.dart' show Notice, errorText;
 
 /// Active search tab kept across pages; null means "All".
 m.SearchKind? _selectedKind;
@@ -232,10 +232,7 @@ class _SearchResultsState extends State<SearchResults> {
       return const Align(alignment: Alignment(0, -0.25), child: Spinner());
     }
     if (_error != null) {
-      return Padding(
-        padding: const EdgeInsets.only(top: 40),
-        child: tx(errorText(_error!), 15, w: w600, c: P.faint),
-      );
+      return Notice(errorText(_error!));
     }
     final l = context.l10n;
     final kinds = _supportedKinds();
