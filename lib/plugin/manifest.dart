@@ -14,6 +14,7 @@
 // permissions.process lists programs host.spawn may start (see process.dart); true equals ["*"].
 // The user must also allow this plugin to run programs in settings.
 // permissions.ipc lists local channels host.ipc may connect to (see ipc.dart), e.g. "discord-ipc-*".
+// permissions.player lists read-only player APIs the plugin may use: "state" and/or "lyrics".
 
 import 'dart:convert';
 
@@ -35,6 +36,7 @@ class PluginManifest {
     this.network = const [],
     this.process = const [],
     this.ipc = const [],
+    this.player = const [],
     this.description = '',
     this.author = '',
     this.icon = '',
@@ -54,6 +56,10 @@ class PluginManifest {
   final String appearance;
   final String minAppVersion;
   final List<String> network, process, ipc;
+
+  /// Read-only player access: `state` allows host.player.current(), `lyrics` host.player.lyrics()
+  /// and the lyricsChanged event.
+  final List<String> player;
 
   /// A sentence or two of description and the author, shown on the plugin card; both optional.
   final String description, author;
@@ -148,6 +154,22 @@ class PluginManifest {
               if (x is String) x,
           ]
         : const [];
+    List<String> player(Object? v) {
+      if (v == null) return const [];
+      const valid = {'state', 'lyrics'};
+      if (v is! List) {
+        throw FormatException(L.pluginErrManifestPlayer('$v'));
+      }
+      final out = <String>[];
+      for (final x in v) {
+        if (x is! String || !valid.contains(x)) {
+          throw FormatException(L.pluginErrManifestPlayer('$x'));
+        }
+        if (!out.contains(x)) out.add(x);
+      }
+      return out;
+    }
+
     return PluginManifest(
       info: info,
       kind: kind,
@@ -165,6 +187,9 @@ class PluginManifest {
           ? const ['*']
           : strings(perms['process']),
       ipc: kind == PluginKind.appearance ? const [] : strings(perms['ipc']),
+      player: kind == PluginKind.appearance
+          ? const []
+          : player(perms['player']),
       description: j['description'] is String
           ? (j['description'] as String).trim()
           : '',

@@ -43,7 +43,7 @@ Future<void> main(List<String> args) async {
   await initializeDateFormatting();
   // Hydrate previously extracted cover colors from disk so cached covers hit synchronously on launch.
   CoverColors.instance.initDiskCache(
-    p.join(AppState.supportDir(), 'cache', 'cover_colors.json'),
+    p.join(AppState.resolvedCacheRoot(), 'cover_colors.json'),
   );
   // Precompute the dominant color of every cover (48×48 thumbnails, tens of ms) so pages get colors synchronously without flicker
   final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
@@ -117,6 +117,10 @@ class _YesPlayMusicState extends State<YesPlayMusic>
           onTimeout: () {},
         );
         await _globalKeys.detach();
+        await state.flushPlayerState().timeout(
+          const Duration(seconds: 2),
+          onTimeout: () {},
+        );
         await Analytics.instance.flush(timeout: const Duration(seconds: 2));
         return AppExitResponse.exit;
       },

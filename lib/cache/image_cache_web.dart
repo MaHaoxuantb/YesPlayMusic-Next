@@ -16,6 +16,10 @@ class ImageDiskCache {
   String? dir;
   int maxBytes = 200 << 20;
 
+  void setDir(String? newDir) {
+    dir = newDir;
+  }
+
   Future<Uint8List> bytes(String url) async {
     if (url.isEmpty) throw StateError('Empty image url');
     final res = await http.get(Uri.parse(_proxyCoverUrl(url)));
@@ -28,6 +32,8 @@ class ImageDiskCache {
   Future<void> evict(String url) async {}
   Future<void> trim() async {}
   Future<int> size() async => 0;
+  Future<List<({DateTime modified, int bytes, Future<void> Function() delete})>>
+  evictableEntries() async => const [];
   Future<void> clear() async {}
 }
 

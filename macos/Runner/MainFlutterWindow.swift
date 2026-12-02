@@ -8,7 +8,7 @@ import WebKit
 class MainFlutterWindow: NSWindow {
   /// Settings → "keep running after closing the window", sent by Dart (prefs).
   /// On, closing (red button, ⌘W) only hides the window; clicking the Dock icon brings it back.
-  static var keepRunning = false
+  static var keepRunning = true
 
   override func close() {
     guard MainFlutterWindow.keepRunning else { return super.close() }
@@ -194,6 +194,27 @@ final class WindowFrameStore {
   }
 }
 
+/// The app's menu bar replaces the system Edit menu, so key equivalents never
+/// reach this standalone web view. Turn the standard editing shortcuts back
+/// into the responder-chain actions they normally trigger.
+final class WebSignInView: WKWebView {
+  override func performKeyEquivalent(with event: NSEvent) -> Bool {
+    let modifiers = event.modifierFlags.intersection([.command, .shift, .control, .option])
+    guard modifiers == .command, let key = event.charactersIgnoringModifiers?.lowercased()
+    else { return super.performKeyEquivalent(with: event) }
+
+    let action: Selector
+    switch key {
+    case "v": action = #selector(NSText.paste(_:))
+    case "c": action = #selector(NSText.copy(_:))
+    case "x": action = #selector(NSText.cut(_:))
+    case "a": action = #selector(NSText.selectAll(_:))
+    default: return super.performKeyEquivalent(with: event)
+    }
+    return NSApp.sendAction(action, to: nil, from: self) || super.performKeyEquivalent(with: event)
+  }
+}
+
 /// 在单独的小窗口里打开服务自己的登录页。窗口用不落盘的独立存储，和其他网页、
 /// 下一次登录都不共享；[until] 里的 Cookie 都出现后关窗，把访问 [cookiesOf]
 /// 时会带的 Cookie 请求头交回去。用户关掉窗口就算取消。
@@ -215,7 +236,7 @@ final class WebSignIn: NSObject, WKHTTPCookieStoreObserver, NSWindowDelegate {
     self.result = result
     let config = WKWebViewConfiguration()
     config.websiteDataStore = .nonPersistent()
-    web = WKWebView(frame: NSRect(x: 0, y: 0, width: 480, height: 700), configuration: config)
+    web = WebSignInView(frame: NSRect(x: 0, y: 0, width: 480, height: 700), configuration: config)
     if let ua = userAgent, !ua.isEmpty { web.customUserAgent = ua }
     window = NSWindow(
       contentRect: NSRect(x: 0, y: 0, width: 480, height: 700),
@@ -282,6 +303,20 @@ final class MediaSession {
   private var channel: FlutterMethodChannel?
   private var info: [String: Any] = [:]
   private var artURL = ""
+  /// Dock-icon album art: enabled state comes from Dart in each update
+  /// ("dockArt", like the Dynamic Island's "island"); [dockImage] is the
+  /// artwork for the current artURL, nil until it loads and for covers that
+  /// fail or don't exist.
+  private var dockArtEnabled = true
+  private var dockImage: NSImage?
+  private var playingNow = false
+
+  /// The Dock icon is the artwork only while actually playing with the
+  /// setting on and art loaded; nil restores the app icon in every other
+  /// state. Runtime-only, the bundle icon is never touched.
+  private func refreshDockIcon() {
+    NSApp.applicationIconImage = playingNow && dockArtEnabled ? dockImage : nil
+  }
 
   func attach(_ channel: FlutterMethodChannel) {
     self.channel = channel
@@ -319,6 +354,7 @@ final class MediaSession {
 
   private func update(_ a: [String: Any]) {
     let playing = a["playing"] as? Bool ?? false
+    playingNow = playing
     info[MPMediaItemPropertyTitle] = a["title"] as? String ?? ""
     info[MPMediaItemPropertyArtist] = a["artist"] as? String ?? ""
     info[MPMediaItemPropertyAlbumTitle] = a["album"] as? String ?? ""
@@ -328,12 +364,15 @@ final class MediaSession {
     if let art = a["art"] as? String, art != artURL {
       artURL = art
       info.removeValue(forKey: MPMediaItemPropertyArtwork)
+      dockImage = nil
       DynamicIsland.shared.setArt(nil)
       loadArt(art)
     }
     let center = MPNowPlayingInfoCenter.default()
     center.nowPlayingInfo = info
     center.playbackState = playing ? .playing : .paused
+    if let dockArt = a["dockArt"] as? Bool { dockArtEnabled = dockArt }
+    refreshDockIcon()
     let island = DynamicIsland.shared
     if let on = a["island"] as? Bool { island.setEnabled(on) }
     island.update(
@@ -347,13 +386,90 @@ final class MediaSession {
     guard let url = url else { return }
     DispatchQueue.global(qos: .utility).async { [weak self] in
       guard let image = NSImage(contentsOf: url) else { return }
+      let dockArt = DockArt.makeImage(artwork: image)
       DispatchQueue.main.async {
         guard let self = self, self.artURL == s else { return }
         self.info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
         DynamicIsland.shared.setArt(image)
+        self.dockImage = dockArt
+        self.refreshDockIcon()
         MPNowPlayingInfoCenter.default().nowPlayingInfo = self.info
       }
     }
+  }
+}
+
+/// Cuts album art into the macOS app-icon shape for the Dock. The mask is
+/// the bundled app icon itself — compiled from Assets.xcassets into
+/// AppIcon.icns — so the artwork gets exactly the squircle silhouette,
+/// anti-aliased edge and canvas size of the real icon instead of an
+/// independently guessed rounded rectangle. The mask is loaded once and
+/// reused; the artwork render runs once per cover, on the same background
+/// queue that fetches it.
+enum DockArt {
+  /// Matches the icon's largest representation; the Dock scales down.
+  static let canvasSize = 1024
+
+  private static let maskLock = NSLock()
+  private static var mask: CGImage?
+  private static var maskTried = false
+
+  /// The app icon's best representation at canvas size, loaded once. Nil
+  /// when the bundle has no loadable icon.
+  private static func iconMask() -> CGImage? {
+    maskLock.lock()
+    defer { maskLock.unlock() }
+    if !maskTried {
+      maskTried = true
+      var image: NSImage?
+      // The compiled bundle icon, not NSApp.applicationIconImage or the
+      // applicationIconName image, both of which the Dock artwork itself
+      // overrides while playing.
+      let iconName =
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleIconFile") as? String)
+        .flatMap { $0.isEmpty ? nil : $0 } ?? "AppIcon"
+      if let path = Bundle.main.path(forResource: iconName, ofType: "icns") {
+        image = NSImage(contentsOfFile: path)
+      }
+      if let image = image {
+        var rect = CGRect(origin: .zero, size: CGSize(width: canvasSize, height: canvasSize))
+        mask = image.cgImage(forProposedRect: &rect, context: nil, hints: nil)
+      }
+    }
+    return mask
+  }
+
+  /// Artwork aspect-filled and center-cropped onto the icon canvas, then
+  /// clipped to the icon's alpha silhouette with destination-in blending.
+  /// Nil when the mask or the artwork can't be rendered; callers treat that
+  /// as "no Dock art" and fall back to the default icon.
+  static func makeImage(artwork: NSImage) -> NSImage? {
+    guard let mask = iconMask() else { return nil }
+    let size = canvasSize
+    var proposed = CGRect(origin: .zero, size: CGSize(width: size, height: size))
+    guard let art = artwork.cgImage(forProposedRect: &proposed, context: nil, hints: nil),
+      art.width > 0, art.height > 0
+    else { return nil }
+    guard let ctx = CGContext(
+      data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
+      space: CGColorSpaceCreateDeviceRGB(),
+      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+    else { return nil }
+    ctx.interpolationQuality = .high
+    let scale = max(CGFloat(size) / CGFloat(art.width), CGFloat(size) / CGFloat(art.height))
+    let width = CGFloat(art.width) * scale, height = CGFloat(art.height) * scale
+    ctx.saveGState()
+    ctx.clip(to: CGRect(x: 0, y: 0, width: size, height: size))
+    ctx.draw(
+      art,
+      in: CGRect(
+        x: (CGFloat(size) - width) / 2, y: (CGFloat(size) - height) / 2,
+        width: width, height: height))
+    ctx.restoreGState()
+    ctx.setBlendMode(.destinationIn)
+    ctx.draw(mask, in: CGRect(x: 0, y: 0, width: size, height: size))
+    guard let out = ctx.makeImage() else { return nil }
+    return NSImage(cgImage: out, size: NSSize(width: size, height: size))
   }
 }
 

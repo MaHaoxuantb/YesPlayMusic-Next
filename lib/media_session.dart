@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'platform/io.dart';
 
 import 'package:flutter/foundation.dart';
@@ -9,7 +10,7 @@ import 'playback_artwork.dart';
 import 'state.dart';
 
 /// Publishes Now Playing and receives media commands via MPRemoteCommandCenter
-/// on macOS/iOS and System Media Transport Controls on Windows.
+/// on macOS/iOS, System Media Transport Controls on Windows, and MPRIS on Linux.
 class MediaSession {
   MediaSession(
     this.app, {
@@ -17,22 +18,29 @@ class MediaSession {
     @visibleForTesting bool? isWindows,
     @visibleForTesting bool? isMacOS,
     @visibleForTesting bool? isIOS,
+    @visibleForTesting bool? isLinux,
   }) : _channel = channel ?? _defaultChannel,
        _isWindows = isWindows ?? Platform.isWindows,
        _isMacOS = isMacOS ?? Platform.isMacOS,
-       _isIOS = isIOS ?? Platform.isIOS;
+       _isIOS = isIOS ?? Platform.isIOS,
+       _isLinux = isLinux ?? Platform.isLinux;
   final AppState app;
 
   static bool get supportsMediaKeys =>
-      Platform.isMacOS || Platform.isWindows || Platform.isIOS;
+      Platform.isMacOS ||
+      Platform.isWindows ||
+      Platform.isIOS ||
+      Platform.isLinux;
 
   static const _defaultChannel = MethodChannel('yesplaymusic/media');
   final MethodChannel _channel;
   final bool _isWindows;
   final bool _isMacOS;
   final bool _isIOS;
+  final bool _isLinux;
   bool get _isApple => _isMacOS || _isIOS;
-  bool get _supported => _isApple || _isWindows;
+  bool get _supported => _isApple || _isWindows || _isLinux;
+  bool get _clearsWhenEmpty => _isWindows || _isLinux;
   Timer? _drift;
 
   // State last sent to the system; it extrapolates progress from the playback rate, so only resend on changes or when progress drifts.
@@ -41,9 +49,11 @@ class MediaSession {
   int _artworkRevision = 0;
   bool? _playing;
   bool? _island;
+  bool? _dockArt;
   bool? _shuffle;
-  bool? _repeat;
+  LoopMode? _repeatMode;
   bool? _liked;
+  double? _volume;
   double? _duration;
   double _sentPos = 0;
   DateTime _sentAt = DateTime(0);
@@ -62,7 +72,7 @@ class MediaSession {
     _drift?.cancel();
     app.removeListener(_sync);
     _channel.setMethodCallHandler(null);
-    if (_isWindows) {
+    if (_clearsWhenEmpty) {
       _resetSent();
       _send('clear');
     }
@@ -73,15 +83,16 @@ class MediaSession {
     _cover = null;
     _playing = null;
     _shuffle = null;
-    _repeat = null;
+    _repeatMode = null;
     _liked = null;
+    _volume = null;
     _duration = null;
     _artworkRevision++;
   }
 
   void _sync() {
     final t = app.track;
-    if (_isWindows && identical(t, Track.none)) {
+    if (_clearsWhenEmpty && identical(t, Track.none)) {
       if (_key != null) {
         _resetSent();
         _send('clear');
@@ -94,14 +105,18 @@ class MediaSession {
         ? _sentPos + DateTime.now().difference(_sentAt).inMilliseconds / 1000
         : _sentPos;
     final trackChanged = t.key != _key;
-    final artworkChanged = trackChanged || (_isWindows && t.cover != _cover);
+    final artworkChanged =
+        trackChanged || ((_isWindows || _isLinux) && t.cover != _cover);
     final liked = app.isLiked;
+    final volume = app.effectiveVolume;
     if (!artworkChanged &&
         app.playing == _playing &&
         app.island == _island &&
+        app.dockArt == _dockArt &&
         app.shuffle == _shuffle &&
-        app.repeat == _repeat &&
+        app.repeatMode == _repeatMode &&
         (!_isWindows || liked == _liked) &&
+        (!_isLinux || volume == _volume) &&
         duration == _duration &&
         (pos - expected).abs() < 1.5) {
       return;
@@ -110,9 +125,11 @@ class MediaSession {
     _cover = t.cover;
     _playing = app.playing;
     _island = app.island;
+    _dockArt = app.dockArt;
     _shuffle = app.shuffle;
-    _repeat = app.repeat;
+    _repeatMode = app.repeatMode;
     _liked = liked;
+    _volume = volume;
     _duration = duration;
     _sentPos = pos;
     _sentAt = DateTime.now();
@@ -125,11 +142,19 @@ class MediaSession {
       'playing': app.playing,
       'shuffle': app.shuffle,
       'repeat': app.repeat,
+      'repeatMode': app.repeatMode.name,
       // Dynamic Island toggle (native code in DynamicIsland.swift)
       'island': app.island,
+      // macOS Dock icon as album art (native code in MainFlutterWindow.swift);
+      // ignored on Windows and Linux. Sent on every sync so a changed setting
+      // takes effect immediately.
+      'dockArt': app.dockArt,
+      if (_isLinux) 'key': t.key,
+      if (_isLinux) 'volume': volume,
       if (_isWindows) 'liked': liked,
       if (_isWindows) 'artworkChanged': artworkChanged,
-      if (_isApple && trackChanged) 'art': _art(t.cover),
+      if ((_isApple && trackChanged) || (_isLinux && artworkChanged))
+        'art': _art(t.cover),
     });
     if (_isWindows && artworkChanged) {
       final revision = ++_artworkRevision;
@@ -138,7 +163,11 @@ class MediaSession {
   }
 
   static String _art(String cover) =>
-      cover.startsWith('http') || cover.startsWith('/') ? cover : '';
+      cover.startsWith('http') ||
+          cover.startsWith('file://') ||
+          cover.startsWith('/')
+      ? cover
+      : '';
 
   Future<void> _loadArtwork(String cover, int revision) async {
     try {
@@ -156,6 +185,7 @@ class MediaSession {
       await _channel.invokeMethod<void>(method, arguments);
     } catch (error) {
       if (_isWindows) debugPrint('SMTC $method failed: $error');
+      if (_isLinux) debugPrint('MPRIS $method failed: $error');
     }
   }
 
@@ -171,9 +201,9 @@ class MediaSession {
       case 'toggle':
         app.togglePlay();
       case 'next':
-        app.next();
+        app.next(play: (call.arguments as bool?) ?? true);
       case 'previous':
-        app.prev();
+        app.prev(play: (call.arguments as bool?) ?? true);
       case 'seek':
         final s = (call.arguments as num?)?.toDouble() ?? 0;
         app.seekTo(s);
@@ -190,8 +220,32 @@ class MediaSession {
           if (app.repeat != target) {
             app.setLoopMode(target ? LoopMode.all : LoopMode.off);
           }
+        } else if (target is String) {
+          final mode = switch (target.toLowerCase()) {
+            'none' || 'off' => LoopMode.off,
+            'track' || 'one' => LoopMode.one,
+            'playlist' || 'all' => LoopMode.all,
+            _ => null,
+          };
+          if (mode != null) app.setLoopMode(mode);
         } else {
-          app.toggleRepeat();
+          final mode = switch (target) {
+            'off' => LoopMode.off,
+            'all' => LoopMode.all,
+            'one' => LoopMode.one,
+            _ => null,
+          };
+          if (mode != null) {
+            app.setLoopMode(mode);
+          } else {
+            app.toggleRepeat();
+          }
+        }
+      case 'volume':
+        final target = (call.arguments as num?)?.toDouble();
+        if (target != null) {
+          if (target > 0 && app.muted) app.toggleMute();
+          app.setVolume(target);
         }
       case 'like':
         if (!identical(app.track, Track.none)) app.toggleLike();

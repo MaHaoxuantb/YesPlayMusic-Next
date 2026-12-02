@@ -15,6 +15,7 @@ import '../music/source.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../ui.dart';
+import '../ui/modal_depth.dart';
 
 /// Shows a menu right below this element (for "More" buttons).
 void menuBelow(BuildContext context, MenuSpec spec) {
@@ -239,6 +240,9 @@ class RowIndex extends StatelessWidget {
   }
 }
 
+/// Height of [SearchFieldBar], also used to anchor floating search UI below it.
+const kSearchFieldBarHeight = 56.0;
+
 /// Sketch component `Search Field/胶囊 56`: 56 high fully rounded capsule, white 8% fill, 22 magnifier, 20 text, clear/status on the right.
 class SearchFieldBar extends StatelessWidget {
   const SearchFieldBar({
@@ -270,7 +274,7 @@ class SearchFieldBar extends StatelessWidget {
       onTap: focusNode.requestFocus,
       child: AnimatedContainer(
         duration: fast,
-        height: 56,
+        height: kSearchFieldBarHeight,
         padding: const EdgeInsets.symmetric(horizontal: 24),
         decoration: squircle(28, color: bg),
         child: Row(
@@ -623,6 +627,7 @@ class _BarsPainter extends CustomPainter {
 
 OverlayEntry? _actionEntry;
 VoidCallback? _closeActionEntry;
+AppModalLease? _actionLease;
 
 void _openActionDialog(
   BuildContext context, {
@@ -640,9 +645,13 @@ void _openActionDialog(
 }) {
   final cancelLabel = cancel ?? context.l10n.actionCancel;
   _closeActionEntry?.call();
+  _actionLease?.release();
+  _actionEntry = null;
+  _actionLease = null;
   final app = context.appRead;
   final useTrusted = danger || app.activeAppearanceNeedsContrastFallback;
   if (useTrusted) app.pushTrusted();
+  final lease = AppModalLease()..acquire();
   late final OverlayEntry self;
   var closed = false;
   void close() {
@@ -651,7 +660,9 @@ void _openActionDialog(
     if (identical(_actionEntry, self)) {
       _actionEntry = null;
       _closeActionEntry = null;
+      _actionLease = null;
     }
+    lease.release();
     self.remove();
     if (useTrusted) app.popTrusted();
   }
@@ -813,7 +824,11 @@ void _openActionDialog(
       ),
     ),
   );
-  Overlay.of(context, rootOverlay: true).insert(self);
+  _actionLease = lease;
+  final overlay = context is StatefulElement && context.state is OverlayState
+      ? context.state as OverlayState
+      : Overlay.of(context, rootOverlay: true);
+  overlay.insert(self);
 }
 
 /// Confirmation dialog: confirm returns true, cancel (button, Esc, clicking outside) returns false.

@@ -86,8 +86,10 @@ void main() {
       );
 
       final app = AppState();
-      await app.loadPlugins();
-      await app.setAppearance('alice.tpl', confirm: false, loadFonts: false);
+      await tester.runAsync(() async {
+        await app.loadPlugins();
+        await app.setAppearance('alice.tpl', confirm: false, loadFonts: false);
+      });
 
       // Wide viewport -> WIDE_ONLY_MARKER visible
       tester.view.physicalSize = const Size(1280, 800);
@@ -150,13 +152,15 @@ void main() {
       File(p.join(skinDir.path, 'appearance.json')).writeAsStringSync('{}');
 
       final app = AppState();
-      await app.loadPlugins();
-      await app.setAppearance(
-        'alice.keep',
-        confirm: true,
-        timeout: const Duration(seconds: 15),
-        loadFonts: false,
-      );
+      await tester.runAsync(() async {
+        await app.loadPlugins();
+        await app.setAppearance(
+          'alice.keep',
+          confirm: true,
+          timeout: const Duration(seconds: 15),
+          loadFonts: false,
+        );
+      });
 
       await tester.pumpWidget(
         _harness(app, const KeepAppearanceBanner(), locale: const Locale('en')),
@@ -195,8 +199,10 @@ void main() {
       );
 
       final app = AppState();
-      await app.loadPlugins();
-      await app.setAppearance('alice.err', confirm: false, loadFonts: false);
+      await tester.runAsync(() async {
+        await app.loadPlugins();
+        await app.setAppearance('alice.err', confirm: false, loadFonts: false);
+      });
 
       await tester.pumpWidget(
         _harness(

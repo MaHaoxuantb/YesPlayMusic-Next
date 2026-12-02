@@ -15,6 +15,7 @@ import 'pages/album.dart';
 import 'pages/coverflow.dart';
 import 'pages/library.dart';
 import 'pages/now_playing.dart';
+import 'pages/plugin_dialog_layer.dart';
 import 'pages/plugin_ui.dart';
 import 'pages/profile.dart';
 import 'pages/remote.dart';
@@ -22,10 +23,8 @@ import 'pages/settings.dart';
 import 'pages/sign_in_dialog.dart';
 import 'pages/source_switcher.dart';
 import 'state.dart';
-import 'system.dart';
 import 'theme.dart';
 import 'ui.dart';
-import 'updater.dart';
 
 const _window = MethodChannel('yesplaymusic/window');
 
@@ -46,6 +45,7 @@ void _syncWindowPrefs(bool keepRunning, AppLocalizations l) {
       'unlike': l.actionUnlike,
       'shuffle': l.actionShuffle,
       'repeat': l.miniRepeatOn,
+      'repeatOne': l.miniRepeatOne,
     },
   };
   final key = '$args';
@@ -202,8 +202,25 @@ class _CaptionButton extends StatelessWidget {
   }
 }
 
-class Shell extends StatelessWidget {
+class Shell extends StatefulWidget {
   const Shell({super.key});
+
+  @override
+  State<Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
+  late final AnimationController _npController = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 560),
+    reverseDuration: const Duration(milliseconds: 420),
+  );
+
+  @override
+  void dispose() {
+    _npController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -224,19 +241,23 @@ class Shell extends StatelessWidget {
     final builtInBody = full
         ? Stack(
             children: const [
-              Positioned.fill(child: PageHost()),
+              Positioned.fill(child: RepaintBoundary(child: PageHost())),
               Positioned(
                 left: 0,
                 right: 0,
                 bottom: 0,
                 child: TipScope(
-                  child: MiniPlayer(onDark: true, collapse: true),
+                  child: RepaintBoundary(
+                    child: MiniPlayer(onDark: true, collapse: true),
+                  ),
                 ),
               ),
             ],
           )
         : Stack(
             children: [
+              // Page, sidebar and player bar each get a RepaintBoundary, so the
+              // player bar's progress updates don't re-record the whole page.
               // Don't clip the left side of the page: cover shadows etc. can extend under the sidebar instead of being cut.
               // The sidebar is painted above the page, so icons are unaffected.
               Positioned(
@@ -246,7 +267,7 @@ class Shell extends StatelessWidget {
                 bottom: docked && app.hasQueue ? barH : 0,
                 child: ClipRect(
                   clipper: _BleedLeft(railW),
-                  child: const PageHost(),
+                  child: const RepaintBoundary(child: PageHost()),
                 ),
               ),
               Positioned(
@@ -254,7 +275,7 @@ class Shell extends StatelessWidget {
                 top: 0,
                 bottom: docked && app.hasQueue ? barH : 0,
                 width: railW,
-                child: const Rail(),
+                child: const RepaintBoundary(child: Rail()),
               ),
               // The empty area of the top title bar supports dragging and double-click to zoom
               Positioned(
@@ -268,7 +289,9 @@ class Shell extends StatelessWidget {
                 left: docked ? 0 : railW,
                 right: 0,
                 bottom: 0,
-                child: const TipScope(child: MiniPlayer()),
+                child: const TipScope(
+                  child: RepaintBoundary(child: MiniPlayer()),
+                ),
               ),
             ],
           );
@@ -279,21 +302,40 @@ class Shell extends StatelessWidget {
     final templateHasWindowBtns =
         shellTpl != null &&
         templateContainsType(shellTpl.root, 'window.buttons');
-
+    final underlay = full || app.path.startsWith('/settings')
+        ? builtInBody
+        : SkinSurface(
+            surface: 'shell',
+            slots: {'slot.page': (_) => const PageHost()},
+            fallback: builtInBody,
+          );
     return Container(
       color: P.ground,
       child: Stack(
         children: [
           Positioned.fill(
-            child: full || app.path.startsWith('/settings')
-                ? builtInBody
-                : SkinSurface(
-                    surface: 'shell',
-                    slots: {'slot.page': (_) => const PageHost()},
-                    fallback: builtInBody,
-                  ),
+            child: AnimatedBuilder(
+              animation: _npController,
+              builder: (context, child) {
+                // Keep the underlay live until the opaque page finishes opening;
+                // npOpen turning false restores it before the closing frames.
+                final culled =
+                    app.npOpen &&
+                    _npController.status == AnimationStatus.completed;
+                return Visibility(
+                  key: const Key('now-playing-underlay'),
+                  visible: !culled,
+                  maintainState: true,
+                  child: child!,
+                );
+              },
+              child: underlay,
+            ),
           ),
-          const Positioned.fill(child: NowPlayingHost()),
+          Positioned.fill(child: NowPlayingHost(controller: _npController)),
+          // Plugin dialogs live in the Shell rather than in the root Overlay:
+          // app dialogs opened as overlay entries stay above them instead of being removed or replaced.
+          const Positioned.fill(child: PluginDialogLayer()),
           const Positioned.fill(child: SignInPromptLayer()),
           Positioned(
             left: full || app.npOpen ? 0 : railW,
@@ -408,6 +450,243 @@ class _BleedLeft extends CustomClipper<Rect> {
 
 // ───────────── Page transitions ─────────────
 
+/// Switches between keyed pages with the shell's fade and horizontal slide.
+///
+/// Unlike [AnimatedSwitcher], returning to a page that is still leaving reuses
+/// that entry and runs the same transition backwards. At most two page entries
+/// exist at once. If navigation is retargeted to a third page mid-transition,
+/// the visually dominant page becomes the outgoing page; the replacement
+/// transition starts at the progress whose outgoing opacity matches that
+/// page's current opacity, then continues at the same speed. Interrupted
+/// reversals therefore take only the time needed for their remaining distance,
+/// while retargets never restart a mostly hidden page as fully visible.
+class PageTransitionSwitcher extends StatefulWidget {
+  const PageTransitionSwitcher({
+    super.key,
+    required this.child,
+    required this.back,
+    this.duration = const Duration(milliseconds: 320),
+  });
+
+  /// The active page. Its key identifies the logical page for interruption reuse.
+  final Widget child;
+
+  /// Whether the latest navigation was backwards.
+  final bool back;
+
+  /// The time a full uninterrupted transition takes.
+  final Duration duration;
+
+  static const _slide = 24.0;
+
+  @override
+  State<PageTransitionSwitcher> createState() => _PageTransitionSwitcherState();
+}
+
+class _TransitionPage {
+  _TransitionPage(this.child);
+
+  Widget child;
+
+  bool isSamePage(Widget other) =>
+      child.key == other.key && child.runtimeType == other.runtimeType;
+}
+
+class _PageTransitionSwitcherState extends State<PageTransitionSwitcher>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late _TransitionPage _current;
+  _TransitionPage? _outgoing;
+  _TransitionPage? _incoming;
+
+  /// +1 forward (incoming from the right), -1 backward (incoming from the left).
+  double _direction = 1;
+
+  /// The end of the interpolation the controller is navigating toward.
+  int _target = 1;
+  bool _arming = false;
+
+  static double _incomingOpacity(double t) => Curves.easeOutCubic.transform(t);
+  static double _outgoingOpacity(double t) =>
+      Curves.easeInCubic.transform(1 - t);
+  static double _unit(double x) => x.clamp(0.0, 1.0).toDouble();
+
+  /// Inverts [_outgoingOpacity], which decreases monotonically from 1 to 0.
+  static double _progressForOutgoingOpacity(double opacity) {
+    final target = _unit(opacity);
+    var low = 0.0, high = 1.0;
+    for (var i = 0; i < 32; i++) {
+      final mid = (low + high) / 2;
+      if (_outgoingOpacity(mid) > target) {
+        low = mid;
+      } else {
+        high = mid;
+      }
+    }
+    return (low + high) / 2;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    assert(widget.child.key != null);
+    _controller = AnimationController(
+      duration: widget.duration,
+      reverseDuration: widget.duration,
+      vsync: this,
+    )..addStatusListener(_settleIfFinished);
+    _current = _TransitionPage(widget.child);
+  }
+
+  void _settleIfFinished(AnimationStatus status) {
+    if (_arming || !mounted || _outgoing == null || _incoming == null) return;
+    if (status == AnimationStatus.completed && _target == 1) {
+      setState(() {
+        _current = _incoming!;
+        _outgoing = null;
+        _incoming = null;
+      });
+    } else if (status == AnimationStatus.dismissed && _target == 0) {
+      setState(() {
+        _current = _outgoing!;
+        _outgoing = null;
+        _incoming = null;
+      });
+    }
+  }
+
+  /// Assigning a controller value can synchronously report an endpoint status;
+  /// that status belongs to the re-arm, not to a completed transition.
+  void _setProgress(double value) {
+    _arming = true;
+    _controller.value = value;
+    _arming = false;
+  }
+
+  @override
+  void didUpdateWidget(PageTransitionSwitcher oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _controller.duration = widget.duration;
+    _controller.reverseDuration = widget.duration;
+    assert(widget.child.key != null);
+
+    final outgoing = _outgoing, incoming = _incoming;
+    if (outgoing != null && incoming != null) {
+      if (outgoing.isSamePage(widget.child) ||
+          incoming.isSamePage(widget.child)) {
+        _retargetActive(widget.child);
+      } else {
+        _navigateToNewPage(widget.child);
+      }
+    } else if (_current.isSamePage(widget.child)) {
+      _current.child = widget.child;
+    } else {
+      _navigateToNewPage(widget.child);
+    }
+  }
+
+  /// A navigation target matching either active endpoint continues or reverses
+  /// the current interpolation instead of creating another copy of that page.
+  void _retargetActive(Widget child) {
+    final outgoing = _outgoing!, incoming = _incoming!;
+    if (outgoing.isSamePage(child)) {
+      outgoing.child = child;
+      if (_target != 0) {
+        _target = 0;
+        _controller.reverse();
+      }
+    } else {
+      incoming.child = child;
+      if (_target != 1) {
+        _target = 1;
+        _controller.forward();
+      }
+    }
+  }
+
+  void _navigateToNewPage(Widget child) {
+    final direction = widget.back ? -1.0 : 1.0;
+    final outgoing = _outgoing, incoming = _incoming;
+    _target = 1;
+    if (outgoing == null || incoming == null) {
+      _setProgress(0);
+      _outgoing = _current;
+      _incoming = _TransitionPage(child);
+      _direction = direction;
+      _controller.forward();
+      return;
+    }
+
+    // A third destination cannot be composited without unbounded stale pages.
+    // Keep the visually dominant side of the interrupted pair and preserve its
+    // opacity by starting the replacement transition at the equivalent progress.
+    final progress = _controller.value;
+    final incomingOpacity = _incomingOpacity(progress);
+    final outgoingOpacity = _outgoingOpacity(progress);
+    final keepIncoming = incomingOpacity >= outgoingOpacity;
+    final kept = keepIncoming ? incoming : outgoing;
+    final keptOpacity = keepIncoming ? incomingOpacity : outgoingOpacity;
+    _outgoing = kept;
+    _incoming = _TransitionPage(child);
+    _direction = direction;
+    _setProgress(_progressForOutgoingOpacity(keptOpacity));
+    _controller.forward();
+  }
+
+  Widget _page(_TransitionPage page, double opacity, double x) {
+    return KeyedSubtree(
+      key: ObjectKey(page),
+      child: Opacity(
+        opacity: _unit(opacity),
+        child: Transform.translate(offset: Offset(x, 0), child: page.child),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final outgoing = _outgoing, incoming = _incoming;
+        final children = <Widget>[];
+        if (outgoing == null || incoming == null) {
+          children.add(_page(_current, 1, 0));
+        } else {
+          final progress = _unit(_controller.value);
+          final inOpacity = _incomingOpacity(progress);
+          final outOpacity = _outgoingOpacity(progress);
+          children.add(
+            _page(
+              outgoing,
+              outOpacity,
+              -_direction * PageTransitionSwitcher._slide * (1 - outOpacity),
+            ),
+          );
+          children.add(
+            _page(
+              incoming,
+              inOpacity,
+              _direction * PageTransitionSwitcher._slide * (1 - inOpacity),
+            ),
+          );
+        }
+        return Stack(
+          fit: StackFit.expand,
+          clipBehavior: Clip.none,
+          children: children,
+        );
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+}
+
 class PageHost extends StatelessWidget {
   const PageHost({super.key});
 
@@ -480,47 +759,29 @@ class PageHost extends StatelessWidget {
     final key = bySource ? '$base#${app.effectiveSourceId}' : base;
     final back = app.navBack;
     final transition = activeLook.tokens.motion.pageTransition;
+    final pageChild = KeyedSubtree(
+      key: ValueKey(key),
+      child: _page(context, app, path),
+    );
     return ScrollConfiguration(
       behavior: const NoBars(),
-      child: AnimatedSwitcher(
-        duration: transition == PageTransitionStyle.none
-            ? Duration.zero
-            : scaleDuration(const Duration(milliseconds: 320)),
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeInCubic,
-        transitionBuilder: (child, anim) {
-          if (transition == PageTransitionStyle.none) return child;
-          if (transition == PageTransitionStyle.fade) {
-            return FadeTransition(opacity: anim, child: child);
-          }
-          final incoming = child.key == ValueKey(key);
-          final dir = (back ? -1.0 : 1.0) * (incoming ? 1 : -1);
-          return FadeTransition(
-            opacity: anim,
-            child: AnimatedBuilder(
-              animation: anim,
-              builder: (_, c) => Transform.translate(
-                offset: Offset(24 * dir * (1 - anim.value), 0),
-                child: c,
-              ),
-              child: child,
+      child: transition == PageTransitionStyle.none
+          ? pageChild
+          : PageTransitionSwitcher(
+              back: back,
+              // Not clipped: pages can show through to the left under the sidebar; Shell's _BleedLeft clips them all
+              child: pageChild,
             ),
-          );
-        },
-        // Not clipped: pages can show through to the left under the sidebar; Shell's _BleedLeft clips them all
-        layoutBuilder: (current, previous) => Stack(
-          fit: StackFit.expand,
-          clipBehavior: Clip.none,
-          children: [...previous, ?current],
-        ),
-        child: KeyedSubtree(
-          key: ValueKey(key),
-          child: _page(context, app, path),
-        ),
-      ),
     );
   }
 }
+
+// Nav icon tints: semi-transparent white/black so cover color bleeding under the rail shows
+// through; over plain P.ground they composite to the opaque P.ink / P.muted tones.
+Color navIcoInk(bool dark) =>
+    dark ? const Color(0xF2FFFFFF) : const Color(0xFA000000);
+Color navIcoMuted(bool dark) =>
+    dark ? const Color(0xA8FFFFFF) : const Color(0xB8000000);
 
 // ───────────── Left icon bar ─────────────
 
@@ -554,20 +815,20 @@ class Rail extends StatelessWidget {
               children: [
                 SizedBox(height: topGap),
                 if (showLogo) ...[
-                  // Clicking the logo opens the GitHub repository
-                  Tap(
-                    tip: 'GitHub',
-                    onTap: () => openExternal(Updater.repoPage),
-                    builder: (_, _, p) => AnimatedScale(
-                      scale: p ? 0.92 : 1,
-                      duration: fast,
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        alignment: Alignment.center,
-                        decoration: squircle(14, color: P.ink),
-                        child: Ico('logo', size: 22, color: P.ground),
-                      ),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: squircle(14, color: P.ink),
+                    child: Image.asset(
+                      'assets/icons/png/24/logo.png',
+                      width: 22,
+                      height: 22,
+                      color: P.ground,
+                      colorBlendMode: BlendMode.srcIn,
+                      filterQuality: FilterQuality.medium,
+                      gaplessPlayback: true,
+                      excludeFromSemantics: true,
                     ),
                   ),
                   const SizedBox(height: 36),
@@ -661,7 +922,13 @@ class _NavBtn extends StatelessWidget {
           child: labeled
               ? Row(
                   children: [
-                    Ico(icon, size: 20, color: active || h ? P.ink : P.muted),
+                    Ico(
+                      icon,
+                      size: 20,
+                      color: active || h
+                          ? navIcoInk(P.dark)
+                          : navIcoMuted(P.dark),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: tx(
@@ -676,7 +943,7 @@ class _NavBtn extends StatelessWidget {
               : Ico(
                   icon,
                   size: compact ? 20 : 24,
-                  color: active || h ? P.ink : P.muted,
+                  color: active || h ? navIcoInk(P.dark) : navIcoMuted(P.dark),
                 ),
         ),
       ),
@@ -1831,19 +2098,16 @@ class _VolumeSegState extends State<VolumeSeg> {
 // ───────────── Now Playing: rises from the bottom ─────────────
 
 class NowPlayingHost extends StatefulWidget {
-  const NowPlayingHost({super.key});
+  const NowPlayingHost({super.key, required this.controller});
+
+  final AnimationController controller;
 
   @override
   State<NowPlayingHost> createState() => _NowPlayingHostState();
 }
 
-class _NowPlayingHostState extends State<NowPlayingHost>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 560),
-    reverseDuration: const Duration(milliseconds: 420),
-  );
+class _NowPlayingHostState extends State<NowPlayingHost> {
+  AnimationController get _c => widget.controller;
 
   @override
   void didChangeDependencies() {
@@ -1855,12 +2119,6 @@ class _NowPlayingHostState extends State<NowPlayingHost>
     if (!open && _c.status != AnimationStatus.reverse && _c.value > 0) {
       _c.reverse();
     }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
   }
 
   @override

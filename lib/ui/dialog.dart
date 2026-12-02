@@ -6,10 +6,12 @@ import 'package:flutter/widgets.dart';
 import '../l10n/l10n.dart';
 import '../theme.dart';
 import 'buttons.dart';
+import 'modal_depth.dart';
 
 // ───────────── Text dialog ─────────────
 
 OverlayEntry? _dialogEntry;
+AppModalLease? _dialogLease;
 
 /// A centered dialog card: title + close button + [body]. Dismissed by clicking outside, Esc or the close button.
 /// Returns a close function; [onClose] is called on dismissal (however it was dismissed).
@@ -23,14 +25,19 @@ VoidCallback showDialogCard(
   VoidCallback? onClose,
 }) {
   _dialogEntry?.remove();
+  _dialogLease?.release();
   OverlayEntry? self;
+  final lease = AppModalLease()..acquire();
   void close() {
     if (self == null || _dialogEntry != self) return;
     _dialogEntry!.remove();
     _dialogEntry = null;
+    _dialogLease = null;
+    lease.release();
     onClose?.call();
   }
 
+  _dialogLease = lease;
   self = _dialogEntry = OverlayEntry(
     builder: (_) => Shortcuts(
       shortcuts: const {

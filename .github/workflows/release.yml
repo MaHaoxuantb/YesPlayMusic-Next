@@ -18,7 +18,9 @@ permissions:
   contents: read
 
 env:
-  FLUTTER_VERSION: "3.50.0"
+  # 3.50.1 fixes Linux compositing when glBlitFramebuffer is unavailable
+  # (flutter/flutter#195885).
+  FLUTTER_VERSION: "3.50.1"
   TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
@@ -28,7 +30,7 @@ jobs:
       version: ${{ steps.v.outputs.version }}
       build: ${{ steps.v.outputs.build }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
       - id: v
@@ -54,10 +56,10 @@ jobs:
       matrix:
         include:
           - arch: arm64
-            runner: macos-15
+            runner: xcode-27
             suffix: ""
           - arch: x64
-            runner: macos-15-intel
+            runner: xcode-27
             suffix: -x64
     env:
       MACOS_ARCH: ${{ matrix.arch }}
@@ -73,8 +75,9 @@ jobs:
       APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
       SPARKLE_PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
       SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
       - uses: subosito/flutter-action@v2
@@ -83,6 +86,8 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Print Xcode version
+        run: xcodebuild -version
       - name: Enable Sparkle
         id: sparkle
         if: env.SPARKLE_PUBLIC_KEY != '' && env.SPARKLE_PRIVATE_KEY != ''
@@ -92,6 +97,8 @@ jobs:
 
       - name: Build
         run: scripts/build-macos.sh "$MACOS_ARCH" --build-name "$VERSION" --build-number "$BUILD" ${{ steps.sparkle.outputs.define }}
+      - name: Verify macOS SDK linkage
+        run: scripts/check-macos-sdk.sh "$MACOS_APP"
 
       - name: Import signing certificate
         if: env.MACOS_CERTIFICATE_P12 != ''
@@ -156,15 +163,28 @@ jobs:
         if: always() && env.MACOS_CERTIFICATE_P12 != ''
         run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos-${{ matrix.arch }}
           path: dist/*
 
   windows:
+    name: Windows (${{ matrix.arch }})
     needs: version
-    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-2022
+            appcast: appcast-windows.xml
+          - arch: arm64
+            runner: windows-11-arm
+            appcast: appcast-windows-arm64.xml
+    runs-on: ${{ matrix.runner }}
     env:
+      ARCH: ${{ matrix.arch }}
+      APPCAST: ${{ matrix.appcast }}
       VERSION: ${{ needs.version.outputs.version }}
       BUILD: ${{ needs.version.outputs.build }}
       WINDOWS_DSA_PUBLIC_KEY: ${{ vars.WINDOWS_DSA_PUBLIC_KEY }}
@@ -173,14 +193,32 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
       - uses: subosito/flutter-action@v2
+        if: matrix.arch == 'x64'
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
+      # The Windows SDK archive is x64-only. Bootstrapping a Git checkout on a
+      # native ARM64 runner downloads the ARM64 Dart SDK and engine artifacts.
+      - name: Install Flutter (Windows arm64)
+        if: matrix.arch == 'arm64'
+        shell: pwsh
+        run: |
+          git clone --depth 1 -b "$env:FLUTTER_VERSION" https://github.com/flutter/flutter.git "$env:RUNNER_TEMP\flutter"
+          $flutterBin = "$env:RUNNER_TEMP\flutter\bin"
+          echo "$flutterBin" >> "$env:GITHUB_PATH"
+          echo "FLUTTER_HOST_ARCH=arm64" >> "$env:GITHUB_ENV"
+          $env:PATH = "$flutterBin;$env:PATH"
+          $env:FLUTTER_HOST_ARCH = "arm64"
+          flutter --version
+          $dartVersion = dart --version 2>&1 | Out-String
+          if ($dartVersion -notmatch 'windows_arm64') {
+            throw "Expected a Windows arm64 Dart SDK, got: $dartVersion"
+          }
 
       - name: Enable WinSparkle
         id: sparkle
@@ -190,22 +228,29 @@ jobs:
           printf '\nDSAPub DSAPEM "../../dsa_pub.pem"\n' >> windows/runner/Runner.rc
           echo "define=--dart-define=YPM_SPARKLE=true" >> "$GITHUB_OUTPUT"
 
+      - name: Verify media_kit libmpv archive
+        run: python scripts/verify-media-kit-libmpv.py "$ARCH" --build-root "build/windows/$ARCH"
+
       - name: Build
         run: flutter build windows --release --build-name "$VERSION" --build-number "$BUILD" ${{ steps.sparkle.outputs.define }}
 
       - name: Package
         run: |
           mkdir -p dist
-          REL="$(cygpath -w "$PWD/build/windows/x64/runner/Release")"
+          BUILD_DIR="build/windows/$ARCH/runner/Release"
+          test -f "$BUILD_DIR/YesPlayMusic.exe"
+          OUTPUT_BASE="YesPlayMusic-$VERSION-windows-$ARCH-setup"
+          REL="$(cygpath -w "$PWD/$BUILD_DIR")"
           ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
           [ -x "$ISCC" ] || choco install innosetup --no-progress -y
-          "$ISCC" "//DAppVersion=$VERSION" "//DSourceDir=$REL" windows/packaging/installer.iss
-          (cd build/windows/x64/runner/Release && 7z a -tzip "$GITHUB_WORKSPACE/dist/YesPlayMusic-$VERSION-windows-x64-portable.zip" .)
+          "$ISCC" "//DAppVersion=$VERSION" "//DAppArch=$ARCH" "//DSourceDir=$REL" "//DOutputBaseFilename=$OUTPUT_BASE" windows/packaging/installer.iss
+          (cd "$BUILD_DIR" && 7z a -tzip "$GITHUB_WORKSPACE/dist/YesPlayMusic-$VERSION-windows-$ARCH-portable.zip" .)
 
       - name: Appcast
         if: steps.sparkle.outcome == 'success'
         run: |
-          EXE="dist/YesPlayMusic-$VERSION-windows-x64-setup.exe"
+          EXE="dist/YesPlayMusic-$VERSION-windows-$ARCH-setup.exe"
+          test -f "$EXE"
           printf '%s\n' "$WINDOWS_DSA_PRIVATE_KEY" > "$RUNNER_TEMP/dsa_priv.pem"
           # WinSparkle 的 DSA 签名：对文件的 SHA-1 再做 DSA(SHA-1) 签名
           SIG=$(openssl dgst -sha1 -binary < "$EXE" | openssl dgst -sha1 -sign "$RUNNER_TEMP/dsa_priv.pem" | openssl enc -base64 -A)
@@ -213,11 +258,11 @@ jobs:
           python scripts/release/appcast.py --os windows --version "$VERSION" --build "$VERSION+$BUILD" \
             --url "https://github.com/${{ github.repository }}/releases/download/$TAG/$(basename "$EXE")" \
             --length "$(stat -c%s "$EXE")" --signature "sparkle:dsaSignature=\"$SIG\"" \
-            --notes "https://github.com/${{ github.repository }}/releases/tag/$TAG" > dist/appcast-windows.xml
+            --notes "https://github.com/${{ github.repository }}/releases/tag/$TAG" > "dist/$APPCAST"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: windows
+          name: windows-${{ matrix.arch }}
           path: dist/*
 
   linux:
@@ -234,7 +279,7 @@ jobs:
       VERSION: ${{ needs.version.outputs.version }}
       BUILD: ${{ needs.version.outputs.build }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
       - uses: subosito/flutter-action@v2
@@ -252,8 +297,10 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libmpv-dev
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev liblzma-dev libmpv-dev binutils
       - run: flutter build linux --release --build-name "$VERSION" --build-number "$BUILD"
+      - name: Check unwinder order
+        run: scripts/check-linux-unwind.sh "build/linux/${{ matrix.arch }}/release/bundle/yesplaymusic"
       - name: Package
         run: |
           mkdir -p dist
@@ -262,7 +309,7 @@ jobs:
           cp linux/packaging/yesplaymusic.desktop linux/packaging/yesplaymusic.png "$DIR/"
           tar -czf "dist/$DIR.tar.gz" "$DIR"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux-${{ matrix.arch }}
           path: dist/*
@@ -275,10 +322,10 @@ jobs:
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
@@ -295,8 +342,10 @@ jobs:
 
           - macOS：Apple Silicon 下载 `-macos.dmg`，Intel 下载 `-macos-x64.dmg`；分别构建，不提供通用包。
             For macOS, download `-macos.dmg` for Apple Silicon or `-macos-x64.dmg` for Intel.
-          - Windows：下载 `-setup.exe` 安装，或 `-portable.zip` 解压即用。
-          - Linux：按架构下载 `-linux-x64.tar.gz` 或 `-linux-arm64.tar.gz`，需要系统装有 libmpv（Debian / Ubuntu：`sudo apt install libmpv2`，较旧的系统是 `libmpv1`）。
+          - Windows：Intel/AMD x64 电脑下载 `-windows-x64-setup.exe` 或 `-windows-x64-portable.zip`；Windows on ARM 设备下载 `-windows-arm64-setup.exe` 或 `-windows-arm64-portable.zip`。
+            For Windows, download `-windows-x64-setup.exe` or `-windows-x64-portable.zip` for Intel/AMD PCs, or `-windows-arm64-setup.exe` or `-windows-arm64-portable.zip` for Windows on ARM devices.
+          - Linux：按架构下载 `-linux-x64.tar.gz` 或 `-linux-arm64.tar.gz`，需要系统装有 libmpv（Debian / Ubuntu：`sudo apt install libmpv2`，较旧的系统是 `libmpv1`）。插件网页登录还需要 WebKitGTK 4.1（Debian / Ubuntu：`sudo apt install libwebkit2gtk-4.1-0`）；没有它应用仍能运行。
+            For Linux, `host.webSignIn` additionally needs WebKitGTK 4.1 (`libwebkit2gtk-4.1-0`); the app itself still runs without it.
           EOF
       - name: Update notice for 0.4.x (Electron) users
         # 旧版用 electron-updater 读 releases/latest 里的 latest*.yml，发现新版本就弹窗跳到 Releases 页。
