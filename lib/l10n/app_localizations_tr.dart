@@ -2357,13 +2357,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginFindMoreGithub => '在 GitHub 上发现更多';
 
   @override
-  String get settingsWebUi => 'WebUI';
+  String get settingsWebUi => 'Telefon Kumandası';
 
   @override
-  String get webUiEnable => '启用 WebUI 服务';
+  String get webUiEnable => 'Kumanda sunucusunu etkinleştir';
 
   @override
-  String get webUiEnableHint => '在浏览器中打开播放界面，支持浏览器播放或远程控制桌面端';
+  String get webUiEnableHint =>
+      'Oynatmayı, şarkı sözlerini ve sırayı telefon tarayıcısından yönetin veya sesi telefon hoparlörüne geçirin';
 
   @override
   String webUiRunning(String url) {
@@ -2488,4 +2489,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pluginDiagnosticsFailed => 'Başarısız';
+
+  @override
+  String get webUiOutputTitle => 'Hoparlör Seç';
+
+  @override
+  String get webUiOutputThisComputer => 'Bu Bilgisayar';
 }

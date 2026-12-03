@@ -103,7 +103,6 @@
   "menuRemoveFromPlaylist": "Retirer de la playlist",
   "menuRenamePlaylist": "Renommer la playlist",
   "menuDeletePlaylist": "Supprimer la playlist",
-
   "shortcutGroupPlayback": "Lecture",
   "shortcutGroupUi": "Interface",
   "shortcutGroupMediaKeys": "Touches multimédias",
@@ -153,7 +152,6 @@
   "settingsDynamicIsland": "Île dynamique",
   "settingsDynamicIslandHint": "Affiche la lecture en cours autour de l'encoche en haut de l'écran ; survolez pour afficher les commandes",
   "settingsDockArt": "Afficher la pochette d'album comme icône du Dock pendant la lecture",
-
   "aboutDownloadVersion": "Télécharger {version}",
   "aboutChecking": "Vérification…",
   "aboutCheckUpdate": "Vérifier les mises à jour",
@@ -186,7 +184,6 @@
   "storageCacheFolder": "Dossier du cache",
   "storageChangeFolder": "Modifier",
   "storageFolderChanged": "Dossier du cache mis à jour",
-
   "sourceMusicSource": "Source musicale",
   "sourceLocal": "Musique locale",
   "sourceLocalDesc": "Lire les fichiers audio stockés sur votre ordinateur",
@@ -657,9 +654,9 @@
   "pluginFilterFailed": "Échec",
   "pluginFilterEmpty": "Aucun plugin ne correspond à ce filtre.",
   "pluginFindMoreGithub": "En trouver plus sur GitHub",
-  "settingsWebUi": "WebUI",
-  "webUiEnable": "Activer le serveur WebUI",
-  "webUiEnableHint": "Ouvrir le lecteur dans un navigateur pour écouter ou télécommander le bureau",
+  "settingsWebUi": "Télécommande mobile",
+  "webUiEnable": "Activer le serveur télécommande",
+  "webUiEnableHint": "Contrôlez la lecture, les paroles et la file d’attente depuis votre téléphone, ou basculez le son vers son haut-parleur",
   "webUiRunning": "Actif · {url}",
   "webUiStopped": "Arrêté",
   "webUiClients": "{count} connecté(s)",
@@ -696,5 +693,7 @@
   "pluginDiagnosticsKindLifecycle": "Cycle de vie",
   "pluginDiagnosticsKindCall": "Appel d’opération",
   "pluginDiagnosticsOk": "Réussi",
-  "pluginDiagnosticsFailed": "Échec"
+  "pluginDiagnosticsFailed": "Échec",
+  "webUiOutputTitle": "Choisir un haut-parleur",
+  "webUiOutputThisComputer": "Cet ordinateur"
 }

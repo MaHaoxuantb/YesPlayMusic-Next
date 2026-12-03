@@ -2394,14 +2394,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pluginFindMoreGithub => 'En trouver plus sur GitHub';
 
   @override
-  String get settingsWebUi => 'WebUI';
+  String get settingsWebUi => 'Télécommande mobile';
 
   @override
-  String get webUiEnable => 'Activer le serveur WebUI';
+  String get webUiEnable => 'Activer le serveur télécommande';
 
   @override
   String get webUiEnableHint =>
-      'Ouvrir le lecteur dans un navigateur pour écouter ou télécommander le bureau';
+      'Contrôlez la lecture, les paroles et la file d’attente depuis votre téléphone, ou basculez le son vers son haut-parleur';
 
   @override
   String webUiRunning(String url) {
@@ -2531,4 +2531,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pluginDiagnosticsFailed => 'Échec';
+
+  @override
+  String get webUiOutputTitle => 'Choisir un haut-parleur';
+
+  @override
+  String get webUiOutputThisComputer => 'Cet ordinateur';
 }

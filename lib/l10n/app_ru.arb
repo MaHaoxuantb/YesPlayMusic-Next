@@ -103,7 +103,6 @@
   "menuRemoveFromPlaylist": "Удалить из плейлиста",
   "menuRenamePlaylist": "Переименовать плейлист",
   "menuDeletePlaylist": "Удалить плейлист",
-
   "shortcutGroupPlayback": "Воспроизведение",
   "shortcutGroupUi": "Интерфейс",
   "shortcutGroupMediaKeys": "Медиаклавиши",
@@ -153,7 +152,6 @@
   "settingsDynamicIsland": "Динамический остров",
   "settingsDynamicIslandHint": "Показывать текущий трек у выреза вверху экрана; наведите курсор, чтобы открыть управление",
   "settingsDockArt": "Показывать обложку альбома вместо значка в Dock во время воспроизведения",
-
   "aboutDownloadVersion": "Скачать {version}",
   "aboutChecking": "Проверка…",
   "aboutCheckUpdate": "Проверить обновления",
@@ -186,7 +184,6 @@
   "storageCacheFolder": "Папка кэша",
   "storageChangeFolder": "Изменить",
   "storageFolderChanged": "Папка кэша изменена",
-
   "sourceMusicSource": "Источник музыки",
   "sourceLocal": "Локальная музыка",
   "sourceLocalDesc": "Воспроизведение аудиофайлов с компьютера",
@@ -657,9 +654,9 @@
   "pluginFilterFailed": "С ошибкой",
   "pluginFilterEmpty": "Нет плагинов, соответствующих этому фильтру.",
   "pluginFindMoreGithub": "Найти больше на GitHub",
-  "settingsWebUi": "WebUI",
-  "webUiEnable": "Включить сервер WebUI",
-  "webUiEnableHint": "Открыть плеер в браузере для прослушивания или удалённого управления",
+  "settingsWebUi": "Пульт на телефоне",
+  "webUiEnable": "Включить сервер пульта",
+  "webUiEnableHint": "Управляйте воспроизведением, текстами и очередью с телефона или переключите звук на динамик телефона",
   "webUiRunning": "Работает · {url}",
   "webUiStopped": "Остановлен",
   "webUiClients": "Подключено: {count}",
@@ -696,5 +693,7 @@
   "pluginDiagnosticsKindLifecycle": "Жизненный цикл",
   "pluginDiagnosticsKindCall": "Вызов операции",
   "pluginDiagnosticsOk": "Успешно",
-  "pluginDiagnosticsFailed": "Ошибка"
+  "pluginDiagnosticsFailed": "Ошибка",
+  "webUiOutputTitle": "Выбрать динамик",
+  "webUiOutputThisComputer": "Этот компьютер"
 }

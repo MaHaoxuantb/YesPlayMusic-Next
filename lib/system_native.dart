@@ -5,6 +5,13 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 
 const _systemChannel = MethodChannel('yesplaymusic/system');
+const _windowChannel = MethodChannel('yesplaymusic/window');
+
+/// Enables or disables App Nap prevention on macOS while the Phone Remote server is running.
+void setRemoteKeepAwake(bool enabled) {
+  if (!Platform.isMacOS) return;
+  _windowChannel.invokeMethod<void>('remoteKeepAwake', enabled).ignore();
+}
 
 /// The user's home directory (Windows has no HOME, so USERPROFILE is used).
 String get homeDir =>

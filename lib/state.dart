@@ -4,7 +4,7 @@ import 'dart:convert';
 
 import 'platform/io.dart';
 
-import 'package:flutter/foundation.dart' show kIsWeb, listEquals;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as p;
@@ -50,8 +50,7 @@ import 'ui/scroll_restoration.dart';
 import 'version.dart' show compareVersions;
 import 'web_sign_in.dart';
 import 'webui/config.dart';
-import 'webui/web_client.dart';
-import 'webui/web_remote_source.dart';
+import 'webui/output_registry.dart';
 import 'webui/webui_server.dart';
 
 enum NpTab { lyrics, queue, similar, comments }
@@ -2905,6 +2904,19 @@ class AppState extends ChangeNotifier {
       ],
   };
 
+  Map<String, Object?> remoteLyricsSnapshot() => {
+    'trackKey': track.ref?.key ?? track.key,
+    'loading': lyricsLoading,
+    'parsed': [
+      for (final ln in lyricLines)
+        {
+          'start': ln.start,
+          if (ln.text.isNotEmpty) 'text': ln.text,
+          if (ln.trans.isNotEmpty) 'translation': ln.trans,
+        },
+    ],
+  };
+
   /// Answers a plugin's host.player request, checking the permission again on the main isolate.
   Future<Object?> _playerAsk(PluginSource plugin, String permission) async {
     if (!plugin.manifest.player.contains(permission)) {
@@ -2942,25 +2954,29 @@ class AppState extends ChangeNotifier {
       if (_engineOnTrack) _setEngineDuration(d);
     };
     e.onCompleted = () {
-      if (!_engineOnTrack) return;
-      _scrobbler.reset();
-      // Sleep timer "after this track": stop at the start of the next one
-      if (sleepAfterTrack) {
-        _clearSleep();
-        _next(play: false, completed: true);
-        return;
-      }
-      if (repeatMode == LoopMode.one) {
-        _replayCurrent();
-        return;
-      }
-      _next(play: true, completed: true);
+      if (!_engineOnTrack || !isHostOutputActive) return;
+      _completeCurrentTrack();
     };
     e.onAdvanced = _onAdvanced;
     e.onError = (msg) => showToast(L.toastPlaybackError(msg));
     e.setVolume(effectiveVolume);
     e.setEq(eq);
     return e;
+  }
+
+  void _completeCurrentTrack() {
+    _scrobbler.reset();
+    // Sleep timer "after this track": stop at the start of the next one
+    if (sleepAfterTrack) {
+      _clearSleep();
+      _next(play: false, completed: true);
+      return;
+    }
+    if (repeatMode == LoopMode.one) {
+      _replayCurrent();
+      return;
+    }
+    _next(play: true, completed: true);
   }
 
   void _stopEngine() {
@@ -3563,9 +3579,29 @@ class AppState extends ChangeNotifier {
     final ref = t.ref;
     if (ref == null) {
       _stopEngine();
+      webUi.output.notifyActiveRemote(
+        buildRemoteActivatePayload(webUi.output.generation),
+      );
       return;
     }
-    if (_loadedKey == t.key) {
+    if (!isHostOutputActive) {
+      // Remote speaker owns audio output: keep desktop engine paused while updating metadata/lyrics.
+      _engine?.pause();
+      if (_loadedKey != t.key) {
+        _loadedKey = t.key;
+        _scrubbing = false;
+        _armedSig = null;
+        _gaplessDurationPending = false;
+        if (_applyCachedLyrics(t)) notifyListeners();
+        _loadLyrics(t);
+      }
+      webUi.output.notifyActiveRemote(
+        buildRemoteActivatePayload(webUi.output.generation),
+      );
+      webUi.notifyOutputChanged();
+      return;
+    }
+    if (_loadedKey == t.key && _engineKey == t.key) {
       playing ? await _eng.play() : await _eng.pause();
       if (playing) _schedulePrefetch();
       return;
@@ -3666,30 +3702,18 @@ class AppState extends ChangeNotifier {
   }
 
   void togglePlay() {
-    if (kIsWeb && webRemoteControl) {
-      WebUiClient.instance.sendRemote('toggle');
-      return;
-    }
     playing = !playing;
     notifyListeners();
     _sync();
   }
 
   void play() {
-    if (kIsWeb && webRemoteControl) {
-      WebUiClient.instance.sendRemote('play');
-      return;
-    }
     playing = true;
     notifyListeners();
     _sync();
   }
 
   void pause() {
-    if (kIsWeb && webRemoteControl) {
-      WebUiClient.instance.sendRemote('pause');
-      return;
-    }
     if (!playing) return;
     playing = false;
     notifyListeners();
@@ -3716,11 +3740,16 @@ class AppState extends ChangeNotifier {
     final total = playbackDuration;
     if (total <= 0) return;
     position = seconds.clamp(0.0, total);
-    if (kIsWeb && webRemoteControl) {
-      WebUiClient.instance.sendRemote('seek', {'seconds': position});
+    trackSeq++;
+    _playbackSoon(force: true);
+    if (!isHostOutputActive) {
+      webUi.output.notifyActiveRemote(
+        buildRemoteActivatePayload(webUi.output.generation),
+      );
+      webUi.notifyOutputChanged();
+      notifyListeners();
       return;
     }
-    _playbackSoon(force: true);
     if (_engineOnTrack) {
       _seekEngine(Duration(milliseconds: (position * 1000).round()));
     }
@@ -3739,16 +3768,13 @@ class AppState extends ChangeNotifier {
     position = 0;
     playing = true;
     _loadedKey = null;
+    trackSeq++;
     notifyListeners();
     _sync();
   }
 
   /// Next track. With [play] false it only moves to it without playing (for the sleep timer).
   void next({bool play = true}) {
-    if (kIsWeb && webRemoteControl) {
-      WebUiClient.instance.sendRemote('next');
-      return;
-    }
     _next(play: play);
   }
 
@@ -3782,6 +3808,7 @@ class AppState extends ChangeNotifier {
       }
     }
     position = 0;
+    trackSeq++;
     if (!completed && index != previous) _restartLoadedTrack();
     _playerStructureChanged();
     notifyListeners();
@@ -3789,10 +3816,6 @@ class AppState extends ChangeNotifier {
   }
 
   void prev({bool play = true}) {
-    if (kIsWeb && webRemoteControl) {
-      WebUiClient.instance.sendRemote('prev');
-      return;
-    }
     if (queue.isEmpty) return;
     // Pressing prev while paused in the app also starts playing right away;
     // MPRIS passes play=false because its Previous method preserves paused state.
@@ -3802,6 +3825,7 @@ class AppState extends ChangeNotifier {
       index--;
       position = 0;
       _cameBackTo = track.key;
+      trackSeq++;
     }
     playing = play;
     _playerStructureChanged();
@@ -3819,10 +3843,6 @@ class AppState extends ChangeNotifier {
 
   /// Plays a song: jumps to it if it's in the queue, otherwise inserts it after the current one.
   void playTrack(Track t) {
-    if (kIsWeb && webRemoteControl && t.ref != null) {
-      WebUiClient.instance.sendRemote('playTrack', {'track': t.ref!.toJson()});
-      return;
-    }
     checkLiked([t]);
     final i = queue.indexWhere((q) => q.key == t.key);
     if (i >= 0) {
@@ -3836,6 +3856,7 @@ class AppState extends ChangeNotifier {
     }
     position = 0;
     playing = true;
+    trackSeq++;
     _playerStructureChanged();
     notifyListeners();
     _sync();
@@ -3868,17 +3889,6 @@ class AppState extends ChangeNotifier {
     bool? shuffled,
   }) {
     if (ts.isEmpty) return;
-    if (kIsWeb && webRemoteControl) {
-      WebUiClient.instance.sendRemote('playList', {
-        'tracks': [
-          for (final t in ts)
-            if (t.ref != null) t.ref!.toJson(),
-        ],
-        'index': start,
-        'name': name,
-      });
-      return;
-    }
     queueFrom = from;
     _queueName = name;
     queue = List.of(ts);
@@ -3897,6 +3907,7 @@ class AppState extends ChangeNotifier {
     }
     position = 0;
     playing = true;
+    trackSeq++;
     _restartLoadedTrack();
     _playerStructureChanged();
     notifyListeners();
@@ -3904,15 +3915,12 @@ class AppState extends ChangeNotifier {
   }
 
   void playQueueAt(int i) {
-    if (kIsWeb && webRemoteControl) {
-      WebUiClient.instance.sendRemote('playQueueAt', {'index': i});
-      return;
-    }
     if (queue.isEmpty) return;
     final previous = index;
     index = i.clamp(0, queue.length - 1);
     position = 0;
     playing = true;
+    trackSeq++;
     if (index != previous) _restartLoadedTrack();
     _playerStructureChanged();
     notifyListeners();
@@ -3954,10 +3962,6 @@ class AppState extends ChangeNotifier {
   }
 
   void removeQueueAt(int i) {
-    if (kIsWeb && webRemoteControl) {
-      WebUiClient.instance.sendRemote('removeQueueAt', {'index': i});
-      return;
-    }
     if (i < 0 || i >= queue.length) return;
     if (queue.length == 1) {
       clearQueue();
@@ -3972,6 +3976,7 @@ class AppState extends ChangeNotifier {
     }
     if (removingCurrent) {
       position = 0;
+      trackSeq++;
       _restartLoadedTrack();
     }
     _playerStructureChanged();
@@ -3984,14 +3989,11 @@ class AppState extends ChangeNotifier {
   }
 
   void clearQueue() {
-    if (kIsWeb && webRemoteControl) {
-      WebUiClient.instance.sendRemote('clearQueue');
-      return;
-    }
     queue = [];
     index = 0;
     position = 0;
     playing = false;
+    trackSeq++;
     queueFrom = '';
     _queueName = '';
     _unshuffled = null;
@@ -4012,10 +4014,6 @@ class AppState extends ChangeNotifier {
 
   /// Shuffle: shuffles the songs after the current one; turning it off restores the original order, keeping the current song.
   void toggleShuffle() {
-    if (kIsWeb && webRemoteControl) {
-      WebUiClient.instance.sendRemote('shuffle');
-      return;
-    }
     shuffle = !shuffle;
     if (shuffle) {
       _unshuffled = List.of(queue);
@@ -4595,15 +4593,11 @@ class AppState extends ChangeNotifier {
   }
 
   void setLoopMode(LoopMode mode) {
-    if (kIsWeb && webRemoteControl) {
-      WebUiClient.instance.sendRemote('loop', {'mode': mode.name});
-      return;
-    }
     if (repeatMode == mode) return;
     repeatMode = mode;
     _playerStructureChanged();
     notifyListeners();
-    if (playing) {
+    if (playing && isHostOutputActive) {
       _schedulePrefetch();
       _reconcileNext();
     }
@@ -4735,12 +4729,9 @@ class AppState extends ChangeNotifier {
   void setVolume(double v) {
     volume = v.clamp(0.0, 1.0);
     muted = volume == 0;
-    if (kIsWeb && webRemoteControl) {
-      WebUiClient.instance.sendRemote('volume', {'volume': volume});
-      notifyListeners();
-      return;
+    if (isHostOutputActive) {
+      _engine?.setVolume(effectiveVolume);
     }
-    _engine?.setVolume(effectiveVolume);
     _saveVolumeSoon();
     notifyListeners();
   }
@@ -4755,12 +4746,10 @@ class AppState extends ChangeNotifier {
   }
 
   void toggleMute() {
-    if (kIsWeb && webRemoteControl) {
-      WebUiClient.instance.sendRemote('mute');
-      return;
-    }
     muted = !muted;
-    _engine?.setVolume(effectiveVolume);
+    if (isHostOutputActive) {
+      _engine?.setVolume(effectiveVolume);
+    }
     _saveVolumeSoon();
     notifyListeners();
   }
@@ -5672,15 +5661,16 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ───── WebUI Server (Desktop) & WebUI Client (Browser) ─────
+  // ───── Phone Remote Server & Connect Output Switcher ─────
   WebUiConfig webUiConfig = WebUiConfig.fromJson(_prefs()['webui']);
-  late final WebUiServer webUi = WebUiServer(
-    this,
-    onStatusChanged: notifyListeners,
-  );
+  late WebUiServer webUi = WebUiServer(this, onStatusChanged: notifyListeners);
+  int trackSeq = 0;
+
+  bool get isHostOutputActive => webUi.output.isHostActive;
+  List<OutputDevice> get outputDevices => webUi.output.devices;
+  OutputDevice get activeOutputDevice => webUi.output.activeDevice;
 
   Future<void> startWebUiIfEnabled() async {
-    if (kIsWeb) return;
     if (webUiConfig.enabled) {
       await webUi.applyConfig(webUiConfig);
     }
@@ -5696,105 +5686,82 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Browser mode: false = play in browser (Web Audio API), true = remote-control desktop.
-  bool webRemoteControl = false;
-  bool webConnected = false;
-  Map<String, dynamic>? _lastDesktopPlayback;
+  Future<bool> transferOutput(String deviceId) =>
+      webUi.output.transfer(deviceId);
 
-  void setWebRemoteControl(bool remote) {
-    if (!kIsWeb || webRemoteControl == remote) return;
-    if (remote) {
-      // Pause local browser playback before switching to remote control.
-      _engine?.pause();
-      playing = false;
-      webRemoteControl = true;
-      if (_lastDesktopPlayback != null) {
-        _applyDesktopPlayback(_lastDesktopPlayback!);
+  bool renameOutputDevice(String deviceId, String name) =>
+      webUi.output.renameDevice(deviceId, name);
+
+  void setPlayingFromRemote(bool value) {
+    playing = value;
+  }
+
+  Map<String, Object?> buildRemoteActivatePayload(int generation) => {
+    'type': 'output_activate',
+    'generation': generation,
+    'trackSeq': trackSeq,
+    'track': track.ref?.toJson(),
+    'posMs': (pos.value * 1000).round(),
+    'durMs': (playbackDuration * 1000).round(),
+    'playing': playing,
+    'volume': volume,
+    'muted': muted,
+  };
+
+  Future<void> onHostOutputActivated() async {
+    final t = track;
+    if (t.ref == null) {
+      _stopEngine();
+      notifyListeners();
+      return;
+    }
+    if (_engineOnTrack) {
+      _scrubbing = false;
+      if (position > 0.5) {
+        await _eng.seek(Duration(milliseconds: (position * 1000).round()));
+      }
+      if (playing) {
+        await _eng.play();
+      } else {
+        await _eng.pause();
       }
     } else {
-      webRemoteControl = false;
+      _loadedKey = null;
+      await _sync();
     }
     notifyListeners();
   }
 
-  Future<void> initWebClient() async {
-    if (!kIsWeb) return;
-    final boot = await WebUiClient.instance.fetchBootstrap();
-    if (boot != null) {
-      final rawSources = boot['sources'] as List? ?? const [];
-      for (final raw in rawSources) {
-        if (raw is! Map) continue;
-        final infoRaw = raw['info'];
-        if (infoRaw is! Map) continue;
-        final info = m.SourceInfo.fromJson(infoRaw.cast<String, dynamic>());
-        final ops = {for (final o in (raw['ops'] as List? ?? const [])) '$o'};
-        if (sources[info.id] == null) {
-          sources.add(WebRemoteSource(info: info, ops: ops));
-        }
-      }
-      final desktopSourceId = boot['sourceId'] as String?;
-      if (desktopSourceId != null && sources[desktopSourceId] != null) {
-        setSource(desktopSourceId);
-      } else if (sources.all.isNotEmpty) {
-        setSource(sources.all.first.id);
-      }
-      if (boot['playback'] is Map) {
-        _lastDesktopPlayback = (boot['playback'] as Map)
-            .cast<String, dynamic>();
-        if (webRemoteControl) {
-          _applyDesktopPlayback(_lastDesktopPlayback!);
-        }
-      }
-      notifyListeners();
-    }
-
-    WebUiClient.instance.connectWs(
-      onConnection: (c) {
-        webConnected = c;
-        notifyListeners();
-      },
-      onState: (data) {
-        _lastDesktopPlayback = data;
-        if (webRemoteControl) {
-          _applyDesktopPlayback(data);
-          notifyListeners();
-        }
-      },
-      onPosition: (posMs, durMs, isPlaying) {
-        if (!webRemoteControl || _scrubbing) return;
-        position = posMs / 1000.0;
-        if (playing != isPlaying) {
-          playing = isPlaying;
-          notifyListeners();
-        }
-      },
-    );
+  Future<void> onHostOutputYielded() async {
+    await _engine?.pause();
+    notifyListeners();
   }
 
-  void _applyDesktopPlayback(Map<String, dynamic> data) {
-    final rawQueue = data['queue'] as List? ?? const [];
-    final nextQueue = [
-      for (final x in rawQueue)
-        if (x is Map) Track.of(m.Track.fromJson(x.cast<String, dynamic>())),
-    ];
-    queue = nextQueue;
-    final idx = (data['index'] as num?)?.toInt() ?? 0;
-    index = nextQueue.isEmpty ? 0 : idx.clamp(0, nextQueue.length - 1);
-    playing = data['playing'] == true;
-    if (!_scrubbing) {
-      position = ((data['posMs'] as num?)?.toInt() ?? 0) / 1000.0;
+  Future<void> onRemoteOutputSafetyPause() async {
+    playing = false;
+    await _engine?.pause();
+    _playbackSoon(force: true);
+    notifyListeners();
+  }
+
+  void onRemoteOutputPosition(int posMs, {int? durMs}) {
+    if (_scrubbing) return;
+    final nextPos = posMs / 1000.0;
+    position = nextPos;
+    if (durMs != null && durMs > 0) {
+      _setEngineDuration(Duration(milliseconds: durMs));
     }
-    volume = ((data['volume'] as num?)?.toDouble() ?? volume).clamp(0.0, 1.0);
-    muted = data['muted'] == true;
-    shuffle = data['shuffle'] == true;
-    final modeName = data['loopMode'] as String?;
-    if (modeName != null) {
-      repeatMode = LoopMode.values.firstWhere(
-        (lm) => lm.name == modeName,
-        orElse: () => repeatMode,
-      );
-    }
-    _queueName = data['queueName'] as String? ?? '';
+  }
+
+  void onRemoteOutputEnded(String trackKey) {
+    if (trackKey.isNotEmpty && trackKey != track.key) return;
+    _completeCurrentTrack();
+  }
+
+  void onRemoteOutputError(String message) {
+    playing = false;
+    showToast(L.toastPlaybackError(message));
+    notifyListeners();
   }
 
   @override
@@ -5805,7 +5772,6 @@ class AppState extends ChangeNotifier {
     _pluginGen++; // plugins being auto-restarted aren't put back
     mcp.stop(notify: false);
     webUi.stop(notify: false);
-    if (kIsWeb) WebUiClient.instance.dispose();
     _trimTimer?.cancel();
     _refreshTimer?.cancel();
     _pluginUpdateTimer?.cancel();

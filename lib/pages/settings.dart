@@ -3367,7 +3367,7 @@ class _WebUiTabState extends State<_WebUiTab> {
                     ),
                     if (srv.running)
                       tx(
-                        l.webUiClients(srv.clientCount),
+                        '${l.webUiClients(srv.clientCount)} · ${app.activeOutputDevice.name}',
                         12,
                         w: w600,
                         c: P.faint,
@@ -3375,16 +3375,6 @@ class _WebUiTabState extends State<_WebUiTab> {
                       ),
                   ],
                 ),
-                if (srv.running && !srv.hasWebBundle) ...[
-                  const SizedBox(height: 10),
-                  tx(
-                    l.webUiBundleMissing,
-                    12,
-                    w: w500,
-                    c: const Color(0xFFE5484D),
-                    lines: 3,
-                  ),
-                ],
                 if (srv.running) ...[
                   const SizedBox(height: 12),
                   Wrap(

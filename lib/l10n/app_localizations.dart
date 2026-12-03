@@ -4054,19 +4054,19 @@ abstract class AppLocalizations {
   /// Settings navigation label for WebUI mode
   ///
   /// In zh, this message translates to:
-  /// **'WebUI'**
+  /// **'手机遥控'**
   String get settingsWebUi;
 
   /// Toggle to enable the local WebUI HTTP server
   ///
   /// In zh, this message translates to:
-  /// **'启用 WebUI 服务'**
+  /// **'启用遥控服务'**
   String get webUiEnable;
 
   /// Hint explaining WebUI server mode
   ///
   /// In zh, this message translates to:
-  /// **'在浏览器中打开播放界面，支持浏览器播放或远程控制桌面端'**
+  /// **'通过手机浏览器控制播放、查看歌词和队列，或将音频切换到手机扬声器'**
   String get webUiEnableHint;
 
   /// Status text when WebUI server is running
@@ -4290,6 +4290,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'失败'**
   String get pluginDiagnosticsFailed;
+
+  /// Title of the Connect speaker picker menu
+  ///
+  /// In zh, this message translates to:
+  /// **'选择播放设备'**
+  String get webUiOutputTitle;
+
+  /// Label denoting the desktop host speaker in Connect menu
+  ///
+  /// In zh, this message translates to:
+  /// **'本机'**
+  String get webUiOutputThisComputer;
 }
 
 class _AppLocalizationsDelegate

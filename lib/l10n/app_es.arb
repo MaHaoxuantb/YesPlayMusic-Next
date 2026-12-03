@@ -103,7 +103,6 @@
   "menuRemoveFromPlaylist": "Quitar de la playlist",
   "menuRenamePlaylist": "Renombrar playlist",
   "menuDeletePlaylist": "Eliminar playlist",
-
   "shortcutGroupPlayback": "Reproducción",
   "shortcutGroupUi": "Interfaz",
   "shortcutGroupMediaKeys": "Teclas multimedia",
@@ -153,7 +152,6 @@
   "settingsDynamicIsland": "Isla dinámica",
   "settingsDynamicIslandHint": "Muestra lo que suena junto al notch en la parte superior de la pantalla; pasa el ratón para ver los controles",
   "settingsDockArt": "Usar la carátula del álbum como icono del Dock durante la reproducción",
-
   "aboutDownloadVersion": "Descargar {version}",
   "aboutChecking": "Comprobando…",
   "aboutCheckUpdate": "Buscar actualizaciones",
@@ -186,7 +184,6 @@
   "storageCacheFolder": "Carpeta de caché",
   "storageChangeFolder": "Cambiar",
   "storageFolderChanged": "Carpeta de caché actualizada",
-
   "sourceMusicSource": "Fuente de música",
   "sourceLocal": "Música local",
   "sourceLocalDesc": "Reproduce archivos de audio de tu ordenador",
@@ -657,9 +654,9 @@
   "pluginFilterFailed": "Con error",
   "pluginFilterEmpty": "Ningún plugin coincide con este filtro.",
   "pluginFindMoreGithub": "Buscar más en GitHub",
-  "settingsWebUi": "WebUI",
-  "webUiEnable": "Activar servidor WebUI",
-  "webUiEnableHint": "Abre el reproductor en el navegador para escuchar o controlar el escritorio",
+  "settingsWebUi": "Control remoto móvil",
+  "webUiEnable": "Activar servidor remoto",
+  "webUiEnableHint": "Controla la reproducción, letras y cola desde tu teléfono o cambia la salida al altavoz del teléfono",
   "webUiRunning": "Activo · {url}",
   "webUiStopped": "Detenido",
   "webUiClients": "{count} conectados",
@@ -696,5 +693,7 @@
   "pluginDiagnosticsKindLifecycle": "Ciclo de vida",
   "pluginDiagnosticsKindCall": "Llamada de operación",
   "pluginDiagnosticsOk": "Correcto",
-  "pluginDiagnosticsFailed": "Falló"
+  "pluginDiagnosticsFailed": "Falló",
+  "webUiOutputTitle": "Seleccionar altavoz",
+  "webUiOutputThisComputer": "Este ordenador"
 }

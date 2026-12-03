@@ -28,6 +28,7 @@ class MainFlutterWindow: NSWindow {
 
   private let frameStore = WindowFrameStore()
   private var pendingSave: DispatchWorkItem?
+  private var remoteActivity: NSObjectProtocol?
 
   /// Moving or resizing sends a stream of these; write once it settles.
   @objc private func frameDidChange(_ note: Notification) {
@@ -91,6 +92,20 @@ class MainFlutterWindow: NSWindow {
       case "prefs":
         let a = call.arguments as? [String: Any]
         MainFlutterWindow.keepRunning = a?["keepRunning"] as? Bool ?? false
+        result(nil)
+      case "remoteKeepAwake":
+        let enabled = call.arguments as? Bool ?? false
+        if enabled {
+          if self.remoteActivity == nil {
+            self.remoteActivity = ProcessInfo.processInfo.beginActivity(
+              options: [.userInitiatedAllowingIdleSystemSleep, .latencyCritical],
+              reason: "YesPlayMusic Phone Remote Server"
+            )
+          }
+        } else if let act = self.remoteActivity {
+          ProcessInfo.processInfo.endActivity(act)
+          self.remoteActivity = nil
+        }
         result(nil)
       default:
         result(FlutterMethodNotImplemented)

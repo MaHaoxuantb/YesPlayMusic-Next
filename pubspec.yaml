@@ -60,6 +60,7 @@ flutter:
     - assets/icons/png/20/
     - assets/icons/png/16/
     - assets/plugins/
+    - assets/remote/
     - assets/app_icon.png
   fonts:
     - family: Archivo

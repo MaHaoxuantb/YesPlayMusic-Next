@@ -7,7 +7,6 @@
   "navSearchPage": "Ara",
   "navSettings": "Ayarlar",
   "navProfile": "Profil",
-
   "actionPlay": "Çal",
   "actionPause": "Duraklat",
   "actionPlayAll": "Tümünü Çal",
@@ -61,7 +60,6 @@
   "actionManagePlugins": "Eklentileri Yönet",
   "actionGoSearch": "Aramaya Git",
   "actionLoadMore": "Daha Fazla Yükle",
-
   "stateLoading": "Yükleniyor…",
   "stateLoadingShort": "Yükleniyor…",
   "stateLoadFailed": "Yüklenemedi",
@@ -75,7 +73,6 @@
   "stateCopied": "Kopyalandı",
   "stateSaved": "Kaydedildi",
   "stateSaveFailed": "Kaydedilemedi: {error}",
-
   "miniShuffleOn": "Karıştır: Açık",
   "miniRepeatOn": "Tümünü Yinele",
   "miniRepeatOne": "Tek Parçayı Yinele",
@@ -83,7 +80,6 @@
   "miniQueue": "Sıra",
   "miniOpenNowPlaying": "Şimdi Çalınan'ı Aç",
   "miniMute": "Sessize Al",
-
   "npTitle": "Şimdi Çalınan",
   "npComments": "Yorumlar",
   "npSimilar": "Benzer",
@@ -94,7 +90,6 @@
   "npFromPrefix": "Kaynak: ",
   "npViewAlbum": "Albüme Git",
   "npViewArtist": "Sanatçıya Git",
-
   "menuPlayNext": "Sıradaki Olarak Çal",
   "menuAddedNext": "Sırada çalınacak",
   "menuAddToQueue": "Sıraya Ekle",
@@ -108,7 +103,6 @@
   "menuRemoveFromPlaylist": "Çalma Listesinden Kaldır",
   "menuRenamePlaylist": "Çalma listesini yeniden adlandır",
   "menuDeletePlaylist": "Çalma listesini sil",
-
   "shortcutGroupPlayback": "Oynatma",
   "shortcutGroupUi": "Arayüz",
   "shortcutGroupMediaKeys": "Medya Tuşları",
@@ -129,18 +123,15 @@
   "shortcutMediaKeysLabel": "Klavye medya tuşları ve kulaklık düğmeleri",
   "shortcutTypingHintMac": "Yazarken yalnızca ⌘F ve Esc etkindir",
   "shortcutTypingHintOther": "Yazarken yalnızca Ctrl+F ve Esc etkindir",
-
   "menuBarSettings": "Ayarlar…",
   "menuBarView": "Görünüm",
   "menuBarWindow": "Pencere",
-
   "swatchLilac": "Leylak",
   "swatchSky": "Gökyüzü",
   "swatchMint": "Nane",
   "swatchSun": "Güneş",
   "swatchRose": "Gül",
   "swatchFlame": "Alev",
-
   "settingsGeneral": "Genel",
   "settingsShortcuts": "Kısayollar",
   "settingsPlugins": "Eklentiler",
@@ -161,7 +152,6 @@
   "settingsDynamicIsland": "Dynamic Island",
   "settingsDynamicIslandHint": "Üst çentik çevresinde çalan parçayı gösterir; kontrolleri açmak için üzerine gelin",
   "settingsDockArt": "Çalarken Dock simgesi olarak albüm kapağını kullan",
-
   "aboutDownloadVersion": "{version} İndir",
   "aboutChecking": "Denetleniyor…",
   "aboutCheckUpdate": "Güncellemeleri Denetle",
@@ -176,7 +166,6 @@
   "updaterNewVersion": "Yeni sürüm {version} mevcut",
   "updaterUpToDate": "Uygulama güncel",
   "updaterCheckFailed": "Güncellemeler denetlenemedi",
-
   "storageClearTitle": "{size} önbellek temizlensin mi?",
   "storageClearMessage": "API, ses ve görsel önbellekleri temizlenecek\nve gerektiğinde yeniden indirilecektir.",
   "storageCleared": "{size} önbellek temizlendi",
@@ -195,7 +184,6 @@
   "storageCacheFolder": "Önbellek Klasörü",
   "storageChangeFolder": "Değiştir",
   "storageFolderChanged": "Önbellek klasörü güncellendi",
-
   "sourceMusicSource": "Müzik Kaynağı",
   "sourceLocal": "Yerel Müzik",
   "sourceLocalDesc": "Bilgisayarınızdaki ses dosyalarını çalın",
@@ -221,7 +209,6 @@
   "sourceFolderUnreadable": "Okunamadı, atlandı",
   "sourceCancelScan": "Taramayı İptal Et",
   "sourceNotFound": "Müzik kaynağı bulunamadı",
-
   "pluginsLoadedToast": "{count} eklenti yüklendi",
   "pluginFind": "Eklenti Bul",
   "pluginInstallTitle": "Eklenti Yükle",
@@ -306,7 +293,6 @@
   "pluginOnlyYourServer": "Yalnızca ayarlarda belirtilen sunucuya erişir",
   "pluginAndYourServer": "{hosts} ve ayarlarda belirtilen sunucu",
   "pluginAnyProgram": "Herhangi bir yerel program",
-
   "officialJellyfinDesc": "Bir Jellyfin sunucusuna bağlanın",
   "officialPlexDesc": "Plex Media Server'a bağlanın",
   "officialSubsonicDesc": "Navidrome ve diğer Subsonic sunucularına bağlanın",
@@ -315,7 +301,6 @@
   "officialListenbrainzDesc": "ListenBrainz veya kendi sunucunuza scrobble gönderin",
   "officialDiscordDesc": "Dinlediğiniz şarkıyı Discord'da gösterin",
   "officialWebdavDesc": "NAS, Nextcloud veya OpenList gibi WebDAV sunucularından müzik çalın",
-
   "capSuggest": "Öneriler",
   "capLyrics": "Şarkı Sözleri",
   "capPlaylist": "Çalma Listeleri",
@@ -330,7 +315,6 @@
   "capPlaybackStatus": "Oynatma Durumu",
   "capDislike": "Beğenmeme",
   "capTrackMenu": "Parça Menüsü",
-
   "mcpPortRangeError": "Bağlantı noktası 1024 ile 65535 arasında olmalıdır",
   "mcpPortUpdated": "Bağlantı noktası {port} olarak güncellendi",
   "mcpCopiedLabel": "{label} kopyalandı",
@@ -358,13 +342,11 @@
   "mcpCopyStdioConfig": "Stdio Yapılandırmasını Kopyala",
   "mcpStdioConfigLabel": "Stdio köprü yapılandırması",
   "mcpPortStartFailed": "{port} bağlantı noktasında başlatılamadı: {error}",
-
   "tabSongs": "Şarkılar",
   "tabAlbums": "Albümler",
   "tabPlaylists": "Çalma Listeleri",
   "tabArtists": "Sanatçılar",
   "tabArtistSearch": "Sanatçılar",
-
   "sortTitleAZ": "Başlık A-Z",
   "sortTitleZA": "Başlık Z-A",
   "sortReleaseDate": "Yayın Tarihi",
@@ -374,7 +356,6 @@
   "sortArtistZA": "Sanatçı Z-A",
   "sortAlbumAZ": "Albüm A-Z",
   "sortAlbumZA": "Albüm Z-A",
-
   "libraryEmptyTitle": "Kitaplığınız boş",
   "libraryAddSource": "Müzik Kaynağı Ekle",
   "libraryNoAlbums": "Henüz albüm yok",
@@ -384,7 +365,6 @@
   "libraryEarlier": "Daha Eski",
   "libraryCreatedByMe": "Oluşturduklarım",
   "libraryCollected": "Kaydedilenler",
-
   "countTracks": "{count} parça",
   "countSongs": "{count} şarkı",
   "countAlbums": "{count} albüm",
@@ -393,7 +373,6 @@
   "durationHours": "{count} sa",
   "durationMinutes": "{count} dk",
   "albumTracksDuration": "{tracks} parça · {minutes} dk",
-
   "albumNotFound": "Albüm bulunamadı",
   "albumKindAlbum": "Albüm",
   "albumKindSingle": "Single",
@@ -401,7 +380,6 @@
   "albumTracksTitle": "Parçalar",
   "albumReleasedIn": "{year} yılında yayınlandı",
   "albumReleasedOn": "Yayın tarihi: {date}",
-
   "artistFollowed": "{name} takip edildi",
   "artistUnfollowed": "Takip bırakıldı",
   "artistFollowFailed": "Takip edilemedi, daha sonra tekrar deneyin",
@@ -411,7 +389,6 @@
   "artistLatestRelease": "Son Yayın",
   "artistHotTracks": "Popüler Parçalar",
   "artistSinglesAndEps": "Single ve EP'ler",
-
   "playlistSearchPlaceholder": "Çalma listesinde ara",
   "playlistDeleteConfirmTitle": "\"{name}\" silinsin mi?",
   "playlistDeleteConfirmMessage": "Bu çalma listesi kalıcı olarak silinecek.",
@@ -421,7 +398,6 @@
   "playlistEmpty": "Bu çalma listesinde henüz parça yok",
   "playlistNoMatch": "\"{query}\" için sonuç bulunamadı",
   "playlistTagCount": "\"{tag}\" etiketinde {count} parça var",
-
   "searchPlaceholder": "Şarkı, albüm, sanatçı ve çalma listesi ara",
   "searchSuggestions": "Arama önerileri",
   "searchUnsupported": "Bu eklenti aramayı desteklemiyor.",
@@ -439,7 +415,6 @@
   "searchAllCount": "Tümü ({count})",
   "searchQueueName": "Ara \"{query}\"",
   "searchMcpQueueName": "Arama: {query}",
-
   "commentSortHot": "Popüler",
   "commentSortLatest": "En Yeni",
   "commentWrite": "Yorum Yaz",
@@ -456,20 +431,17 @@
   "commentPost": "Gönder",
   "commentPlaceholder": "Bir yorum yazın…",
   "commentReplyPlaceholder": "{name} kişisine yanıt ver…",
-
   "profileLocalUnsupported": "Yerel Müzik için profil sayfası yoktur.",
   "profileSourceUnsupported": "\"{name}\" için profil sayfası yoktur.",
   "profileSignInHint": "Profilinizi görmek için \"{name}\" hesabınıza giriş yapın.",
   "profileTopArtists": "En Çok Dinlenen Sanatçılar",
   "profileMostPlayed": "En Çok Çalınanlar",
   "profileMyPlaylists": "Çalma Listelerim",
-
   "signOutConfirmTitle": "\"{name}\" hesabından çıkılsın mı?",
   "signOutConfirmMessage": "Bu kaynağa ait kitaplık, çalma listeleri ve öneriler\ntekrar giriş yapana kadar gizlenecektir.",
   "signInDialogTitle": "{name} Giriş",
   "pluginUiFrom": "Kaynak: {name}",
   "signInQrFailed": "QR kod oluşturulamadı",
-
   "remoteNeedSignIn": "Giriş yapmanız gerekiyor",
   "remoteErrorKind": "Hata ({kind})",
   "remotePluginMissing": "{id} eklentisi yüklü değil. Ayarlar'dan eklentileri yeniden yükleyebilirsiniz.",
@@ -478,18 +450,15 @@
   "remoteNoHome": "Bu eklentinin Ana Sayfası yok. Arama'yı deneyin.",
   "remoteNoContent": "Burada henüz içerik yok.",
   "remotePlayAlbumFailed": "Bu albüm çalınamadı, daha sonra tekrar deneyin",
-
   "greetingLateNight": "İyi geceler",
   "greetingMorning": "Günaydın",
   "greetingNoon": "İyi günler",
   "greetingAfternoon": "İyi günler",
   "greetingEvening": "İyi akşamlar",
-
   "localRecentlyAdded": "Son Eklenenler",
   "localEmptyHint": "Henüz şarkı yok. Ayarlar'dan müzik klasörü ekleyin",
   "localArtistNotFound": "Sanatçı bulunamadı",
   "localFileMovedOrDeleted": "Dosya taşındı veya silindi",
-
   "timeJustNow": "Az önce",
   "timeMinutesAgo": "{count} dk önce",
   "timeHoursAgo": "{count} sa önce",
@@ -502,7 +471,6 @@
   "dateYearMonth": "{month}.{year}",
   "dateMonthDay": "{day}.{month}",
   "dateYearMonthDay": "{day}.{month}.{year}",
-
   "toastSignedInAs": "Giriş yapıldı: {name}",
   "toastNotSignedIn": "Giriş yapılmadı",
   "toastSignOutFailed": "Çıkış yapılamadı",
@@ -539,7 +507,6 @@
   "toastUnsavePlaylistFailed": "Bu çalma listesi kaldırılamadı",
   "toastPlaylistSaved": "\"{title}\" kaydedildi",
   "toastPlaylistUnsaved": "Kitaplıktan kaldırıldı",
-
   "pluginErrIdTaken": "{id} kimliği zaten kullanımda",
   "pluginErrMinAppVersion": "YesPlayMusic {required} veya üzeri gerekir (mevcut: {current})",
   "pluginErrEmptyLink": "Lütfen bir bağlantı girin",
@@ -577,7 +544,6 @@
   "pluginErrClosed": "Eklenti kapatıldı",
   "sourceErrUnsupported": "{name}, {op} işlemini desteklemiyor",
   "sourceErrNotFound": "Kaynak bulunamadı: {source}",
-
   "actionReplace": "Değiştir",
   "pluginIdConflict": "\"{name}\" aynı kimlikle farklı bir kaynaktan ({source}) zaten yüklü. Değiştirmek ayarlarını, giriş durumunu ve verilen izinleri temizler.",
   "pluginIdConflictUnknown": "\"{name}\" aynı kimlikle zaten yüklü ancak aynı kaynaktan geldiği doğrulanamıyor. Değiştirmek ayarlarını, giriş durumunu ve verilen izinleri temizler.",
@@ -590,7 +556,6 @@
   "pluginAutoUpdateDetail": "Yeni sürümleri arka planda yükler. Yeni izin isteyen sürümler yine onayınızı gerektirir.",
   "pluginAutoUpdateUnsupported": "Yalnızca GitHub'dan yüklenen veya plugin.json içinde GitHub deposu belirtilen eklentiler için geçerlidir.",
   "pluginAutoUpdatedToast": "\"{name}\", {version} sürümüne güncellendi",
-
   "settingsReplayGain": "Ses Düzeyi Normalleştirme",
   "settingsReplayGainHint": "Tüm parçaları benzer ses yüksekliğinde çalar",
   "gainModeOff": "Kapalı",
@@ -602,7 +567,6 @@
   "gainModeAlbumInfo": "Tüm albüm birlikte ayarlanır, parçalar arasındaki dinamik farklar korunur. Albümleri baştan sona dinlemek için idealdir.",
   "gainModeSmartInfo": "Bir albümü sırayla çalarken Albüm Bazlı, diğer durumlarda (karışık, çalma listesi, radyo) Parça Bazlı kullanılır.",
   "gainModeNote": "Dosyada ReplayGain etiketleri veya eklentiden ses yüksekliği bilgisi gerekir. İkisi de olmayan parçalar ayarlanmaz.",
-
   "settingsEqualizer": "Ekolayzer",
   "eqPresetFlat": "Düz",
   "eqPresetPop": "Pop",
@@ -614,7 +578,6 @@
   "eqPresetJazz": "Caz",
   "eqPresetElectronic": "Elektronik",
   "eqPresetCustom": "Özel",
-
   "sleepTimer": "Uyku Zamanlayıcısı",
   "sleepMinutes": "{n} dk",
   "sleepCustom": "Özel…",
@@ -627,7 +590,6 @@
   "toastSleepIn": "Oynatma {n} dk sonra duracak",
   "toastSleepAfterTrack": "Oynatma bu parçadan sonra duracak",
   "toastSleepOff": "Uyku zamanlayıcısı kapatıldı",
-
   "shortcutEnableGlobal": "Genel kısayolları etkinleştir",
   "shortcutResetDefaults": "Varsayılanları Sıfırla",
   "shortcutColumnAction": "İşlem",
@@ -642,7 +604,6 @@
   "shortcutClear": "Temizle",
   "shortcutReplace": "Değiştir",
   "shortcutConflictUsedBy": "\"{action}\" tarafından kullanılıyor",
-
   "pluginInstallFromZip": ".zip dosyasından yükle…",
   "pluginLocalZip": "Yerel .zip",
   "pluginSyncLocal": "Yerelden Eşitle",
@@ -655,7 +616,6 @@
   "pluginErrSyncSymlink": "Sembolik bağlantılı eklentilerin üzerine yazılamaz; eklentileri yeniden yükleyin",
   "pluginErrSyncOverlap": "Kaynak klasör yüklü eklenti diziniyle çakışıyor",
   "pluginErrSyncIdMismatch": "Klasör \"{actual}\" eklentisini içeriyor, beklenen \"{expected}\"",
-
   "pluginDiagnostics": "Tanılama",
   "pluginDiagnosticsEmpty": "Henüz tanılama kaydı yok",
   "pluginDiagnosticsEmptySub": "Bu oturumdaki konsol çıktıları, yaşam döngüsü olayları ve çağrı sonuçları burada görünür",
@@ -663,5 +623,10 @@
   "pluginDiagnosticsKindLifecycle": "Yaşam Döngüsü",
   "pluginDiagnosticsKindCall": "İşlem Çağrısı",
   "pluginDiagnosticsOk": "Başarılı",
-  "pluginDiagnosticsFailed": "Başarısız"
+  "pluginDiagnosticsFailed": "Başarısız",
+  "settingsWebUi": "Telefon Kumandası",
+  "webUiEnable": "Kumanda sunucusunu etkinleştir",
+  "webUiEnableHint": "Oynatmayı, şarkı sözlerini ve sırayı telefon tarayıcısından yönetin veya sesi telefon hoparlörüne geçirin",
+  "webUiOutputTitle": "Hoparlör Seç",
+  "webUiOutputThisComputer": "Bu Bilgisayar"
 }

@@ -2308,13 +2308,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginFindMoreGithub => '在 GitHub 上发现更多';
 
   @override
-  String get settingsWebUi => 'WebUI';
+  String get settingsWebUi => '手机遥控';
 
   @override
-  String get webUiEnable => '启用 WebUI 服务';
+  String get webUiEnable => '启用遥控服务';
 
   @override
-  String get webUiEnableHint => '在浏览器中打开播放界面，支持浏览器播放或远程控制桌面端';
+  String get webUiEnableHint => '通过手机浏览器控制播放、查看歌词和队列，或将音频切换到手机扬声器';
 
   @override
   String webUiRunning(String url) {
@@ -2435,6 +2435,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pluginDiagnosticsFailed => '失败';
+
+  @override
+  String get webUiOutputTitle => '选择播放设备';
+
+  @override
+  String get webUiOutputThisComputer => '本机';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4740,13 +4746,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginFindMoreGithub => '在 GitHub 上探索更多';
 
   @override
-  String get settingsWebUi => 'WebUI';
+  String get settingsWebUi => '手機遙控';
 
   @override
-  String get webUiEnable => '啟用 WebUI 服務';
+  String get webUiEnable => '啟用遙控服務';
 
   @override
-  String get webUiEnableHint => '在瀏覽器中開啟播放介面，支援瀏覽器播放或遠端控制桌面端';
+  String get webUiEnableHint => '透過手機瀏覽器控制播放、檢視歌詞與佇列，或將音訊切換至手機揚聲器';
 
   @override
   String webUiRunning(String url) {
@@ -4867,4 +4873,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pluginDiagnosticsFailed => '失敗';
+
+  @override
+  String get webUiOutputTitle => '選擇播放裝置';
+
+  @override
+  String get webUiOutputThisComputer => '本機';
 }

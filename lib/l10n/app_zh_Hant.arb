@@ -103,7 +103,6 @@
   "menuRemoveFromPlaylist": "從歌單中移除",
   "menuRenamePlaylist": "重新命名歌單",
   "menuDeletePlaylist": "刪除歌單",
-
   "shortcutGroupPlayback": "播放",
   "shortcutGroupUi": "介面",
   "shortcutGroupMediaKeys": "媒體鍵",
@@ -153,7 +152,6 @@
   "settingsDynamicIsland": "動態島",
   "settingsDynamicIslandHint": "在螢幕頂部的瀏海處顯示正在播放，滑鼠移上去展開控制",
   "settingsDockArt": "播放時將 Dock 圖像顯示為專輯封面",
-
   "aboutDownloadVersion": "下載 {version}",
   "aboutChecking": "正在檢查…",
   "aboutCheckUpdate": "檢查更新",
@@ -186,7 +184,6 @@
   "storageCacheFolder": "快取資料夾",
   "storageChangeFolder": "變更",
   "storageFolderChanged": "已變更快取資料夾",
-
   "sourceMusicSource": "音樂來源",
   "sourceLocal": "本機音樂",
   "sourceLocalDesc": "播放電腦上的音樂檔案",
@@ -657,9 +654,9 @@
   "pluginFilterFailed": "載入失敗",
   "pluginFilterEmpty": "沒有符合目前篩選條件的外掛。",
   "pluginFindMoreGithub": "在 GitHub 上探索更多",
-  "settingsWebUi": "WebUI",
-  "webUiEnable": "啟用 WebUI 服務",
-  "webUiEnableHint": "在瀏覽器中開啟播放介面，支援瀏覽器播放或遠端控制桌面端",
+  "settingsWebUi": "手機遙控",
+  "webUiEnable": "啟用遙控服務",
+  "webUiEnableHint": "透過手機瀏覽器控制播放、檢視歌詞與佇列，或將音訊切換至手機揚聲器",
   "webUiRunning": "執行中 · {url}",
   "webUiStopped": "已停止",
   "webUiClients": "{count} 個連線",
@@ -696,5 +693,7 @@
   "pluginDiagnosticsKindLifecycle": "生命週期",
   "pluginDiagnosticsKindCall": "操作呼叫",
   "pluginDiagnosticsOk": "成功",
-  "pluginDiagnosticsFailed": "失敗"
+  "pluginDiagnosticsFailed": "失敗",
+  "webUiOutputTitle": "選擇播放裝置",
+  "webUiOutputThisComputer": "本機"
 }

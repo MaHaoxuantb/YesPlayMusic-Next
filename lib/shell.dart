@@ -2,7 +2,6 @@ import 'platform/io.dart';
 
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -1126,18 +1125,20 @@ class _MiniPlayerState extends State<MiniPlayer> {
                         onDark: onDark,
                         onTap: () => app.openNowPlaying(NpTab.queue),
                       ),
-                      if (kIsWeb) ...[
+                      if (app.webUi.running) ...[
                         SizedBox(width: gap),
-                        _IconSeg(
-                          icon: app.webRemoteControl ? 'broadcast' : 'globe',
-                          tip: app.webRemoteControl
-                              ? context.l10n.webUiOutputDesktop
-                              : context.l10n.webUiOutputBrowser,
-                          color: app.webRemoteControl ? accent : pal.ink,
-                          dot: app.webRemoteControl,
-                          onDark: onDark,
-                          onTap: () =>
-                              app.setWebRemoteControl(!app.webRemoteControl),
+                        Builder(
+                          builder: (btnCtx) => _IconSeg(
+                            icon: 'broadcast',
+                            tip:
+                                '${context.l10n.webUiOutputTitle}: ${app.activeOutputDevice.name}',
+                            color: app.webUi.output.hasActiveRemote
+                                ? accent
+                                : pal.ink,
+                            dot: app.webUi.output.hasActiveRemote,
+                            onDark: onDark,
+                            onTap: () => _showOutputMenu(btnCtx, app),
+                          ),
                         ),
                       ],
                     ],
@@ -1314,6 +1315,21 @@ class _DockedMiniPlayer extends StatelessWidget {
                           fg: pal.ink,
                           onTap: () => app.openNowPlaying(NpTab.queue),
                         ),
+                        if (app.webUi.running) ...[
+                          const SizedBox(width: 4),
+                          Builder(
+                            builder: (btnCtx) => IconBtn(
+                              'broadcast',
+                              size: BtnSize.s,
+                              tip:
+                                  '${l.webUiOutputTitle}: ${app.activeOutputDevice.name}',
+                              fg: app.webUi.output.hasActiveRemote
+                                  ? accent
+                                  : pal.muted,
+                              onTap: () => _showOutputMenu(btnCtx, app),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -1325,6 +1341,35 @@ class _DockedMiniPlayer extends StatelessWidget {
       ),
     );
   }
+}
+
+void _showOutputMenu(BuildContext buttonContext, AppState app) {
+  final box = buttonContext.findRenderObject() as RenderBox?;
+  final pos = box == null
+      ? Offset.zero
+      : box.localToGlobal(Offset(box.size.width / 2, 0));
+  final l = buttonContext.l10n;
+  final devices = app.outputDevices;
+  final activeId = app.webUi.output.activeDeviceId;
+  showMenu(
+    buttonContext,
+    pos,
+    MenuSpec(
+      title: l.webUiOutputTitle,
+      groups: [
+        [
+          for (final d in devices)
+            MenuItem(
+              d.isHost ? 'headphones' : 'broadcast',
+              d.isHost ? '${d.name} (${l.webUiOutputThisComputer})' : d.name,
+              checked: d.id == activeId,
+              onTap: () => app.transferOutput(d.id),
+            ),
+        ],
+      ],
+    ),
+    above: true,
+  );
 }
 
 class _IconSeg extends StatelessWidget {

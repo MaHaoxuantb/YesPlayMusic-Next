@@ -103,7 +103,6 @@
   "menuRemoveFromPlaylist": "プレイリストから削除",
   "menuRenamePlaylist": "プレイリスト名を変更",
   "menuDeletePlaylist": "プレイリストを削除",
-
   "shortcutGroupPlayback": "再生",
   "shortcutGroupUi": "インターフェース",
   "shortcutGroupMediaKeys": "メディアキー",
@@ -153,7 +152,6 @@
   "settingsDynamicIsland": "ダイナミックアイランド",
   "settingsDynamicIslandHint": "画面上部のノッチ周りに再生中の曲を表示。マウスを重ねると操作パネルが開きます",
   "settingsDockArt": "再生中は Dock アイコンをアルバムアートにする",
-
   "aboutDownloadVersion": "{version} をダウンロード",
   "aboutChecking": "確認中…",
   "aboutCheckUpdate": "アップデートを確認",
@@ -186,7 +184,6 @@
   "storageCacheFolder": "キャッシュフォルダ",
   "storageChangeFolder": "変更",
   "storageFolderChanged": "キャッシュフォルダを変更しました",
-
   "sourceMusicSource": "音楽ソース",
   "sourceLocal": "ローカル音楽",
   "sourceLocalDesc": "PC 内の音楽ファイルを再生",
@@ -657,9 +654,9 @@
   "pluginFilterFailed": "読み込み失敗",
   "pluginFilterEmpty": "この条件に一致するプラグインはありません。",
   "pluginFindMoreGithub": "GitHub でさらに探す",
-  "settingsWebUi": "WebUI",
-  "webUiEnable": "WebUI サーバーを有効にする",
-  "webUiEnableHint": "ブラウザでプレイヤーを開き、ブラウザ再生またはデスクトップのリモート操作を行えます",
+  "settingsWebUi": "スマホリモコン",
+  "webUiEnable": "リモコンサーバーを有効にする",
+  "webUiEnableHint": "スマホのブラウザから再生・歌詞・キューを操作したり、スマホのスピーカーに出力を切り替えられます",
   "webUiRunning": "稼働中 · {url}",
   "webUiStopped": "停止中",
   "webUiClients": "{count} 件接続中",
@@ -696,5 +693,7 @@
   "pluginDiagnosticsKindLifecycle": "ライフサイクル",
   "pluginDiagnosticsKindCall": "操作呼び出し",
   "pluginDiagnosticsOk": "成功",
-  "pluginDiagnosticsFailed": "失敗"
+  "pluginDiagnosticsFailed": "失敗",
+  "webUiOutputTitle": "再生デバイスを選択",
+  "webUiOutputThisComputer": "このコンピュータ"
 }

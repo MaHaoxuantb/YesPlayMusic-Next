@@ -2355,13 +2355,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pluginFindMoreGithub => '在 GitHub 上发现更多';
 
   @override
-  String get settingsWebUi => 'WebUI';
+  String get settingsWebUi => 'Điều khiển từ điện thoại';
 
   @override
-  String get webUiEnable => '启用 WebUI 服务';
+  String get webUiEnable => 'Bật máy chủ điều khiển';
 
   @override
-  String get webUiEnableHint => '在浏览器中打开播放界面，支持浏览器播放或远程控制桌面端';
+  String get webUiEnableHint =>
+      'Điều khiển phát nhạc, lời bài hát và hàng đợi trên điện thoại hoặc chuyển âm thanh sang loa điện thoại';
 
   @override
   String webUiRunning(String url) {
@@ -2487,4 +2488,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get pluginDiagnosticsFailed => 'Thất bại';
+
+  @override
+  String get webUiOutputTitle => 'Chọn loa phát';
+
+  @override
+  String get webUiOutputThisComputer => 'Máy tính này';
 }

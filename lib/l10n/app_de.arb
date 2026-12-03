@@ -103,7 +103,6 @@
   "menuRemoveFromPlaylist": "Aus Playlist entfernen",
   "menuRenamePlaylist": "Playlist umbenennen",
   "menuDeletePlaylist": "Playlist löschen",
-
   "shortcutGroupPlayback": "Wiedergabe",
   "shortcutGroupUi": "Oberfläche",
   "shortcutGroupMediaKeys": "Medientasten",
@@ -153,7 +152,6 @@
   "settingsDynamicIsland": "Dynamic Island",
   "settingsDynamicIslandHint": "Zeigt die aktuelle Wiedergabe an der Notch oben am Bildschirm; zum Aufklappen mit der Maus darüberfahren",
   "settingsDockArt": "Dock-Symbol während der Wiedergabe als Albumcover anzeigen",
-
   "aboutDownloadVersion": "{version} herunterladen",
   "aboutChecking": "Wird geprüft…",
   "aboutCheckUpdate": "Nach Updates suchen",
@@ -186,7 +184,6 @@
   "storageCacheFolder": "Cache-Ordner",
   "storageChangeFolder": "Ändern",
   "storageFolderChanged": "Cache-Ordner aktualisiert",
-
   "sourceMusicSource": "Musikquelle",
   "sourceLocal": "Lokale Musik",
   "sourceLocalDesc": "Audiodateien auf diesem Computer abspielen",
@@ -657,9 +654,9 @@
   "pluginFilterFailed": "Fehlgeschlagen",
   "pluginFilterEmpty": "Keine Plugins entsprechen diesem Filter.",
   "pluginFindMoreGithub": "Mehr auf GitHub finden",
-  "settingsWebUi": "WebUI",
-  "webUiEnable": "WebUI-Server aktivieren",
-  "webUiEnableHint": "Player im Browser öffnen, um lokal zu hören oder den Desktop fernzusteuern",
+  "settingsWebUi": "Handy-Fernbedienung",
+  "webUiEnable": "Fernbedienungsserver aktivieren",
+  "webUiEnableHint": "Steuere Wiedergabe, Liedtexte und Warteschlange vom Handy-Browser oder wechsle die Ausgabe zum Handy-Lautsprecher",
   "webUiRunning": "Aktiv · {url}",
   "webUiStopped": "Gestoppt",
   "webUiClients": "{count} verbunden",
@@ -696,5 +693,7 @@
   "pluginDiagnosticsKindLifecycle": "Lebenszyklus",
   "pluginDiagnosticsKindCall": "Operationsaufruf",
   "pluginDiagnosticsOk": "Erfolgreich",
-  "pluginDiagnosticsFailed": "Fehlgeschlagen"
+  "pluginDiagnosticsFailed": "Fehlgeschlagen",
+  "webUiOutputTitle": "Lautsprecher wählen",
+  "webUiOutputThisComputer": "Dieser Computer"
 }

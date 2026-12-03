@@ -1,42 +1,63 @@
-// Desktop in-app WebUI HTTP + WebSocket server.
+// Desktop in-app Phone Remote HTTP + WebSocket server with Connect speaker switcher.
 //
-// Serves the compiled Flutter Web bundle and exposes:
-//   GET  /api/bootstrap              Initial sources, theme, and desktop playback snapshot
-//   POST /api/source/<id>/<op>       Proxy any Source op to the desktop app's sources/plugins
-//   GET  /api/stream?source=&id=     Audio stream proxy with HTTP Range support (local + remote)
+// Serves the built-in lightweight Phone Remote UI (`assets/remote/`) and exposes:
+//   GET  /api/bootstrap              Remote metadata and playback + Connect snapshot
+//   GET  /api/remote/lyrics          Parsed lyrics for the currently active track
+//   POST /api/remote/<action>        Remote playback & Connect output transfer/rename
+//   POST /api/auth/login             Exchanges a token for an HttpOnly session cookie
+//   GET  /api/stream?source=&id=     Audio stream proxy with Range support (cache + local + remote)
 //   GET  /api/cover?url=             Cover image proxy (local files + remote cached images)
-//   POST /api/remote/<action>        Remote-control desktop playback (play/pause/seek/queue/...)
-//   GET  /api/ws                     WebSocket live sync of desktop playback state
+//   GET  /api/ws                     WebSocket Connect + live playback sync
 
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:path/path.dart' as p;
 
 import '../cache/image_cache.dart';
-import '../data.dart' as ui_data;
 import '../music/models.dart' as m;
 import '../music/source.dart';
 import '../net/proxy.dart';
 import '../state.dart';
+import '../system.dart';
 import '../version.dart';
 import 'config.dart';
-import 'model_codec.dart';
+import 'output_registry.dart';
 
 class WebUiServer {
-  WebUiServer(this.app, {this.onStatusChanged, this.webDirOverride});
+  WebUiServer(
+    this.app, {
+    this.onStatusChanged,
+    this.webDirOverride,
+    Duration gracePeriod = const Duration(seconds: 3),
+  }) {
+    output = OutputRegistry(
+      hostName: _defaultHostName(),
+      gracePeriod: gracePeriod,
+      onPauseForSafety: app.onRemoteOutputSafetyPause,
+      onHostActivate: app.onHostOutputActivated,
+      onHostYield: app.onHostOutputYielded,
+      onStateChanged: () {
+        _scheduleStateBroadcast();
+        onStatusChanged?.call();
+      },
+      buildActivatePayload: app.buildRemoteActivatePayload,
+    );
+  }
 
   final AppState app;
   final void Function()? onStatusChanged;
 
-  /// Optional override for tests or custom bundle locations.
+  /// Optional override for tests or custom remote UI directories.
   final String? webDirOverride;
+
+  late final OutputRegistry output;
 
   HttpServer? _http;
   HttpClient? _proxyClient;
   WebUiConfig _config = const WebUiConfig();
-  final Set<WebSocket> _wsClients = {};
   String? _error;
   bool _listeningState = false;
   Timer? _posBroadcast;
@@ -45,24 +66,35 @@ class WebUiServer {
   List<String> _lanAddresses = const [];
   String? _resolvedWebDir;
 
-  // Short-lived cache for resolved stream URLs so repeated HTTP Range requests
-  // from <audio> don't re-invoke plugin/source stream() on every chunk.
   final Map<String, ({m.AudioStream stream, DateTime expiresAt})> _streamCache =
       {};
   static const _streamCacheTtl = Duration(seconds: 60);
   static const _streamCacheMax = 64;
 
-  // In-memory gzip cache for large static bundle assets (main.dart.js, wasm, etc.)
-  // keyed by file path so repeated LAN loads avoid re-compressing multi-MB files.
-  final Map<String, ({String etag, List<int> bytes})> _gzipCache = {};
+  final Map<String, ({String etag, List<int> raw, List<int> gzip})>
+  _assetCache = {};
   static const _gzipMaxFileBytes = 16 * 1024 * 1024;
+
+  static const _bundledAssets = {
+    'index.html': 'assets/remote/index.html',
+    'style.css': 'assets/remote/style.css',
+    'app.js': 'assets/remote/app.js',
+  };
 
   WebUiConfig get config => _config;
   bool get running => _http != null;
   String? get error => _error;
-  int get clientCount => _wsClients.length;
+  int get clientCount => output.wsCount;
   List<String> get lanAddresses => _lanAddresses;
-  bool get hasWebBundle => _findWebDir() != null;
+  bool get hasWebBundle => true;
+
+  static String _defaultHostName() {
+    try {
+      final host = Platform.localHostname.trim();
+      if (host.isNotEmpty) return host;
+    } catch (_) {}
+    return 'Desktop';
+  }
 
   Future<void> applyConfig(WebUiConfig next) async {
     final prev = _config;
@@ -73,7 +105,6 @@ class WebUiServer {
       return;
     }
 
-    // Ensure LAN mode always has a non-empty access token.
     if (next.allowLan && next.token.isEmpty) {
       _config = next.copyWith(token: WebUiConfig.generateToken());
     }
@@ -92,7 +123,7 @@ class WebUiServer {
   Future<void> _start(int port, bool allowLan) async {
     await stop(notify: false);
     _error = null;
-    _resolvedWebDir = _findWebDir();
+    _resolvedWebDir = _findOverrideWebDir();
     _lanAddresses = await _discoverLanIps();
     try {
       final addr = allowLan
@@ -100,18 +131,23 @@ class WebUiServer {
           : InternetAddress.loopbackIPv4;
       final server = await HttpServer.bind(addr, port);
       _http = server;
+      setRemoteKeepAwake(true);
       if (!_listeningState) {
         app.addListener(_onAppStateChanged);
         _listeningState = true;
       }
       _posBroadcast = Timer.periodic(const Duration(milliseconds: 500), (_) {
-        if (_wsClients.isEmpty || !app.playing) return;
-        _broadcast({
-          'type': 'position',
-          'posMs': (app.pos.value * 1000).round(),
-          'durMs': (app.playbackDuration * 1000).round(),
-          'playing': app.playing,
-        });
+        if (output.wsCount == 0 || !app.playing || !output.isHostActive) {
+          return;
+        }
+        output.broadcastText(
+          jsonEncode({
+            'type': 'position',
+            'posMs': (app.pos.value * 1000).round(),
+            'durMs': (app.playbackDuration * 1000).round(),
+            'playing': app.playing,
+          }),
+        );
       });
       server.listen(
         _handleHttp,
@@ -122,31 +158,28 @@ class WebUiServer {
       );
       onStatusChanged?.call();
     } catch (e) {
+      setRemoteKeepAwake(false);
       _error = '$e';
       onStatusChanged?.call();
     }
   }
 
   Future<void> stop({bool notify = true}) async {
+    setRemoteKeepAwake(false);
     _posBroadcast?.cancel();
     _posBroadcast = null;
     _stateDebounce?.cancel();
     _stateDebounce = null;
     _lastStateJson = null;
     _streamCache.clear();
-    _gzipCache.clear();
+    _assetCache.clear();
     _proxyClient?.close(force: true);
     _proxyClient = null;
     if (_listeningState) {
       app.removeListener(_onAppStateChanged);
       _listeningState = false;
     }
-    for (final ws in _wsClients.toList()) {
-      try {
-        await ws.close();
-      } catch (_) {}
-    }
-    _wsClients.clear();
+    await output.closeAll();
     final h = _http;
     _http = null;
     if (h != null) {
@@ -155,48 +188,33 @@ class WebUiServer {
     if (notify) onStatusChanged?.call();
   }
 
+  void notifyOutputChanged() {
+    _scheduleStateBroadcast();
+  }
+
   void _onAppStateChanged() {
-    if (_wsClients.isEmpty) return;
+    _scheduleStateBroadcast();
+  }
+
+  void _scheduleStateBroadcast() {
+    if (output.wsCount == 0) return;
     if (_stateDebounce?.isActive ?? false) return;
-    _stateDebounce = Timer(const Duration(milliseconds: 50), () {
-      if (_wsClients.isEmpty) return;
+    _stateDebounce = Timer(const Duration(milliseconds: 40), () {
+      if (output.wsCount == 0) return;
       final text = jsonEncode({'type': 'state', 'data': _playbackSnapshot()});
       if (text == _lastStateJson) return;
       _lastStateJson = text;
-      _broadcastText(text);
+      output.broadcastText(text);
     });
   }
 
-  void _broadcast(Map<String, Object?> payload) {
-    _broadcastText(jsonEncode(payload));
-  }
-
-  void _broadcastText(String text) {
-    for (final ws in _wsClients.toList()) {
-      try {
-        ws.add(text);
-      } catch (_) {
-        _wsClients.remove(ws);
-      }
-    }
-  }
-
-  String? _findWebDir() {
+  String? _findOverrideWebDir() {
     if (webDirOverride != null) {
       final d = Directory(webDirOverride!);
       if (File(p.join(d.path, 'index.html')).existsSync()) return d.path;
     }
-    final exeDir = p.dirname(Platform.resolvedExecutable);
-    final candidates = [
-      p.join(Directory.current.path, 'build', 'web'),
-      p.join(exeDir, 'webui'),
-      // macOS .app/Contents/MacOS/../Resources/webui
-      p.normalize(p.join(exeDir, '..', 'Resources', 'webui')),
-      p.join(exeDir, 'data', 'flutter_assets', 'webui'),
-    ];
-    for (final c in candidates) {
-      if (File(p.join(c, 'index.html')).existsSync()) return c;
-    }
+    final local = Directory(p.join(Directory.current.path, 'assets', 'remote'));
+    if (File(p.join(local.path, 'index.html')).existsSync()) return local.path;
     return null;
   }
 
@@ -232,7 +250,6 @@ class WebUiServer {
   bool _checkAuth(HttpRequest req) {
     final token = _config.token;
     if (token.isEmpty) return true;
-    // Loopback is trusted on the local machine.
     if (_isLoopback(req)) return true;
 
     final q = req.uri.queryParameters['token'];
@@ -260,7 +277,13 @@ class WebUiServer {
 
   Future<void> _handleHttp(HttpRequest req) async {
     try {
-      // Allow ?token=... to exchange for an HttpOnly cookie on initial load.
+      final path = req.uri.path;
+
+      if (path == '/api/auth/login' && req.method == 'POST') {
+        await _handleLogin(req);
+        return;
+      }
+
       final qToken = req.uri.queryParameters['token'];
       if (qToken != null &&
           _config.token.isNotEmpty &&
@@ -271,7 +294,7 @@ class WebUiServer {
             ..path = '/'
             ..sameSite = SameSite.lax,
         );
-        if (req.uri.path == '/' || req.uri.path.isEmpty) {
+        if (path == '/' || path.isEmpty) {
           req.response.statusCode = HttpStatus.found;
           req.response.headers.set(HttpHeaders.locationHeader, '/');
           await req.response.close();
@@ -280,7 +303,7 @@ class WebUiServer {
       }
 
       if (!_checkAuth(req)) {
-        if (req.uri.path.startsWith('/api/')) {
+        if (path.startsWith('/api/')) {
           await _sendJson(req, {'error': 'Unauthorized'}, status: 401);
         } else {
           req.response.statusCode = HttpStatus.unauthorized;
@@ -291,7 +314,6 @@ class WebUiServer {
         return;
       }
 
-      final path = req.uri.path;
       if (path == '/api/ws') {
         await _handleWs(req);
         return;
@@ -300,16 +322,16 @@ class WebUiServer {
         await _sendJson(req, _bootstrapPayload());
         return;
       }
+      if (path == '/api/remote/lyrics' && req.method == 'GET') {
+        await _sendJson(req, app.remoteLyricsSnapshot());
+        return;
+      }
       if (path == '/api/stream' && req.method == 'GET') {
         await _handleStreamProxy(req);
         return;
       }
       if (path == '/api/cover' && req.method == 'GET') {
         await _handleCoverProxy(req);
-        return;
-      }
-      if (path.startsWith('/api/source/') && req.method == 'POST') {
-        await _handleSourceOp(req);
         return;
       }
       if (path.startsWith('/api/remote/') && req.method == 'POST') {
@@ -325,45 +347,112 @@ class WebUiServer {
     }
   }
 
+  Future<void> _handleLogin(HttpRequest req) async {
+    final bodyText = await utf8.decoder.bind(req).join();
+    final args = bodyText.trim().isEmpty
+        ? const <String, dynamic>{}
+        : (jsonDecode(bodyText) as Map).cast<String, dynamic>();
+    final token = '${args['token'] ?? ''}'.trim();
+    if (_config.token.isEmpty || _constEq(token, _config.token)) {
+      if (_config.token.isNotEmpty) {
+        req.response.cookies.add(
+          Cookie('ypm_token', _config.token)
+            ..httpOnly = true
+            ..path = '/'
+            ..sameSite = SameSite.lax,
+        );
+      }
+      await _sendJson(req, {'ok': true});
+    } else {
+      await _sendJson(req, {
+        'ok': false,
+        'error': 'Invalid token',
+      }, status: 401);
+    }
+  }
+
   Future<void> _handleWs(HttpRequest req) async {
     final ws = await WebSocketTransformer.upgrade(req);
-    _wsClients.add(ws);
+    output.attachSocket(ws);
     onStatusChanged?.call();
     final initial = jsonEncode({'type': 'state', 'data': _playbackSnapshot()});
     _lastStateJson = initial;
     ws.add(initial);
     ws.listen(
-      (_) {},
-      onDone: () {
-        _wsClients.remove(ws);
-        onStatusChanged?.call();
-      },
-      onError: (_) {
-        _wsClients.remove(ws);
-        onStatusChanged?.call();
-      },
+      (raw) => unawaited(_handleWsMessage(ws, raw)),
+      onDone: () => output.handleSocketClosed(ws),
+      onError: (_) => output.handleSocketClosed(ws),
     );
   }
 
-  Map<String, Object?> _bootstrapPayload() {
-    final sources = <Map<String, Object?>>[];
-    for (final s in app.sources.all) {
-      sources.add({
-        'id': s.id,
-        'info': sourceInfoToJson(s.info),
-        'ops': s.ops.toList(),
-      });
-    }
-    return {
-      'version': appVersion,
-      'sourceId': app.sourceId,
-      'sources': sources,
-      'lang': app.lang,
-      'isDark': app.isDark,
-      'swatch': app.swatch,
-      'playback': _playbackSnapshot(),
-    };
+  Future<void> _handleWsMessage(WebSocket ws, Object? raw) async {
+    if (raw is! String) return;
+    try {
+      final msg = jsonDecode(raw);
+      if (msg is! Map) return;
+      final type = '${msg['type'] ?? ''}';
+      switch (type) {
+        case 'hello':
+          await output.handleHello(
+            ws,
+            clientId: '${msg['clientId'] ?? ''}',
+            name: '${msg['name'] ?? ''}',
+            kind: '${msg['kind'] ?? 'phone'}',
+            canPlayAudio: msg['canPlayAudio'] != false,
+          );
+        case 'transfer':
+          final targetId = '${msg['deviceId'] ?? ''}';
+          if (msg['play'] is bool) {
+            app.setPlayingFromRemote(msg['play'] == true);
+          }
+          await output.transfer(targetId);
+        case 'rename_device':
+          output.renameDevice(
+            '${msg['deviceId'] ?? ''}',
+            '${msg['name'] ?? ''}',
+          );
+        case 'report_position':
+          final cid = output.clientIdForSocket(ws) ?? '';
+          final gen = (msg['generation'] as num?)?.toInt() ?? -1;
+          if (!output.isAuthorizedReporter(cid, gen)) return;
+          final posMs = (msg['posMs'] as num?)?.toInt();
+          final durMs = (msg['durMs'] as num?)?.toInt();
+          if (posMs != null) {
+            app.onRemoteOutputPosition(posMs, durMs: durMs);
+            output.broadcastText(
+              jsonEncode({
+                'type': 'position',
+                'posMs': posMs,
+                'durMs': durMs ?? (app.playbackDuration * 1000).round(),
+                'playing': app.playing,
+              }),
+            );
+          }
+        case 'report_ended':
+          final cid = output.clientIdForSocket(ws) ?? '';
+          final gen = (msg['generation'] as num?)?.toInt() ?? -1;
+          if (!output.isAuthorizedReporter(cid, gen)) return;
+          final key = '${msg['trackKey'] ?? ''}';
+          app.onRemoteOutputEnded(key);
+        case 'report_error':
+          final cid = output.clientIdForSocket(ws) ?? '';
+          final gen = (msg['generation'] as num?)?.toInt() ?? -1;
+          if (!output.isAuthorizedReporter(cid, gen)) return;
+          app.onRemoteOutputError('${msg['message'] ?? 'Playback failed'}');
+        case 'ping':
+          ws.add(jsonEncode({'type': 'pong'}));
+      }
+    } catch (_) {}
   }
+
+  Map<String, Object?> _bootstrapPayload() => {
+    'version': appVersion,
+    'mode': 'remote',
+    'lang': app.lang,
+    'isDark': app.isDark,
+    'swatch': app.swatch,
+    'playback': _playbackSnapshot(),
+  };
 
   Map<String, Object?> _playbackSnapshot() {
     final cur = app.track;
@@ -371,6 +460,7 @@ class WebUiServer {
       'playing': app.playing,
       'posMs': (app.pos.value * 1000).round(),
       'durMs': (app.playbackDuration * 1000).round(),
+      'trackSeq': app.trackSeq,
       'volume': app.volume,
       'muted': app.muted,
       'shuffle': app.shuffle,
@@ -383,214 +473,8 @@ class WebUiServer {
         for (final t in app.queue)
           if (t.ref != null) t.ref!.toJson(),
       ],
+      'output': output.snapshot(),
     };
-  }
-
-  Future<void> _handleSourceOp(HttpRequest req) async {
-    final parts = req.uri.path
-        .substring('/api/source/'.length)
-        .split('/')
-        .where((s) => s.isNotEmpty)
-        .toList();
-    if (parts.length < 2) {
-      await _sendJson(req, {'error': 'Invalid source op path'}, status: 400);
-      return;
-    }
-    final sourceId = Uri.decodeComponent(parts[0]);
-    final op = Uri.decodeComponent(parts[1]);
-    final s = app.sources[sourceId];
-    if (s == null) {
-      await _sendJson(req, {
-        'error': 'Source not found: $sourceId',
-      }, status: 404);
-      return;
-    }
-
-    final bodyText = await utf8.decoder.bind(req).join();
-    final args = bodyText.trim().isEmpty
-        ? const <String, dynamic>{}
-        : (jsonDecode(bodyText) as Map).cast<String, dynamic>();
-
-    try {
-      final result = await _dispatchSourceOp(s, op, args);
-      await _sendJson(req, {'ok': true, 'data': result});
-    } on SourceError catch (e) {
-      await _sendJson(req, {
-        'ok': false,
-        'kind': e.kind.name,
-        'reason': e.reason,
-      }, status: 422);
-    } catch (e) {
-      await _sendJson(req, {'ok': false, 'error': '$e'}, status: 500);
-    }
-  }
-
-  Future<Object?> _dispatchSourceOp(
-    Source s,
-    String op,
-    Map<String, dynamic> args,
-  ) async {
-    m.SearchKind parseKind(Object? raw) => m.SearchKind.values.firstWhere(
-      (k) => k.name == raw,
-      orElse: () => m.SearchKind.tracks,
-    );
-
-    switch (op) {
-      case Op.account:
-        final a = await s.account();
-        return a == null ? null : accountToJson(a);
-      case Op.profile:
-        return profileToJson(await s.profile());
-      case Op.home:
-        return browseToJson(await s.home());
-      case Op.browse:
-        return browseToJson(await s.browse('${args['page'] ?? ''}'));
-      case Op.search:
-        return searchResultToJson(
-          await s.search(
-            '${args['query'] ?? ''}',
-            parseKind(args['kind']),
-            offset: (args['offset'] as num?)?.toInt() ?? 0,
-          ),
-        );
-      case Op.suggest:
-        return await s.suggest('${args['query'] ?? ''}');
-      case Op.hotSearches:
-        return [for (final h in await s.hotSearches()) hotSearchToJson(h)];
-      case Op.library:
-        return searchResultToJson(
-          await s.library(
-            parseKind(args['kind']),
-            offset: (args['offset'] as num?)?.toInt() ?? 0,
-          ),
-        );
-      case Op.recent:
-        return [for (final t in await s.recent()) t.toJson()];
-      case Op.played:
-        if (args['track'] is Map) {
-          await s.played(
-            m.Track.fromJson((args['track'] as Map).cast<String, dynamic>()),
-          );
-        }
-        return null;
-      case Op.liked:
-        return trackPageToJson(
-          await s.liked(offset: (args['offset'] as num?)?.toInt() ?? 0),
-        );
-      case Op.isLiked:
-        final ids = [for (final x in (args['ids'] as List? ?? const [])) '$x'];
-        return await s.isLiked(ids);
-      case Op.like:
-        await s.like('${args['id'] ?? ''}', args['on'] == true);
-        return null;
-      case Op.album:
-        return albumPageToJson(await s.album('${args['id'] ?? ''}'));
-      case Op.artist:
-        return artistPageToJson(await s.artist('${args['id'] ?? ''}'));
-      case Op.saveAlbum:
-        await s.saveAlbum('${args['id'] ?? ''}', args['on'] == true);
-        return null;
-      case Op.followArtist:
-        await s.followArtist('${args['id'] ?? ''}', args['on'] == true);
-        return null;
-      case Op.savedAlbums:
-        return [
-          for (final a in await s.savedAlbums(
-            offset: (args['offset'] as num?)?.toInt() ?? 0,
-          ))
-            a.toJson(),
-        ];
-      case Op.playlists:
-        return [for (final p in await s.playlists()) playlistToJson(p)];
-      case Op.playlist:
-        return playlistToJson(await s.playlist('${args['id'] ?? ''}'));
-      case Op.savePlaylist:
-        await s.savePlaylist('${args['id'] ?? ''}', args['on'] == true);
-        return null;
-      case Op.createPlaylist:
-        return playlistToJson(await s.createPlaylist('${args['name'] ?? ''}'));
-      case Op.renamePlaylist:
-        await s.renamePlaylist('${args['id'] ?? ''}', '${args['name'] ?? ''}');
-        return null;
-      case Op.deletePlaylist:
-        await s.deletePlaylist('${args['id'] ?? ''}');
-        return null;
-      case Op.addToPlaylist:
-        await s.addToPlaylist('${args['id'] ?? ''}', [
-          for (final x in (args['trackIds'] as List? ?? const [])) '$x',
-        ]);
-        return null;
-      case Op.removeFromPlaylist:
-        await s.removeFromPlaylist('${args['id'] ?? ''}', [
-          for (final x in (args['trackIds'] as List? ?? const [])) '$x',
-        ]);
-        return null;
-      case Op.movePlaylistTrack:
-        await s.movePlaylistTrack(
-          '${args['id'] ?? ''}',
-          (args['from'] as num?)?.toInt() ?? 0,
-          (args['to'] as num?)?.toInt() ?? 0,
-        );
-        return null;
-      case Op.lyrics:
-        return lyricsToJson(await s.lyrics('${args['id'] ?? ''}'));
-      case Op.similar:
-        return [
-          for (final t in await s.similar('${args['id'] ?? ''}')) t.toJson(),
-        ];
-      case Op.station:
-        return trackPageToJson(
-          await s.station('${args['id'] ?? ''}', seed: '${args['seed'] ?? ''}'),
-        );
-      case Op.dislike:
-        await s.dislike(
-          '${args['id'] ?? ''}',
-          station: '${args['station'] ?? ''}',
-        );
-        return null;
-      case Op.comments:
-        return commentPageToJson(
-          await s.comments(
-            '${args['id'] ?? ''}',
-            sort: '${args['sort'] ?? 'hot'}',
-            offset: (args['offset'] as num?)?.toInt() ?? 0,
-          ),
-        );
-      case Op.postComment:
-        final c = await s.postComment(
-          '${args['id'] ?? ''}',
-          '${args['text'] ?? ''}',
-          replyTo: '${args['replyTo'] ?? ''}',
-        );
-        return c == null ? null : commentToJson(c);
-      case Op.likeComment:
-        await s.likeComment(
-          '${args['id'] ?? ''}',
-          '${args['commentId'] ?? ''}',
-          args['on'] == true,
-        );
-        return null;
-      case Op.trackMenu:
-        final t = m.Track.fromJson(
-          (args['track'] as Map).cast<String, dynamic>(),
-        );
-        return trackMenuToJson(
-          await s.trackMenu(t, playlist: '${args['playlist'] ?? ''}'),
-        );
-      case Op.menuAction:
-        final t = m.Track.fromJson(
-          (args['track'] as Map).cast<String, dynamic>(),
-        );
-        return menuResultToJson(
-          await s.menuAction(
-            '${args['id'] ?? ''}',
-            t,
-            playlist: '${args['playlist'] ?? ''}',
-          ),
-        );
-      default:
-        throw SourceError(SourceErrorKind.unsupported, 'Unsupported op: $op');
-    }
   }
 
   HttpClient _ensureProxyClient() {
@@ -612,6 +496,12 @@ class WebUiServer {
     String trackId,
     String quality,
   ) async {
+    if (sourceId != 'local') {
+      final cached = await app.audioCache.get(
+        '${app.cacheSpace(sourceId)}/$trackId',
+      );
+      if (cached != null) return cached;
+    }
     final key = '$sourceId\x00$trackId\x00$quality';
     final now = DateTime.now();
     final cached = _streamCache[key];
@@ -647,7 +537,6 @@ class WebUiServer {
       return;
     }
 
-    // Local file (file:// or absolute path)
     if (url.startsWith('file://') || !url.contains('://')) {
       final path = url.startsWith('file://')
           ? Uri.parse(url).toFilePath()
@@ -656,7 +545,6 @@ class WebUiServer {
       return;
     }
 
-    // Remote HTTP(S) audio stream: proxy with Range & custom headers via pooled HttpClient.
     final client = _ensureProxyClient();
     final upstreamReq = await client.getUrl(Uri.parse(url));
     stream.headers.forEach((k, v) => upstreamReq.headers.set(k, v));
@@ -832,25 +720,6 @@ class WebUiServer {
         } else {
           app.toggleRepeat();
         }
-      case 'playTrack':
-        if (args['track'] is Map) {
-          final t = m.Track.fromJson(
-            (args['track'] as Map).cast<String, dynamic>(),
-          );
-          app.playTrack(ui_data.Track.of(t));
-        }
-      case 'playList':
-        final rawList = args['tracks'] as List? ?? const [];
-        final tracks = [
-          for (final x in rawList)
-            if (x is Map)
-              ui_data.Track.of(m.Track.fromJson(x.cast<String, dynamic>())),
-        ];
-        final startIndex = (args['index'] as num?)?.toInt() ?? 0;
-        final name = args['name'] as String? ?? '';
-        if (tracks.isNotEmpty) {
-          app.playList(tracks, start: startIndex, name: name);
-        }
       case 'playQueueAt':
         final idx = (args['index'] as num?)?.toInt() ?? 0;
         if (idx >= 0 && idx < app.queue.length) {
@@ -863,6 +732,31 @@ class WebUiServer {
         }
       case 'clearQueue':
         app.clearQueue();
+      case 'transfer':
+        final deviceId = '${args['deviceId'] ?? ''}';
+        if (args['play'] is bool) {
+          app.setPlayingFromRemote(args['play'] == true);
+        }
+        final ok = await output.transfer(deviceId);
+        if (!ok) {
+          await _sendJson(req, {
+            'ok': false,
+            'error': 'Speaker unavailable: $deviceId',
+          }, status: 404);
+          return;
+        }
+      case 'renameDevice':
+        final ok = output.renameDevice(
+          '${args['deviceId'] ?? ''}',
+          '${args['name'] ?? ''}',
+        );
+        if (!ok) {
+          await _sendJson(req, {
+            'ok': false,
+            'error': 'Speaker not found',
+          }, status: 404);
+          return;
+        }
       default:
         await _sendJson(req, {'error': 'Unknown action: $action'}, status: 400);
         return;
@@ -872,48 +766,81 @@ class WebUiServer {
   }
 
   Future<void> _handleStatic(HttpRequest req) async {
-    final webDir = _resolvedWebDir ?? _findWebDir();
-    if (webDir == null) {
-      req.response.statusCode = HttpStatus.serviceUnavailable;
-      req.response.headers.contentType = ContentType.html;
-      req.response.write(_missingBundleHtml());
-      await req.response.close();
-      return;
-    }
-
     var rel = req.uri.path;
     if (rel.startsWith('/')) rel = rel.substring(1);
     if (rel.isEmpty) rel = 'index.html';
 
-    final resolved = p.normalize(p.join(webDir, rel));
-    if (!p.isWithin(webDir, resolved) && resolved != webDir) {
-      req.response.statusCode = HttpStatus.forbidden;
+    // Serve from custom test/dev directory override first if set, else bundled Flutter assets.
+    final overrideDir = _resolvedWebDir;
+    if (overrideDir != null) {
+      final resolved = p.normalize(p.join(overrideDir, rel));
+      if (!p.isWithin(overrideDir, resolved) && resolved != overrideDir) {
+        req.response.statusCode = HttpStatus.forbidden;
+        await req.response.close();
+        return;
+      }
+      var file = File(resolved);
+      if (!await file.exists()) file = File(p.join(overrideDir, 'index.html'));
+      if (await file.exists()) {
+        await _serveDiskAsset(req, file);
+        return;
+      }
+    }
+
+    final assetKey = _bundledAssets.containsKey(rel) ? rel : 'index.html';
+    final assetPath = _bundledAssets[assetKey]!;
+    var cached = _assetCache[assetPath];
+    if (cached == null) {
+      try {
+        final data = await rootBundle.load(assetPath);
+        final raw = data.buffer.asUint8List(
+          data.offsetInBytes,
+          data.lengthInBytes,
+        );
+        final gz = raw.length >= 256 ? gzip.encode(raw) : raw;
+        final etag = '"${assetKey.hashCode.toRadixString(16)}-${raw.length}"';
+        cached = (etag: etag, raw: raw, gzip: gz);
+        _assetCache[assetPath] = cached;
+      } catch (_) {
+        req.response.statusCode = HttpStatus.notFound;
+        await req.response.close();
+        return;
+      }
+    }
+
+    final isEntrypoint = assetKey == 'index.html';
+    req.response.headers.set(HttpHeaders.etagHeader, cached.etag);
+    req.response.headers.set(
+      HttpHeaders.cacheControlHeader,
+      isEntrypoint ? 'no-cache' : 'public, max-age=86400',
+    );
+    if (_matchesEtag(req, cached.etag)) {
+      req.response.statusCode = HttpStatus.notModified;
       await req.response.close();
       return;
     }
 
-    var file = File(resolved);
-    if (!await file.exists()) {
-      // SPA fallback for Flutter client-side routes
-      file = File(p.join(webDir, 'index.html'));
+    final mime = _staticMime(assetKey);
+    req.response.headers.set(HttpHeaders.contentTypeHeader, mime);
+    if (_acceptsGzip(req) && cached.raw.length >= 256) {
+      req.response.headers.set(HttpHeaders.contentEncodingHeader, 'gzip');
+      req.response.headers.set(HttpHeaders.varyHeader, 'Accept-Encoding');
+      req.response.contentLength = cached.gzip.length;
+      req.response.add(cached.gzip);
+    } else {
+      req.response.contentLength = cached.raw.length;
+      req.response.add(cached.raw);
     }
-    if (!await file.exists()) {
-      req.response.statusCode = HttpStatus.notFound;
-      await req.response.close();
-      return;
-    }
+    await req.response.close();
+  }
 
+  Future<void> _serveDiskAsset(HttpRequest req, File file) async {
     final stat = await file.stat();
     final modifiedUtc = stat.modified.toUtc();
     final etag =
         '"${stat.size.toRadixString(16)}-${stat.modified.millisecondsSinceEpoch.toRadixString(16)}"';
     final name = p.basename(file.path);
-    final isEntrypoint =
-        name == 'index.html' ||
-        name == 'flutter_bootstrap.js' ||
-        name == 'flutter_service_worker.js' ||
-        name == 'version.json' ||
-        name == 'manifest.json';
+    final isEntrypoint = name == 'index.html';
 
     req.response.headers.set(HttpHeaders.etagHeader, etag);
     req.response.headers.set(
@@ -936,19 +863,18 @@ class WebUiServer {
 
     if (_acceptsGzip(req) &&
         _isCompressibleMime(mime) &&
-        stat.size >= 1024 &&
+        stat.size >= 256 &&
         stat.size <= _gzipMaxFileBytes) {
-      var cached = _gzipCache[file.path];
+      var cached = _assetCache[file.path];
       if (cached == null || cached.etag != etag) {
         final raw = await file.readAsBytes();
-        final gz = gzip.encode(raw);
-        cached = (etag: etag, bytes: gz);
-        _gzipCache[file.path] = cached;
+        cached = (etag: etag, raw: raw, gzip: gzip.encode(raw));
+        _assetCache[file.path] = cached;
       }
       req.response.headers.set(HttpHeaders.contentEncodingHeader, 'gzip');
       req.response.headers.set(HttpHeaders.varyHeader, 'Accept-Encoding');
-      req.response.contentLength = cached.bytes.length;
-      req.response.add(cached.bytes);
+      req.response.contentLength = cached.gzip.length;
+      req.response.add(cached.gzip);
       await req.response.close();
       return;
     }
@@ -985,7 +911,6 @@ class WebUiServer {
     if (ims == null || ims.isEmpty) return false;
     try {
       final parsed = HttpDate.parse(ims);
-      // HTTP-date has 1-second resolution.
       return !modifiedUtc.isAfter(parsed.add(const Duration(seconds: 1)));
     } catch (_) {
       return false;
@@ -1013,71 +938,93 @@ class WebUiServer {
     await req.response.close();
   }
 
-  static String _audioMime(String type, String path) {
+  static String _audioMime(String type, String pathOrUrl) {
     final ext = type.isNotEmpty
         ? type.toLowerCase()
-        : p.extension(path).replaceFirst('.', '').toLowerCase();
+        : p
+              .extension(Uri.tryParse(pathOrUrl)?.path ?? pathOrUrl)
+              .replaceFirst('.', '')
+              .toLowerCase();
     return switch (ext) {
       'mp3' => 'audio/mpeg',
       'flac' => 'audio/flac',
       'm4a' || 'mp4' || 'aac' => 'audio/mp4',
-      'ogg' || 'oga' => 'audio/ogg',
+      'ogg' => 'audio/ogg',
       'opus' => 'audio/opus',
       'wav' => 'audio/wav',
-      'webm' => 'audio/webm',
+      'aiff' || 'aif' => 'audio/aiff',
       _ => 'application/octet-stream',
     };
   }
 
   static String _guessImageMime(List<int> b) {
-    if (b.length >= 4 && b[0] == 0x89 && b[1] == 0x50) return 'image/png';
-    if (b.length >= 12 &&
-        b[0] == 0x52 &&
-        b[1] == 0x49 &&
-        b[8] == 0x57 &&
-        b[9] == 0x45) {
+    if (b.length >= 4 &&
+        b[0] == 0x89 &&
+        b[1] == 0x50 &&
+        b[2] == 0x4E &&
+        b[3] == 0x47) {
+      return 'image/png';
+    }
+    if (b.length >= 2 && b[0] == 0xFF && b[1] == 0xD8) return 'image/jpeg';
+    if (b.length >= 12 && b[0] == 0x52 && b[1] == 0x49 && b[2] == 0x46) {
       return 'image/webp';
     }
-    if (b.length >= 3 && b[0] == 0x47 && b[1] == 0x49) return 'image/gif';
-    return 'image/jpeg';
+    return 'application/octet-stream';
   }
 
-  static String _staticMime(String filePath) {
-    return switch (p.extension(filePath).toLowerCase()) {
-      '.html' => 'text/html; charset=utf-8',
-      '.js' || '.mjs' => 'application/javascript; charset=utf-8',
-      '.css' => 'text/css; charset=utf-8',
-      '.json' => 'application/json; charset=utf-8',
-      '.wasm' => 'application/wasm',
-      '.svg' => 'image/svg+xml',
-      '.png' => 'image/png',
-      '.jpg' || '.jpeg' => 'image/jpeg',
-      '.webp' => 'image/webp',
-      '.ico' => 'image/x-icon',
-      '.ttf' => 'font/ttf',
-      '.otf' => 'font/otf',
-      '.woff2' => 'font/woff2',
-      _ => 'application/octet-stream',
-    };
-  }
+  static String _staticMime(String path) =>
+      switch (p.extension(path).toLowerCase()) {
+        '.html' => 'text/html; charset=utf-8',
+        '.js' || '.mjs' => 'application/javascript; charset=utf-8',
+        '.css' => 'text/css; charset=utf-8',
+        '.json' => 'application/json; charset=utf-8',
+        '.svg' => 'image/svg+xml',
+        '.png' => 'image/png',
+        '.jpg' || '.jpeg' => 'image/jpeg',
+        '.webp' => 'image/webp',
+        _ => 'application/octet-stream',
+      };
 
   static String _unauthorizedHtml() => '''
 <!doctype html>
-<html><head><meta charset="utf-8"><title>YesPlayMusic WebUI</title>
-<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}
-.box{background:#1c1c1e;padding:28px;border-radius:14px;max-width:360px;width:90%}
-input{width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#111;color:#fff;margin:12px 0;box-sizing:border-box}
-button{width:100%;padding:10px;border-radius:8px;border:0;background:#335eea;color:#fff;font-weight:600;cursor:pointer}</style></head>
-<body><div class="box"><h3>YesPlayMusic WebUI</h3><p>Enter the access token shown in desktop Settings → WebUI.</p>
-<form method="GET" action="/"><input name="token" placeholder="Access token" autofocus/><button type="submit">Connect</button></form></div></body></html>
-''';
-
-  static String _missingBundleHtml() => '''
-<!doctype html>
-<html><head><meta charset="utf-8"><title>YesPlayMusic WebUI</title>
-<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}
-.box{background:#1c1c1e;padding:28px;border-radius:14px;max-width:460px;width:90%}code{background:#2c2c2e;padding:2px 6px;border-radius:4px}</style></head>
-<body><div class="box"><h3>WebUI bundle not found</h3>
-<p>Build the Flutter Web bundle with <code>flutter build web -t lib/main_web.dart</code> so <code>build/web/index.html</code> is available.</p></div></body></html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YesPlayMusic Remote — Sign In</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background:#0b0b0d; color:#f4f4f6;
+         display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; padding:1rem; }
+  form { background:#18181c; padding:1.75rem; border-radius:16px; max-width:340px; width:100%; border:1px solid #2b2b33; }
+  h2 { margin:0 0 0.5rem; font-size:1.25rem; }
+  p { margin:0 0 1.25rem; color:#9a9aa6; font-size:0.9rem; line-height:1.4; }
+  input { width:100%; box-sizing:border-box; padding:0.75rem; border-radius:10px;
+          border:1px solid #35353f; background:#0f0f12; color:#fff; font-size:0.95rem; margin-bottom:0.85rem; }
+  button { width:100%; padding:0.75rem; border-radius:10px; border:0; background:#335eea;
+           color:#fff; font-weight:600; font-size:0.95rem; cursor:pointer; }
+  .err { color:#ff6b6b; font-size:0.85rem; margin-bottom:0.75rem; min-height:1.1em; }
+</style>
+</head>
+<body>
+  <form id="f">
+    <h2>YesPlayMusic Remote</h2>
+    <p>Scan the QR code on desktop or enter your access token.</p>
+    <input id="t" type="password" placeholder="Access token" autocomplete="current-password" required>
+    <div class="err" id="e"></div>
+    <button type="submit">Connect</button>
+  </form>
+  <script>
+    document.getElementById('f').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const t = document.getElementById('t').value.trim();
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ token: t }),
+      });
+      if (res.ok) location.reload();
+      else document.getElementById('e').textContent = 'Invalid token';
+    });
+  </script>
+</body>
+</html>
 ''';
 }

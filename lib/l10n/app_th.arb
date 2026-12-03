@@ -7,7 +7,6 @@
   "navSearchPage": "ค้นหา",
   "navSettings": "การตั้งค่า",
   "navProfile": "โปรไฟล์",
-
   "actionPlay": "เล่น",
   "actionPause": "หยุดชั่วคราว",
   "actionPlayAll": "เล่นทั้งหมด",
@@ -61,7 +60,6 @@
   "actionManagePlugins": "จัดการปลั๊กอิน",
   "actionGoSearch": "ไปที่ค้นหา",
   "actionLoadMore": "โหลดเพิ่มเติม",
-
   "stateLoading": "กำลังโหลด…",
   "stateLoadingShort": "กำลังโหลด…",
   "stateLoadFailed": "โหลดไม่สำเร็จ",
@@ -75,7 +73,6 @@
   "stateCopied": "คัดลอกแล้ว",
   "stateSaved": "บันทึกแล้ว",
   "stateSaveFailed": "บันทึกไม่สำเร็จ: {error}",
-
   "miniShuffleOn": "สุ่มเล่น: เปิด",
   "miniRepeatOn": "เล่นซ้ำทั้งหมด",
   "miniRepeatOne": "เล่นซ้ำเพลงเดียว",
@@ -83,7 +80,6 @@
   "miniQueue": "คิวเพลง",
   "miniOpenNowPlaying": "เปิดกำลังเล่น",
   "miniMute": "ปิดเสียง",
-
   "npTitle": "กำลังเล่น",
   "npComments": "ความคิดเห็น",
   "npSimilar": "เพลงที่คล้ายกัน",
@@ -94,7 +90,6 @@
   "npFromPrefix": "จาก ",
   "npViewAlbum": "ดูอัลบั้ม",
   "npViewArtist": "ดูศิลปิน",
-
   "menuPlayNext": "เล่นเป็นเพลงถัดไป",
   "menuAddedNext": "จะเล่นเป็นเพลงถัดไป",
   "menuAddToQueue": "เพิ่มเข้าคิวเพลง",
@@ -108,7 +103,6 @@
   "menuRemoveFromPlaylist": "ลบออกจากเพลย์ลิสต์",
   "menuRenamePlaylist": "เปลี่ยนชื่อเพลย์ลิสต์",
   "menuDeletePlaylist": "ลบเพลย์ลิสต์",
-
   "shortcutGroupPlayback": "การเล่น",
   "shortcutGroupUi": "อินเทอร์เฟซ",
   "shortcutGroupMediaKeys": "ปุ่มควบคุมสื่อ",
@@ -129,18 +123,15 @@
   "shortcutMediaKeysLabel": "ปุ่มสื่อบนแป้นพิมพ์และปุ่มหูฟัง",
   "shortcutTypingHintMac": "ขณะพิมพ์ข้อความ จะใช้ได้เฉพาะ ⌘F และ Esc",
   "shortcutTypingHintOther": "ขณะพิมพ์ข้อความ จะใช้ได้เฉพาะ Ctrl+F และ Esc",
-
   "menuBarSettings": "การตั้งค่า…",
   "menuBarView": "มุมมอง",
   "menuBarWindow": "หน้าต่าง",
-
   "swatchLilac": "ม่วงไลแลค",
   "swatchSky": "ฟ้าสกาย",
   "swatchMint": "เขียวมินต์",
   "swatchSun": "เหลืองตะวัน",
   "swatchRose": "ชมพูกุหลาบ",
   "swatchFlame": "ส้มเปลวไฟ",
-
   "settingsGeneral": "ทั่วไป",
   "settingsShortcuts": "คีย์ลัด",
   "settingsPlugins": "ปลั๊กอิน",
@@ -161,7 +152,6 @@
   "settingsDynamicIsland": "Dynamic Island",
   "settingsDynamicIslandHint": "แสดงเพลงที่กำลังเล่นรอบรอยบากด้านบนหน้าจอ ชี้เมาส์เพื่อขยายปุ่มควบคุม",
   "settingsDockArt": "ใช้ปกอัลบั้มเป็นไอคอน Dock ขณะเล่นเพลง",
-
   "aboutDownloadVersion": "ดาวน์โหลด {version}",
   "aboutChecking": "กำลังตรวจสอบ…",
   "aboutCheckUpdate": "ตรวจหาอัปเดต",
@@ -176,7 +166,6 @@
   "updaterNewVersion": "พบเวอร์ชันใหม่ {version}",
   "updaterUpToDate": "คุณใช้เวอร์ชันล่าสุดแล้ว",
   "updaterCheckFailed": "ตรวจหาอัปเดตไม่สำเร็จ",
-
   "storageClearTitle": "ล้างแคช {size} หรือไม่?",
   "storageClearMessage": "แคช API เสียง และรูปภาพจะถูกล้างออก\nและโหลดใหม่เมื่อจำเป็น",
   "storageCleared": "ล้างแคชแล้ว {size}",
@@ -195,7 +184,6 @@
   "storageCacheFolder": "โฟลเดอร์แคช",
   "storageChangeFolder": "เปลี่ยน",
   "storageFolderChanged": "อัปเดตโฟลเดอร์แคชแล้ว",
-
   "sourceMusicSource": "แหล่งเพลง",
   "sourceLocal": "เพลงในเครื่อง",
   "sourceLocalDesc": "เล่นไฟล์เสียงที่เก็บอยู่ในคอมพิวเตอร์ของคุณ",
@@ -221,7 +209,6 @@
   "sourceFolderUnreadable": "ไม่สามารถอ่านได้ ข้ามไปแล้ว",
   "sourceCancelScan": "ยกเลิกการสแกน",
   "sourceNotFound": "ไม่พบแหล่งเพลงนี้",
-
   "pluginsLoadedToast": "โหลดปลั๊กอินแล้ว {count} รายการ",
   "pluginFind": "ค้นหาปลั๊กอิน",
   "pluginInstallTitle": "ติดตั้งปลั๊กอิน",
@@ -306,7 +293,6 @@
   "pluginOnlyYourServer": "เข้าถึงเฉพาะเซิร์ฟเวอร์ที่ตั้งค่าไว้เท่านั้น",
   "pluginAndYourServer": "{hosts} และเซิร์ฟเวอร์ที่ตั้งค่าไว้",
   "pluginAnyProgram": "โปรแกรมใดก็ได้ในเครื่อง",
-
   "officialJellyfinDesc": "เชื่อมต่อกับเซิร์ฟเวอร์ Jellyfin",
   "officialPlexDesc": "เชื่อมต่อกับ Plex Media Server",
   "officialSubsonicDesc": "เชื่อมต่อกับ Navidrome และเซิร์ฟเวอร์ Subsonic อื่นๆ",
@@ -315,7 +301,6 @@
   "officialListenbrainzDesc": "ส่งข้อมูลการฟังไปยัง ListenBrainz หรือเซิร์ฟเวอร์ที่โฮสต์เอง",
   "officialDiscordDesc": "แสดงเพลงที่กำลังฟังบน Discord",
   "officialWebdavDesc": "เล่นเพลงจากเซิร์ฟเวอร์ WebDAV เช่น NAS, Nextcloud หรือ OpenList",
-
   "capSuggest": "คำแนะนำการค้นหา",
   "capLyrics": "เนื้อเพลง",
   "capPlaylist": "เพลย์ลิสต์",
@@ -330,7 +315,6 @@
   "capPlaybackStatus": "สถานะการเล่น",
   "capDislike": "ไม่สนใจ",
   "capTrackMenu": "เมนูเพลง",
-
   "mcpPortRangeError": "หมายเลขพอร์ตต้องอยู่ระหว่าง 1024 ถึง 65535",
   "mcpPortUpdated": "อัปเดตพอร์ตเป็น {port} แล้ว",
   "mcpCopiedLabel": "คัดลอก {label} แล้ว",
@@ -358,13 +342,11 @@
   "mcpCopyStdioConfig": "คัดลอกการตั้งค่า Stdio",
   "mcpStdioConfigLabel": "การตั้งค่าสะพาน Stdio",
   "mcpPortStartFailed": "เริ่มทำงานบนพอร์ต {port} ไม่สำเร็จ: {error}",
-
   "tabSongs": "เพลง",
   "tabAlbums": "อัลบั้ม",
   "tabPlaylists": "เพลย์ลิสต์",
   "tabArtists": "ศิลปิน",
   "tabArtistSearch": "ศิลปิน",
-
   "sortTitleAZ": "ชื่อเพลง ก-ฮ / A-Z",
   "sortTitleZA": "ชื่อเพลง Z-A",
   "sortReleaseDate": "วันที่วางจำหน่าย",
@@ -374,7 +356,6 @@
   "sortArtistZA": "ศิลปิน Z-A",
   "sortAlbumAZ": "อัลบั้ม A-Z",
   "sortAlbumZA": "อัลบั้ม Z-A",
-
   "libraryEmptyTitle": "คลังเพลงของคุณยังว่างอยู่",
   "libraryAddSource": "เพิ่มแหล่งเพลง",
   "libraryNoAlbums": "ยังไม่มีอัลบั้ม",
@@ -384,7 +365,6 @@
   "libraryEarlier": "ก่อนหน้านี้",
   "libraryCreatedByMe": "สร้างโดยฉัน",
   "libraryCollected": "ที่บันทึกไว้",
-
   "countTracks": "{count} เพลง",
   "countSongs": "{count} เพลง",
   "countAlbums": "{count} อัลบั้ม",
@@ -393,7 +373,6 @@
   "durationHours": "{count} ชม.",
   "durationMinutes": "{count} นาที",
   "albumTracksDuration": "{tracks} เพลง · {minutes} นาที",
-
   "albumNotFound": "ไม่พบอัลบั้มนี้",
   "albumKindAlbum": "อัลบั้ม",
   "albumKindSingle": "ซิงเกิล",
@@ -401,7 +380,6 @@
   "albumTracksTitle": "รายชื่อเพลง",
   "albumReleasedIn": "วางจำหน่ายปี {year}",
   "albumReleasedOn": "วางจำหน่าย {date}",
-
   "artistFollowed": "ติดตาม {name} แล้ว",
   "artistUnfollowed": "เลิกติดตามแล้ว",
   "artistFollowFailed": "ติดตามไม่สำเร็จ โปรดลองใหม่ภายหลัง",
@@ -411,7 +389,6 @@
   "artistLatestRelease": "ผลงานล่าสุด",
   "artistHotTracks": "เพลงยอดนิยม",
   "artistSinglesAndEps": "ซิงเกิลและ EP",
-
   "playlistSearchPlaceholder": "ค้นหาในเพลย์ลิสต์",
   "playlistDeleteConfirmTitle": "ลบ \"{name}\" หรือไม่?",
   "playlistDeleteConfirmMessage": "เพลย์ลิสต์นี้จะถูกลบอย่างถาวร",
@@ -421,7 +398,6 @@
   "playlistEmpty": "ยังไม่มีเพลงในเพลย์ลิสต์นี้",
   "playlistNoMatch": "ไม่พบ \"{query}\"",
   "playlistTagCount": "\"{tag}\" มี {count} เพลง",
-
   "searchPlaceholder": "ค้นหาเพลง อัลบั้ม ศิลปิน และเพลย์ลิสต์",
   "searchSuggestions": "คำแนะนำการค้นหา",
   "searchUnsupported": "ปลั๊กอินนี้ไม่รองรับการค้นหา",
@@ -439,7 +415,6 @@
   "searchAllCount": "ทั้งหมด {count}",
   "searchQueueName": "ค้นหา \"{query}\"",
   "searchMcpQueueName": "ค้นหา: {query}",
-
   "commentSortHot": "ยอดนิยม",
   "commentSortLatest": "ล่าสุด",
   "commentWrite": "เขียนความคิดเห็น",
@@ -456,20 +431,17 @@
   "commentPost": "โพสต์",
   "commentPlaceholder": "เขียนความคิดเห็น…",
   "commentReplyPlaceholder": "ตอบกลับ {name}…",
-
   "profileLocalUnsupported": "เพลงในเครื่องไม่มีหน้าโปรไฟล์",
   "profileSourceUnsupported": "\"{name}\" ไม่มีหน้าโปรไฟล์",
   "profileSignInHint": "เข้าสู่ระบบ \"{name}\" เพื่อดูโปรไฟล์ของคุณ",
   "profileTopArtists": "ศิลปินที่ฟังบ่อยที่สุด",
   "profileMostPlayed": "ฟังบ่อยที่สุด",
   "profileMyPlaylists": "เพลย์ลิสต์ของฉัน",
-
   "signOutConfirmTitle": "ออกจากระบบ \"{name}\" หรือไม่?",
   "signOutConfirmMessage": "คลังเพลง เพลย์ลิสต์ และคำแนะนำจากแหล่งนี้จะถูกซ่อนไว้\nจนกว่าคุณจะเข้าสู่ระบบอีกครั้ง",
   "signInDialogTitle": "เข้าสู่ระบบ {name}",
   "pluginUiFrom": "จาก {name}",
   "signInQrFailed": "สร้างคิวอาร์โค้ดไม่สำเร็จ",
-
   "remoteNeedSignIn": "ต้องเข้าสู่ระบบก่อน",
   "remoteErrorKind": "เกิดข้อผิดพลาด ({kind})",
   "remotePluginMissing": "ไม่ได้โหลดปลั๊กอิน {id} คุณสามารถโหลดปลั๊กอินใหม่ได้ในการตั้งค่า",
@@ -478,18 +450,15 @@
   "remoteNoHome": "ปลั๊กอินนี้ไม่มีหน้าหลัก ลองใช้การค้นหาแทน",
   "remoteNoContent": "ยังไม่มีเนื้อหาที่นี่",
   "remotePlayAlbumFailed": "ไม่สามารถเล่นอัลบั้มนี้ได้ โปรดลองใหม่ภายหลัง",
-
   "greetingLateNight": "ดึกแล้ว",
   "greetingMorning": "สวัสดีตอนเช้า",
   "greetingNoon": "สวัสดีตอนเที่ยง",
   "greetingAfternoon": "สวัสดีตอนบ่าย",
   "greetingEvening": "สวัสดีตอนเย็น",
-
   "localRecentlyAdded": "เพิ่มล่าสุด",
   "localEmptyHint": "ยังไม่มีเพลง เพิ่มโฟลเดอร์เพลงได้ในการตั้งค่า",
   "localArtistNotFound": "ไม่พบศิลปินนี้",
   "localFileMovedOrDeleted": "ไฟล์ถูกย้ายหรือลบไปแล้ว",
-
   "timeJustNow": "เมื่อสักครู่",
   "timeMinutesAgo": "{count} นาทีที่แล้ว",
   "timeHoursAgo": "{count} ชม. ที่แล้ว",
@@ -502,7 +471,6 @@
   "dateYearMonth": "{month}/{year}",
   "dateMonthDay": "{day}/{month}",
   "dateYearMonthDay": "{day}/{month}/{year}",
-
   "toastSignedInAs": "เข้าสู่ระบบแล้ว: {name}",
   "toastNotSignedIn": "ยังไม่ได้เข้าสู่ระบบ",
   "toastSignOutFailed": "ออกจากระบบไม่สำเร็จ",
@@ -539,7 +507,6 @@
   "toastUnsavePlaylistFailed": "ลบเพลย์ลิสต์นี้ไม่สำเร็จ",
   "toastPlaylistSaved": "บันทึก \"{title}\" แล้ว",
   "toastPlaylistUnsaved": "ลบออกจากคลังเพลงแล้ว",
-
   "pluginErrIdTaken": "id {id} ถูกใช้งานแล้ว",
   "pluginErrMinAppVersion": "ต้องใช้ YesPlayMusic {required} ขึ้นไป (ปัจจุบัน: {current})",
   "pluginErrEmptyLink": "โปรดกรอกลิงก์",
@@ -577,7 +544,6 @@
   "pluginErrClosed": "ปลั๊กอินปิดอยู่",
   "sourceErrUnsupported": "{name} ไม่รองรับ {op}",
   "sourceErrNotFound": "ไม่พบแหล่งเพลง: {source}",
-
   "actionReplace": "แทนที่",
   "pluginIdConflict": "ติดตั้ง \"{name}\" จาก {source} ไว้แล้ว ซึ่งเป็นคนละแหล่งแต่มี id เดียวกัน การแทนที่จะล้างการตั้งค่า การเข้าสู่ระบบ และสิทธิ์ที่เคยอนุญาตไว้",
   "pluginIdConflictUnknown": "ติดตั้ง \"{name}\" ที่มี id เดียวกันไว้แล้ว แต่ไม่สามารถยืนยันได้ว่ามาจากแหล่งเดียวกัน การแทนที่จะล้างการตั้งค่า การเข้าสู่ระบบ และสิทธิ์ที่เคยอนุญาตไว้",
@@ -590,7 +556,6 @@
   "pluginAutoUpdateDetail": "ติดตั้งเวอร์ชันใหม่ในพื้นหลัง เวอร์ชันที่ขอสิทธิ์เพิ่มจะยังคงต้องให้คุณยืนยัน",
   "pluginAutoUpdateUnsupported": "ใช้ได้เฉพาะปลั๊กอินที่ติดตั้งจาก GitHub หรือระบุคลัง GitHub ใน plugin.json",
   "pluginAutoUpdatedToast": "อัปเดต \"{name}\" เป็น {version} แล้ว",
-
   "settingsReplayGain": "ปรับระดับเสียงให้เท่ากัน",
   "settingsReplayGainHint": "ทำให้ทุกเพลงมีระดับความดังใกล้เคียงกัน",
   "gainModeOff": "ปิด",
@@ -602,7 +567,6 @@
   "gainModeAlbumInfo": "ปรับทั้งอัลบั้มพร้อมกันเพื่อคงความต่างของเสียงดัง-เบาระหว่างเพลง เหมาะกับการฟังเต็มอัลบั้ม",
   "gainModeSmartInfo": "ใช้โหมดตามอัลบั้มเมื่อเล่นอัลบั้มตามลำดับ และใช้ตามเพลงในกรณีอื่น (สุ่มเล่น เพลย์ลิสต์ วิทยุ)",
   "gainModeNote": "ต้องมีแท็ก ReplayGain ในไฟล์เพลงหรือข้อมูลความดังจากปลั๊กอิน เพลงที่ไม่มีจะไม่ถูกปรับ",
-
   "settingsEqualizer": "อีควอไลเซอร์",
   "eqPresetFlat": "ปกติ",
   "eqPresetPop": "ป็อป",
@@ -614,7 +578,6 @@
   "eqPresetJazz": "แจ๊ส",
   "eqPresetElectronic": "อิเล็กทรอนิกส์",
   "eqPresetCustom": "กำหนดเอง",
-
   "sleepTimer": "ตั้งเวลาปิดเพลง",
   "sleepMinutes": "{n} นาที",
   "sleepCustom": "กำหนดเอง…",
@@ -627,7 +590,6 @@
   "toastSleepIn": "จะหยุดเล่นเพลงในอีก {n} นาที",
   "toastSleepAfterTrack": "จะหยุดเล่นเพลงหลังจบเพลงนี้",
   "toastSleepOff": "ปิดตัวตั้งเวลาปิดเพลงแล้ว",
-
   "shortcutEnableGlobal": "เปิดใช้คีย์ลัดส่วนกลาง",
   "shortcutResetDefaults": "คืนค่าเริ่มต้น",
   "shortcutColumnAction": "การทำงาน",
@@ -642,7 +604,6 @@
   "shortcutClear": "ล้าง",
   "shortcutReplace": "แทนที่",
   "shortcutConflictUsedBy": "ถูกใช้โดย \"{action}\"",
-
   "pluginInstallFromZip": "ติดตั้งจากไฟล์ .zip…",
   "pluginLocalZip": ".zip ในเครื่อง",
   "pluginSyncLocal": "ซิงก์จากเครื่อง",
@@ -655,7 +616,6 @@
   "pluginErrSyncSymlink": "ปลั๊กอินแบบ symlink ไม่จำเป็นต้องเขียนทับ ให้โหลดปลั๊กอินใหม่แทน",
   "pluginErrSyncOverlap": "โฟลเดอร์ต้นทางซ้อนทับกับโฟลเดอร์ปลั๊กอินที่ติดตั้งไว้",
   "pluginErrSyncIdMismatch": "โฟลเดอร์มีปลั๊กอิน \"{actual}\" แต่ต้องเป็น \"{expected}\"",
-
   "pluginDiagnostics": "บันทึกการวินิจฉัย",
   "pluginDiagnosticsEmpty": "ยังไม่มีบันทึกการวินิจฉัย",
   "pluginDiagnosticsEmptySub": "ข้อความคอนโซล เหตุการณ์วงจรชีวิต และผลลัพธ์การเรียกใช้งานในเซสชันนี้จะแสดงที่นี่",
@@ -663,5 +623,10 @@
   "pluginDiagnosticsKindLifecycle": "วงจรชีวิต",
   "pluginDiagnosticsKindCall": "การเรียกใช้",
   "pluginDiagnosticsOk": "สำเร็จ",
-  "pluginDiagnosticsFailed": "ล้มเหลว"
+  "pluginDiagnosticsFailed": "ล้มเหลว",
+  "settingsWebUi": "รีโมตมือถือ",
+  "webUiEnable": "เปิดใช้งานเซิร์ฟเวอร์รีโมต",
+  "webUiEnableHint": "ควบคุมการเล่น เนื้อเพลง และคิวจากเบราว์เซอร์มือถือ หรือสลับเสียงไปยังลำโพงมือถือ",
+  "webUiOutputTitle": "เลือกลำโพง",
+  "webUiOutputThisComputer": "คอมพิวเตอร์นี้"
 }

@@ -2322,13 +2322,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginFindMoreGithub => 'GitHub에서 더 찾기';
 
   @override
-  String get settingsWebUi => 'WebUI';
+  String get settingsWebUi => '모바일 리모컨';
 
   @override
-  String get webUiEnable => 'WebUI 서버 활성화';
+  String get webUiEnable => '리모컨 서버 활성화';
 
   @override
-  String get webUiEnableHint => '브라우저에서 플레이어를 열어 직접 재생하거나 데스크톱 재생을 원격 제어합니다';
+  String get webUiEnableHint =>
+      '휴대폰 브라우저에서 재생, 가사, 대기열을 제어하거나 휴대폰 스피커로 오디오를 전환합니다';
 
   @override
   String webUiRunning(String url) {
@@ -2454,4 +2455,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pluginDiagnosticsFailed => '실패';
+
+  @override
+  String get webUiOutputTitle => '스피커 선택';
+
+  @override
+  String get webUiOutputThisComputer => '이 컴퓨터';
 }

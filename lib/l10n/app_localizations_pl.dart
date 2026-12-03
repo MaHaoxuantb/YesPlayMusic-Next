@@ -2375,13 +2375,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String get pluginFindMoreGithub => '在 GitHub 上发现更多';
 
   @override
-  String get settingsWebUi => 'WebUI';
+  String get settingsWebUi => 'Pilot w telefonie';
 
   @override
-  String get webUiEnable => '启用 WebUI 服务';
+  String get webUiEnable => 'Włącz serwer pilota';
 
   @override
-  String get webUiEnableHint => '在浏览器中打开播放界面，支持浏览器播放或远程控制桌面端';
+  String get webUiEnableHint =>
+      'Steruj odtwarzaniem, tekstami i kolejką z przeglądarki w telefonie lub przełącz dźwięk na głośnik telefonu';
 
   @override
   String webUiRunning(String url) {
@@ -2507,4 +2508,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get pluginDiagnosticsFailed => 'Błąd';
+
+  @override
+  String get webUiOutputTitle => 'Wybierz głośnik';
+
+  @override
+  String get webUiOutputThisComputer => 'Ten komputer';
 }

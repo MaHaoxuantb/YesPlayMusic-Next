@@ -2371,13 +2371,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pluginFindMoreGithub => '在 GitHub 上发现更多';
 
   @override
-  String get settingsWebUi => 'WebUI';
+  String get settingsWebUi => 'Telecomando mobile';
 
   @override
-  String get webUiEnable => '启用 WebUI 服务';
+  String get webUiEnable => 'Attiva server telecomando';
 
   @override
-  String get webUiEnableHint => '在浏览器中打开播放界面，支持浏览器播放或远程控制桌面端';
+  String get webUiEnableHint =>
+      'Controlla riproduzione, testi e coda dal telefono o sposta l’uscita audio sull’altoparlante del telefono';
 
   @override
   String webUiRunning(String url) {
@@ -2502,4 +2503,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pluginDiagnosticsFailed => 'Non riuscito';
+
+  @override
+  String get webUiOutputTitle => 'Seleziona altoparlante';
+
+  @override
+  String get webUiOutputThisComputer => 'Questo computer';
 }

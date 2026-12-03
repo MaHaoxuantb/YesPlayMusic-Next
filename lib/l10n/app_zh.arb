@@ -141,7 +141,6 @@
   "@menuDeletePlaylist": {
     "description": "Menu item and confirmation action for deleting a playlist"
   },
-
   "shortcutGroupPlayback": "播放",
   "shortcutGroupUi": "界面",
   "shortcutGroupMediaKeys": "媒体键",
@@ -212,7 +211,6 @@
   "@settingsDockArt": {
     "description": "macOS-only settings toggle: while playing, the Dock icon shows the current track's album cover instead of the app icon"
   },
-
   "aboutDownloadVersion": "下载 {version}",
   "@aboutDownloadVersion": {
     "placeholders": {
@@ -335,7 +333,6 @@
   "@storageFolderChanged": {
     "description": "Toast shown after switching the cache folder"
   },
-
   "sourceMusicSource": "音乐来源",
   "sourceLocal": "本地音乐",
   "sourceLocalDesc": "播放电脑上的音乐文件",
@@ -565,13 +562,21 @@
   "pluginPermAnyWebsiteFull": "可以访问任意网站",
   "pluginPermNetwork": "访问网络",
   "pluginPermPlayerState": "读取播放状态",
-  "@pluginPermPlayerState": { "description": "Install dialog permission row: the plugin reads current playback state" },
+  "@pluginPermPlayerState": {
+    "description": "Install dialog permission row: the plugin reads current playback state"
+  },
   "pluginPermPlayerStateDetail": "可查看当前歌曲、播放/暂停状态和进度",
-  "@pluginPermPlayerStateDetail": { "description": "Install dialog permission detail for current playback state access" },
+  "@pluginPermPlayerStateDetail": {
+    "description": "Install dialog permission detail for current playback state access"
+  },
   "pluginPermPlayerLyrics": "读取当前歌词",
-  "@pluginPermPlayerLyrics": { "description": "Install dialog permission row: the plugin reads current lyrics" },
+  "@pluginPermPlayerLyrics": {
+    "description": "Install dialog permission row: the plugin reads current lyrics"
+  },
   "pluginPermPlayerLyricsDetail": "可查看当前歌曲的歌词和翻译",
-  "@pluginPermPlayerLyricsDetail": { "description": "Install dialog permission detail for current lyrics access" },
+  "@pluginPermPlayerLyricsDetail": {
+    "description": "Install dialog permission detail for current lyrics access"
+  },
   "pluginPermSignInDetail": "打开登录页，读取登录后的 Cookie",
   "pluginPermProcess": "运行本机程序",
   "pluginPermProcessBadge": "需要单独允许",
@@ -913,7 +918,9 @@
   "@playlistDeleteConfirmTitle": {
     "description": "Confirmation title when deleting a playlist",
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "@playlistDeleteConfirmMessage": {
@@ -1068,7 +1075,9 @@
   "@pluginUiFrom": {
     "description": "Fixed attribution label shown on dialogs triggered by a plugin.",
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "signInQrFailed": "二维码生成失败",
@@ -1269,7 +1278,9 @@
   "@toastPlaylistRenamed": {
     "description": "Toast after a playlist is renamed",
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "@toastRenamePlaylistFailed": {
@@ -1278,7 +1289,9 @@
   "@toastPlaylistDeleted": {
     "description": "Toast after a playlist is deleted",
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "@toastDeletePlaylistFailed": {
@@ -1434,7 +1447,9 @@
   "@pluginErrManifestPlayer": {
     "description": "Manifest validation error for an unsupported permissions.player value",
     "placeholders": {
-      "value": { "type": "String" }
+      "value": {
+        "type": "String"
+      }
     }
   },
   "pluginErrManifestIdChars": "id \"{id}\" 只能用小写字母、数字和 . _ -",
@@ -2176,15 +2191,15 @@
   "@pluginFindMoreGithub": {
     "description": "Button at the bottom of the Official Plugins popup that opens GitHub to discover more community plugins"
   },
-  "settingsWebUi": "WebUI",
+  "settingsWebUi": "手机遥控",
   "@settingsWebUi": {
     "description": "Settings navigation label for WebUI mode"
   },
-  "webUiEnable": "启用 WebUI 服务",
+  "webUiEnable": "启用遥控服务",
   "@webUiEnable": {
     "description": "Toggle to enable the local WebUI HTTP server"
   },
-  "webUiEnableHint": "在浏览器中打开播放界面，支持浏览器播放或远程控制桌面端",
+  "webUiEnableHint": "通过手机浏览器控制播放、查看歌词和队列，或将音频切换到手机扬声器",
   "@webUiEnableHint": {
     "description": "Hint explaining WebUI server mode"
   },
@@ -2267,52 +2282,104 @@
     "description": "Tooltip when WebUI audio output is set to desktop remote control"
   },
   "pluginInstallFromZip": "从 .zip 文件安装…",
-  "@pluginInstallFromZip": { "description": "Link button in install plugin dialog to pick a local .zip archive" },
+  "@pluginInstallFromZip": {
+    "description": "Link button in install plugin dialog to pick a local .zip archive"
+  },
   "pluginLocalZip": "本地 .zip",
-  "@pluginLocalZip": { "description": "Source type label shown in install review step for a local .zip file" },
+  "@pluginLocalZip": {
+    "description": "Source type label shown in install review step for a local .zip file"
+  },
   "pluginSyncLocal": "从本地同步",
-  "@pluginSyncLocal": { "description": "Menu item and settings label to re-sync a locally installed plugin from its source folder" },
+  "@pluginSyncLocal": {
+    "description": "Menu item and settings label to re-sync a locally installed plugin from its source folder"
+  },
   "actionSync": "同步",
-  "@actionSync": { "description": "Short button label to sync a local plugin from its source folder" },
+  "@actionSync": {
+    "description": "Short button label to sync a local plugin from its source folder"
+  },
   "pluginSyncing": "同步中…",
-  "@pluginSyncing": { "description": "Button label while syncing a local plugin" },
+  "@pluginSyncing": {
+    "description": "Button label while syncing a local plugin"
+  },
   "pluginSyncedToast": "已同步「{name}」",
   "@pluginSyncedToast": {
     "description": "Toast shown after syncing a local plugin from its source folder",
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "pluginLocalSourceMissingTitle": "找不到本地源目录",
-  "@pluginLocalSourceMissingTitle": { "description": "Dialog title when a local plugin's remembered source folder is missing or unreadable" },
+  "@pluginLocalSourceMissingTitle": {
+    "description": "Dialog title when a local plugin's remembered source folder is missing or unreadable"
+  },
   "pluginLocalSourceMissingMessage": "原目录已移除或无法访问，请重新选择",
-  "@pluginLocalSourceMissingMessage": { "description": "Dialog message asking the user to pick a new source folder for a local plugin" },
+  "@pluginLocalSourceMissingMessage": {
+    "description": "Dialog message asking the user to pick a new source folder for a local plugin"
+  },
   "pluginChooseFolder": "重新选择",
-  "@pluginChooseFolder": { "description": "Confirm button label to choose a replacement local folder" },
+  "@pluginChooseFolder": {
+    "description": "Confirm button label to choose a replacement local folder"
+  },
   "pluginErrSyncSymlink": "符号链接插件无需覆盖同步，直接重新加载即可",
-  "@pluginErrSyncSymlink": { "description": "Error when attempting to overwrite-sync a symlinked plugin directory" },
+  "@pluginErrSyncSymlink": {
+    "description": "Error when attempting to overwrite-sync a symlinked plugin directory"
+  },
   "pluginErrSyncOverlap": "源目录与已安装插件目录重叠，无法同步",
-  "@pluginErrSyncOverlap": { "description": "Error when a local plugin's source directory overlaps with its installed directory" },
+  "@pluginErrSyncOverlap": {
+    "description": "Error when a local plugin's source directory overlaps with its installed directory"
+  },
   "pluginErrSyncIdMismatch": "目录中的插件 id 为 {actual}，与当前插件 {expected} 不一致",
   "@pluginErrSyncIdMismatch": {
     "description": "Error when the selected local folder contains a plugin with a different id",
     "placeholders": {
-      "expected": { "type": "String" },
-      "actual": { "type": "String" }
+      "expected": {
+        "type": "String"
+      },
+      "actual": {
+        "type": "String"
+      }
     }
   },
   "pluginDiagnostics": "诊断日志",
-  "@pluginDiagnostics": {"description": "Plugin diagnostics menu item and diagnostics dialog title"},
+  "@pluginDiagnostics": {
+    "description": "Plugin diagnostics menu item and diagnostics dialog title"
+  },
   "pluginDiagnosticsEmpty": "还没有诊断记录",
-  "@pluginDiagnosticsEmpty": {"description": "Empty state title in the plugin diagnostics dialog"},
+  "@pluginDiagnosticsEmpty": {
+    "description": "Empty state title in the plugin diagnostics dialog"
+  },
   "pluginDiagnosticsEmptySub": "本次应用运行期间的控制台输出、生命周期事件和调用结果会显示在这里",
-  "@pluginDiagnosticsEmptySub": {"description": "Empty state explanation in the plugin diagnostics dialog"},
+  "@pluginDiagnosticsEmptySub": {
+    "description": "Empty state explanation in the plugin diagnostics dialog"
+  },
   "pluginDiagnosticsKindConsole": "控制台",
-  "@pluginDiagnosticsKindConsole": {"description": "Entry kind label for plugin console output in diagnostics"},
+  "@pluginDiagnosticsKindConsole": {
+    "description": "Entry kind label for plugin console output in diagnostics"
+  },
   "pluginDiagnosticsKindLifecycle": "生命周期",
-  "@pluginDiagnosticsKindLifecycle": {"description": "Entry kind label for plugin lifecycle events in diagnostics"},
+  "@pluginDiagnosticsKindLifecycle": {
+    "description": "Entry kind label for plugin lifecycle events in diagnostics"
+  },
   "pluginDiagnosticsKindCall": "操作调用",
-  "@pluginDiagnosticsKindCall": {"description": "Entry kind label for host-to-plugin operation calls in diagnostics"},
+  "@pluginDiagnosticsKindCall": {
+    "description": "Entry kind label for host-to-plugin operation calls in diagnostics"
+  },
   "pluginDiagnosticsOk": "成功",
-  "@pluginDiagnosticsOk": {"description": "Status label for a successful plugin operation call"},
+  "@pluginDiagnosticsOk": {
+    "description": "Status label for a successful plugin operation call"
+  },
   "pluginDiagnosticsFailed": "失败",
-  "@pluginDiagnosticsFailed": {"description": "Status label for a failed plugin operation call"}
+  "@pluginDiagnosticsFailed": {
+    "description": "Status label for a failed plugin operation call"
+  },
+  "webUiOutputTitle": "选择播放设备",
+  "webUiOutputThisComputer": "本机",
+  "@webUiOutputTitle": {
+    "description": "Title of the Connect speaker picker menu"
+  },
+  "@webUiOutputThisComputer": {
+    "description": "Label denoting the desktop host speaker in Connect menu"
+  }
 }

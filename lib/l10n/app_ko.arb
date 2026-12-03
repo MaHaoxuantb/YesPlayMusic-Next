@@ -103,7 +103,6 @@
   "menuRemoveFromPlaylist": "플레이리스트에서 삭제",
   "menuRenamePlaylist": "플레이리스트 이름 변경",
   "menuDeletePlaylist": "플레이리스트 삭제",
-
   "shortcutGroupPlayback": "재생",
   "shortcutGroupUi": "인터페이스",
   "shortcutGroupMediaKeys": "미디어 키",
@@ -153,7 +152,6 @@
   "settingsDynamicIsland": "다이내믹 아일랜드",
   "settingsDynamicIslandHint": "화면 상단 노치 주변에 재생 중인 곡을 표시하고, 마우스를 올리면 컨트롤이 펼쳐집니다",
   "settingsDockArt": "재생 중 Dock 아이콘을 앨범 아트로 표시",
-
   "aboutDownloadVersion": "{version} 다운로드",
   "aboutChecking": "확인 중…",
   "aboutCheckUpdate": "업데이트 확인",
@@ -186,7 +184,6 @@
   "storageCacheFolder": "캐시 폴더",
   "storageChangeFolder": "변경",
   "storageFolderChanged": "캐시 폴더가 변경되었습니다",
-
   "sourceMusicSource": "음악 소스",
   "sourceLocal": "로컬 음악",
   "sourceLocalDesc": "컴퓨터에 저장된 음악 파일 재생",
@@ -657,9 +654,9 @@
   "pluginFilterFailed": "오류",
   "pluginFilterEmpty": "이 필터와 일치하는 플러그인이 없습니다.",
   "pluginFindMoreGithub": "GitHub에서 더 찾기",
-  "settingsWebUi": "WebUI",
-  "webUiEnable": "WebUI 서버 활성화",
-  "webUiEnableHint": "브라우저에서 플레이어를 열어 직접 재생하거나 데스크톱 재생을 원격 제어합니다",
+  "settingsWebUi": "모바일 리모컨",
+  "webUiEnable": "리모컨 서버 활성화",
+  "webUiEnableHint": "휴대폰 브라우저에서 재생, 가사, 대기열을 제어하거나 휴대폰 스피커로 오디오를 전환합니다",
   "webUiRunning": "실행 중 · {url}",
   "webUiStopped": "중지됨",
   "webUiClients": "{count}개 연결됨",
@@ -696,5 +693,7 @@
   "pluginDiagnosticsKindLifecycle": "수명 주기",
   "pluginDiagnosticsKindCall": "작업 호출",
   "pluginDiagnosticsOk": "성공",
-  "pluginDiagnosticsFailed": "실패"
+  "pluginDiagnosticsFailed": "실패",
+  "webUiOutputTitle": "스피커 선택",
+  "webUiOutputThisComputer": "이 컴퓨터"
 }

@@ -7,7 +7,6 @@
   "navSearchPage": "Buscar",
   "navSettings": "Configurações",
   "navProfile": "Perfil",
-
   "actionPlay": "Tocar",
   "actionPause": "Pausar",
   "actionPlayAll": "Tocar tudo",
@@ -61,7 +60,6 @@
   "actionManagePlugins": "Gerenciar plugins",
   "actionGoSearch": "Ir para Busca",
   "actionLoadMore": "Carregar mais",
-
   "stateLoading": "Carregando…",
   "stateLoadingShort": "Carregando…",
   "stateLoadFailed": "Falha ao carregar",
@@ -75,7 +73,6 @@
   "stateCopied": "Copiado",
   "stateSaved": "Salvo",
   "stateSaveFailed": "Falha ao salvar: {error}",
-
   "miniShuffleOn": "Aleatório: ativado",
   "miniRepeatOn": "Repetir lista",
   "miniRepeatOne": "Repetir faixa",
@@ -83,7 +80,6 @@
   "miniQueue": "Fila",
   "miniOpenNowPlaying": "Abrir Tocando agora",
   "miniMute": "Silenciar",
-
   "npTitle": "Tocando agora",
   "npComments": "Comentários",
   "npSimilar": "Semelhantes",
@@ -94,7 +90,6 @@
   "npFromPrefix": "De ",
   "npViewAlbum": "Ver álbum",
   "npViewArtist": "Ver artista",
-
   "menuPlayNext": "Tocar a seguir",
   "menuAddedNext": "Tocará a seguir",
   "menuAddToQueue": "Adicionar à fila",
@@ -108,7 +103,6 @@
   "menuRemoveFromPlaylist": "Remover da playlist",
   "menuRenamePlaylist": "Renomear playlist",
   "menuDeletePlaylist": "Excluir playlist",
-
   "shortcutGroupPlayback": "Reprodução",
   "shortcutGroupUi": "Interface",
   "shortcutGroupMediaKeys": "Teclas de mídia",
@@ -129,18 +123,15 @@
   "shortcutMediaKeysLabel": "Teclas de mídia do teclado e botões do fone",
   "shortcutTypingHintMac": "Ao digitar, apenas ⌘F e Esc ficam ativos",
   "shortcutTypingHintOther": "Ao digitar, apenas Ctrl+F e Esc ficam ativos",
-
   "menuBarSettings": "Configurações…",
   "menuBarView": "Visualizar",
   "menuBarWindow": "Janela",
-
   "swatchLilac": "Lilás",
   "swatchSky": "Céu",
   "swatchMint": "Menta",
   "swatchSun": "Sol",
   "swatchRose": "Rosa",
   "swatchFlame": "Chama",
-
   "settingsGeneral": "Geral",
   "settingsShortcuts": "Atalhos",
   "settingsPlugins": "Plugins",
@@ -161,7 +152,6 @@
   "settingsDynamicIsland": "Ilha Dinâmica",
   "settingsDynamicIslandHint": "Mostra o que está tocando ao redor do entalhe superior; passe o mouse para expandir os controles",
   "settingsDockArt": "Usar capa do álbum no ícone do Dock ao reproduzir",
-
   "aboutDownloadVersion": "Baixar {version}",
   "aboutChecking": "Verificando…",
   "aboutCheckUpdate": "Verificar atualizações",
@@ -176,7 +166,6 @@
   "updaterNewVersion": "Nova versão {version} disponível",
   "updaterUpToDate": "Você já está na versão mais recente",
   "updaterCheckFailed": "Falha ao verificar atualizações",
-
   "storageClearTitle": "Limpar {size} de cache?",
   "storageClearMessage": "Os caches de API, áudio e imagens serão limpos\ne baixados novamente quando necessário.",
   "storageCleared": "{size} de cache limpos",
@@ -195,7 +184,6 @@
   "storageCacheFolder": "Pasta de cache",
   "storageChangeFolder": "Alterar",
   "storageFolderChanged": "Pasta de cache atualizada",
-
   "sourceMusicSource": "Fonte de música",
   "sourceLocal": "Músicas locais",
   "sourceLocalDesc": "Reproduza arquivos de áudio do seu computador",
@@ -221,7 +209,6 @@
   "sourceFolderUnreadable": "Não pôde ser lida, ignorada",
   "sourceCancelScan": "Cancelar escaneamento",
   "sourceNotFound": "Fonte de música não encontrada",
-
   "pluginsLoadedToast": "{count} plugins carregados",
   "pluginFind": "Encontrar plugins",
   "pluginInstallTitle": "Instalar plugin",
@@ -306,7 +293,6 @@
   "pluginOnlyYourServer": "Acessa apenas o servidor configurado",
   "pluginAndYourServer": "{hosts} e o servidor configurado",
   "pluginAnyProgram": "Qualquer programa local",
-
   "officialJellyfinDesc": "Conecte-se a um servidor Jellyfin",
   "officialPlexDesc": "Conecte-se ao Plex Media Server",
   "officialSubsonicDesc": "Conecte-se ao Navidrome e outros servidores Subsonic",
@@ -315,7 +301,6 @@
   "officialListenbrainzDesc": "Faça scrobble para o ListenBrainz ou servidor próprio",
   "officialDiscordDesc": "Mostre o que você está ouvindo no Discord",
   "officialWebdavDesc": "Reproduza músicas de servidores WebDAV como NAS, Nextcloud ou OpenList",
-
   "capSuggest": "Sugestões",
   "capLyrics": "Letras",
   "capPlaylist": "Playlists",
@@ -330,7 +315,6 @@
   "capPlaybackStatus": "Status de reprodução",
   "capDislike": "Não gostei",
   "capTrackMenu": "Menu da faixa",
-
   "mcpPortRangeError": "A porta deve estar entre 1024 e 65535",
   "mcpPortUpdated": "Porta atualizada para {port}",
   "mcpCopiedLabel": "{label} copiada",
@@ -358,13 +342,11 @@
   "mcpCopyStdioConfig": "Copiar config. Stdio",
   "mcpStdioConfigLabel": "Configuração de ponte Stdio",
   "mcpPortStartFailed": "Falha ao iniciar na porta {port}: {error}",
-
   "tabSongs": "Músicas",
   "tabAlbums": "Álbuns",
   "tabPlaylists": "Playlists",
   "tabArtists": "Artistas",
   "tabArtistSearch": "Artistas",
-
   "sortTitleAZ": "Título A-Z",
   "sortTitleZA": "Título Z-A",
   "sortReleaseDate": "Data de lançamento",
@@ -374,7 +356,6 @@
   "sortArtistZA": "Artista Z-A",
   "sortAlbumAZ": "Álbum A-Z",
   "sortAlbumZA": "Álbum Z-A",
-
   "libraryEmptyTitle": "Sua biblioteca está vazia",
   "libraryAddSource": "Adicionar fonte de música",
   "libraryNoAlbums": "Nenhum álbum ainda",
@@ -384,7 +365,6 @@
   "libraryEarlier": "Anteriores",
   "libraryCreatedByMe": "Criadas por mim",
   "libraryCollected": "Salvas",
-
   "countTracks": "{count} faixas",
   "countSongs": "{count} músicas",
   "countAlbums": "{count} álbuns",
@@ -393,7 +373,6 @@
   "durationHours": "{count} h",
   "durationMinutes": "{count} min",
   "albumTracksDuration": "{tracks} faixas · {minutes} min",
-
   "albumNotFound": "Álbum não encontrado",
   "albumKindAlbum": "Álbum",
   "albumKindSingle": "Single",
@@ -401,7 +380,6 @@
   "albumTracksTitle": "Faixas",
   "albumReleasedIn": "Lançado em {year}",
   "albumReleasedOn": "Lançado em {date}",
-
   "artistFollowed": "Seguindo {name}",
   "artistUnfollowed": "Deixou de seguir",
   "artistFollowFailed": "Não foi possível seguir, tente novamente mais tarde",
@@ -411,7 +389,6 @@
   "artistLatestRelease": "Último lançamento",
   "artistHotTracks": "Populares",
   "artistSinglesAndEps": "Singles e EPs",
-
   "playlistSearchPlaceholder": "Buscar na playlist",
   "playlistDeleteConfirmTitle": "Excluir \"{name}\"?",
   "playlistDeleteConfirmMessage": "Esta playlist será excluída permanentemente.",
@@ -421,7 +398,6 @@
   "playlistEmpty": "Nenhuma faixa nesta playlist",
   "playlistNoMatch": "Nenhum resultado para \"{query}\"",
   "playlistTagCount": "\"{tag}\" tem {count} faixas",
-
   "searchPlaceholder": "Buscar músicas, álbuns, artistas e playlists",
   "searchSuggestions": "Sugestões de busca",
   "searchUnsupported": "Este plugin não oferece suporte à busca.",
@@ -439,7 +415,6 @@
   "searchAllCount": "Todos ({count})",
   "searchQueueName": "Busca \"{query}\"",
   "searchMcpQueueName": "Busca: {query}",
-
   "commentSortHot": "Populares",
   "commentSortLatest": "Recentes",
   "commentWrite": "Escrever comentário",
@@ -456,20 +431,17 @@
   "commentPost": "Publicar",
   "commentPlaceholder": "Escreva um comentário…",
   "commentReplyPlaceholder": "Responder a {name}…",
-
   "profileLocalUnsupported": "Músicas locais não possuem página de perfil.",
   "profileSourceUnsupported": "\"{name}\" não possui página de perfil.",
   "profileSignInHint": "Entre em \"{name}\" para ver seu perfil.",
   "profileTopArtists": "Artistas mais ouvidos",
   "profileMostPlayed": "Mais ouvidas",
   "profileMyPlaylists": "Minhas playlists",
-
   "signOutConfirmTitle": "Sair de \"{name}\"?",
   "signOutConfirmMessage": "Sua biblioteca, playlists e recomendações desta fonte ficarão ocultas\naté você entrar novamente.",
   "signInDialogTitle": "Entrar em {name}",
   "pluginUiFrom": "De {name}",
   "signInQrFailed": "Falha ao gerar código QR",
-
   "remoteNeedSignIn": "É necessário entrar",
   "remoteErrorKind": "Erro ({kind})",
   "remotePluginMissing": "O plugin {id} não está carregado. Recarregue os plugins nas Configurações.",
@@ -478,18 +450,15 @@
   "remoteNoHome": "Este plugin não tem página inicial. Tente usar a Busca.",
   "remoteNoContent": "Nada por aqui ainda.",
   "remotePlayAlbumFailed": "Não foi possível tocar este álbum, tente novamente mais tarde",
-
   "greetingLateNight": "Boa madrugada",
   "greetingMorning": "Bom dia",
   "greetingNoon": "Boa tarde",
   "greetingAfternoon": "Boa tarde",
   "greetingEvening": "Boa noite",
-
   "localRecentlyAdded": "Adicionadas recentemente",
   "localEmptyHint": "Nenhuma música ainda. Adicione uma pasta de músicas nas Configurações",
   "localArtistNotFound": "Artista não encontrado",
   "localFileMovedOrDeleted": "Arquivo movido ou excluído",
-
   "timeJustNow": "Agora mesmo",
   "timeMinutesAgo": "há {count} min",
   "timeHoursAgo": "há {count} h",
@@ -502,7 +471,6 @@
   "dateYearMonth": "{month}/{year}",
   "dateMonthDay": "{day}/{month}",
   "dateYearMonthDay": "{day}/{month}/{year}",
-
   "toastSignedInAs": "Conectado: {name}",
   "toastNotSignedIn": "Não conectado",
   "toastSignOutFailed": "Falha ao sair",
@@ -539,7 +507,6 @@
   "toastUnsavePlaylistFailed": "Não foi possível remover esta playlist",
   "toastPlaylistSaved": "\"{title}\" salva",
   "toastPlaylistUnsaved": "Removida da biblioteca",
-
   "pluginErrIdTaken": "id {id} já está em uso",
   "pluginErrMinAppVersion": "Requer YesPlayMusic {required} ou superior (atual: {current})",
   "pluginErrEmptyLink": "Insira um link",
@@ -577,7 +544,6 @@
   "pluginErrClosed": "Plugin fechado",
   "sourceErrUnsupported": "{name} não oferece suporte a {op}",
   "sourceErrNotFound": "Fonte não encontrada: {source}",
-
   "actionReplace": "Substituir",
   "pluginIdConflict": "\"{name}\" já está instalado de {source}, uma fonte diferente com o mesmo id. Substituí-lo limpará suas configurações, login e permissões concedidas.",
   "pluginIdConflictUnknown": "\"{name}\" já está instalado com o mesmo id, mas não é possível confirmar se vem da mesma fonte. Substituí-lo limpará suas configurações, login e permissões concedidas.",
@@ -590,7 +556,6 @@
   "pluginAutoUpdateDetail": "Instala novas versões em segundo plano. Versões que pedirem novas permissões ainda exigirão sua confirmação.",
   "pluginAutoUpdateUnsupported": "Disponível apenas para plugins instalados do GitHub ou com repositório GitHub declarado em plugin.json.",
   "pluginAutoUpdatedToast": "\"{name}\" atualizado para {version}",
-
   "settingsReplayGain": "Normalização de volume",
   "settingsReplayGainHint": "Mantém todas as faixas no mesmo volume",
   "gainModeOff": "Desativada",
@@ -602,7 +567,6 @@
   "gainModeAlbumInfo": "O álbum inteiro é ajustado em conjunto, preservando a dinâmica entre as faixas. Ideal para ouvir álbuns completos.",
   "gainModeSmartInfo": "Usa Por álbum ao ouvir um álbum em ordem e Por faixa nos demais casos (aleatório, playlists, rádio).",
   "gainModeNote": "Requer tags ReplayGain no arquivo ou informações de volume do plugin. Faixas sem esses dados não são ajustadas.",
-
   "settingsEqualizer": "Equalizador",
   "eqPresetFlat": "Plano",
   "eqPresetPop": "Pop",
@@ -614,7 +578,6 @@
   "eqPresetJazz": "Jazz",
   "eqPresetElectronic": "Eletrônica",
   "eqPresetCustom": "Personalizado",
-
   "sleepTimer": "Timer de sono",
   "sleepMinutes": "{n} min",
   "sleepCustom": "Personalizado…",
@@ -627,7 +590,6 @@
   "toastSleepIn": "A reprodução será interrompida em {n} min",
   "toastSleepAfterTrack": "A reprodução será interrompida após esta faixa",
   "toastSleepOff": "Timer de sono desativado",
-
   "shortcutEnableGlobal": "Ativar atalhos globais",
   "shortcutResetDefaults": "Restaurar padrões",
   "shortcutColumnAction": "Ação",
@@ -642,7 +604,6 @@
   "shortcutClear": "Limpar",
   "shortcutReplace": "Substituir",
   "shortcutConflictUsedBy": "Usado por \"{action}\"",
-
   "pluginInstallFromZip": "Instalar de .zip…",
   "pluginLocalZip": ".zip local",
   "pluginSyncLocal": "Sincronizar da pasta local",
@@ -655,7 +616,6 @@
   "pluginErrSyncSymlink": "Plugins em link simbólico não precisam ser sobrescritos; recarregue os plugins",
   "pluginErrSyncOverlap": "A pasta de origem sobrepõe a pasta do plugin instalado",
   "pluginErrSyncIdMismatch": "A pasta contém o plugin \"{actual}\", esperado \"{expected}\"",
-
   "pluginDiagnostics": "Diagnóstico",
   "pluginDiagnosticsEmpty": "Nenhum registro de diagnóstico",
   "pluginDiagnosticsEmptySub": "Saídas do console, eventos de ciclo de vida e resultados de chamadas desta sessão aparecerão aqui",
@@ -663,5 +623,10 @@
   "pluginDiagnosticsKindLifecycle": "Ciclo de vida",
   "pluginDiagnosticsKindCall": "Chamada",
   "pluginDiagnosticsOk": "Sucesso",
-  "pluginDiagnosticsFailed": "Falhou"
+  "pluginDiagnosticsFailed": "Falhou",
+  "settingsWebUi": "Controle remoto",
+  "webUiEnable": "Ativar controle remoto",
+  "webUiEnableHint": "Controle a reprodução, letras e fila pelo navegador do celular ou mude a saída de áudio para ele",
+  "webUiOutputTitle": "Selecionar alto-falante",
+  "webUiOutputThisComputer": "Este computador"
 }

@@ -7,7 +7,6 @@
   "navSearchPage": "Tìm kiếm",
   "navSettings": "Cài đặt",
   "navProfile": "Hồ sơ",
-
   "actionPlay": "Phát",
   "actionPause": "Tạm dừng",
   "actionPlayAll": "Phát tất cả",
@@ -61,7 +60,6 @@
   "actionManagePlugins": "Quản lý plugin",
   "actionGoSearch": "Đi tới Tìm kiếm",
   "actionLoadMore": "Tải thêm",
-
   "stateLoading": "Đang tải…",
   "stateLoadingShort": "Đang tải…",
   "stateLoadFailed": "Tải thất bại",
@@ -75,7 +73,6 @@
   "stateCopied": "Đã sao chép",
   "stateSaved": "Đã lưu",
   "stateSaveFailed": "Lưu thất bại: {error}",
-
   "miniShuffleOn": "Phát ngẫu nhiên: Bật",
   "miniRepeatOn": "Lặp lại tất cả",
   "miniRepeatOne": "Lặp lại một bài",
@@ -83,7 +80,6 @@
   "miniQueue": "Danh sách chờ",
   "miniOpenNowPlaying": "Mở Đang phát",
   "miniMute": "Tắt tiếng",
-
   "npTitle": "Đang phát",
   "npComments": "Bình luận",
   "npSimilar": "Tương tự",
@@ -94,7 +90,6 @@
   "npFromPrefix": "Từ ",
   "npViewAlbum": "Xem album",
   "npViewArtist": "Xem nghệ sĩ",
-
   "menuPlayNext": "Phát tiếp theo",
   "menuAddedNext": "Sẽ phát tiếp theo",
   "menuAddToQueue": "Thêm vào danh sách chờ",
@@ -108,7 +103,6 @@
   "menuRemoveFromPlaylist": "Xóa khỏi danh sách phát",
   "menuRenamePlaylist": "Đổi tên danh sách phát",
   "menuDeletePlaylist": "Xóa danh sách phát",
-
   "shortcutGroupPlayback": "Phát nhạc",
   "shortcutGroupUi": "Giao diện",
   "shortcutGroupMediaKeys": "Phím đa phương tiện",
@@ -129,18 +123,15 @@
   "shortcutMediaKeysLabel": "Phím đa phương tiện bàn phím và nút tai nghe",
   "shortcutTypingHintMac": "Khi đang nhập văn bản, chỉ ⌘F và Esc có hiệu lực",
   "shortcutTypingHintOther": "Khi đang nhập văn bản, chỉ Ctrl+F và Esc có hiệu lực",
-
   "menuBarSettings": "Cài đặt…",
   "menuBarView": "Hiển thị",
   "menuBarWindow": "Cửa sổ",
-
   "swatchLilac": "Tử đinh hương",
   "swatchSky": "Xanh trời",
   "swatchMint": "Bạc hà",
   "swatchSun": "Ánh nắng",
   "swatchRose": "Hoa hồng",
   "swatchFlame": "Ngọn lửa",
-
   "settingsGeneral": "Chung",
   "settingsShortcuts": "Phím tắt",
   "settingsPlugins": "Plugin",
@@ -161,7 +152,6 @@
   "settingsDynamicIsland": "Dynamic Island",
   "settingsDynamicIslandHint": "Hiển thị bài đang phát quanh phần tai thỏ trên cùng; di chuột vào để mở điều khiển",
   "settingsDockArt": "Dùng ảnh bìa album làm biểu tượng Dock khi phát",
-
   "aboutDownloadVersion": "Tải {version}",
   "aboutChecking": "Đang kiểm tra…",
   "aboutCheckUpdate": "Kiểm tra cập nhật",
@@ -176,7 +166,6 @@
   "updaterNewVersion": "Đã có phiên bản mới {version}",
   "updaterUpToDate": "Bạn đang dùng phiên bản mới nhất",
   "updaterCheckFailed": "Kiểm tra cập nhật thất bại",
-
   "storageClearTitle": "Xóa {size} bộ nhớ đệm?",
   "storageClearMessage": "Bộ nhớ đệm API, âm thanh và hình ảnh sẽ bị xóa\nvà được tải lại khi cần.",
   "storageCleared": "Đã xóa {size} bộ nhớ đệm",
@@ -195,7 +184,6 @@
   "storageCacheFolder": "Thư mục bộ nhớ đệm",
   "storageChangeFolder": "Thay đổi",
   "storageFolderChanged": "Đã cập nhật thư mục bộ nhớ đệm",
-
   "sourceMusicSource": "Nguồn nhạc",
   "sourceLocal": "Nhạc trên máy",
   "sourceLocalDesc": "Phát tệp âm thanh lưu trên máy tính của bạn",
@@ -221,7 +209,6 @@
   "sourceFolderUnreadable": "Không thể đọc, đã bỏ qua",
   "sourceCancelScan": "Hủy quét",
   "sourceNotFound": "Không tìm thấy nguồn nhạc này",
-
   "pluginsLoadedToast": "Đã tải {count} plugin",
   "pluginFind": "Tìm plugin",
   "pluginInstallTitle": "Cài đặt plugin",
@@ -306,7 +293,6 @@
   "pluginOnlyYourServer": "Chỉ truy cập máy chủ đã cấu hình trong cài đặt",
   "pluginAndYourServer": "{hosts} và máy chủ đã cấu hình trong cài đặt",
   "pluginAnyProgram": "Bất kỳ chương trình cục bộ nào",
-
   "officialJellyfinDesc": "Kết nối tới máy chủ Jellyfin",
   "officialPlexDesc": "Kết nối tới Plex Media Server",
   "officialSubsonicDesc": "Kết nối tới Navidrome và các máy chủ Subsonic khác",
@@ -315,7 +301,6 @@
   "officialListenbrainzDesc": "Scrobble lên ListenBrainz hoặc máy chủ tự lưu trữ",
   "officialDiscordDesc": "Hiển thị bài bạn đang nghe trên Discord",
   "officialWebdavDesc": "Phát nhạc từ máy chủ WebDAV như NAS, Nextcloud hoặc OpenList",
-
   "capSuggest": "Gợi ý tìm kiếm",
   "capLyrics": "Lời bài hát",
   "capPlaylist": "Danh sách phát",
@@ -330,7 +315,6 @@
   "capPlaybackStatus": "Trạng thái phát",
   "capDislike": "Không thích",
   "capTrackMenu": "Menu bài hát",
-
   "mcpPortRangeError": "Số cổng phải nằm trong khoảng 1024 đến 65535",
   "mcpPortUpdated": "Đã cập nhật cổng thành {port}",
   "mcpCopiedLabel": "Đã sao chép {label}",
@@ -358,13 +342,11 @@
   "mcpCopyStdioConfig": "Sao chép cấu hình Stdio",
   "mcpStdioConfigLabel": "Cấu hình cầu nối Stdio",
   "mcpPortStartFailed": "Không thể khởi động trên cổng {port}: {error}",
-
   "tabSongs": "Bài hát",
   "tabAlbums": "Album",
   "tabPlaylists": "Danh sách phát",
   "tabArtists": "Nghệ sĩ",
   "tabArtistSearch": "Nghệ sĩ",
-
   "sortTitleAZ": "Tiêu đề A-Z",
   "sortTitleZA": "Tiêu đề Z-A",
   "sortReleaseDate": "Ngày phát hành",
@@ -374,7 +356,6 @@
   "sortArtistZA": "Nghệ sĩ Z-A",
   "sortAlbumAZ": "Album A-Z",
   "sortAlbumZA": "Album Z-A",
-
   "libraryEmptyTitle": "Thư viện của bạn đang trống",
   "libraryAddSource": "Thêm nguồn nhạc",
   "libraryNoAlbums": "Chưa có album nào",
@@ -384,7 +365,6 @@
   "libraryEarlier": "Trước đó",
   "libraryCreatedByMe": "Do tôi tạo",
   "libraryCollected": "Đã lưu",
-
   "countTracks": "{count} bài",
   "countSongs": "{count} bài hát",
   "countAlbums": "{count} album",
@@ -393,7 +373,6 @@
   "durationHours": "{count} giờ",
   "durationMinutes": "{count} phút",
   "albumTracksDuration": "{tracks} bài · {minutes} phút",
-
   "albumNotFound": "Không tìm thấy album này",
   "albumKindAlbum": "Album",
   "albumKindSingle": "Đĩa đơn",
@@ -401,7 +380,6 @@
   "albumTracksTitle": "Danh sách bài",
   "albumReleasedIn": "Phát hành năm {year}",
   "albumReleasedOn": "Phát hành ngày {date}",
-
   "artistFollowed": "Đã theo dõi {name}",
   "artistUnfollowed": "Đã bỏ theo dõi",
   "artistFollowFailed": "Không thể theo dõi, hãy thử lại sau",
@@ -411,7 +389,6 @@
   "artistLatestRelease": "Phát hành mới nhất",
   "artistHotTracks": "Bài hát nổi bật",
   "artistSinglesAndEps": "Đĩa đơn & EP",
-
   "playlistSearchPlaceholder": "Tìm trong danh sách phát",
   "playlistDeleteConfirmTitle": "Xóa \"{name}\"?",
   "playlistDeleteConfirmMessage": "Danh sách phát này sẽ bị xóa vĩnh viễn.",
@@ -421,7 +398,6 @@
   "playlistEmpty": "Chưa có bài hát nào trong danh sách phát này",
   "playlistNoMatch": "Không tìm thấy \"{query}\"",
   "playlistTagCount": "\"{tag}\" có {count} bài",
-
   "searchPlaceholder": "Tìm bài hát, album, nghệ sĩ và danh sách phát",
   "searchSuggestions": "Gợi ý tìm kiếm",
   "searchUnsupported": "Plugin này không hỗ trợ tìm kiếm.",
@@ -439,7 +415,6 @@
   "searchAllCount": "Tất cả ({count})",
   "searchQueueName": "Tìm \"{query}\"",
   "searchMcpQueueName": "Tìm kiếm: {query}",
-
   "commentSortHot": "Nổi bật",
   "commentSortLatest": "Mới nhất",
   "commentWrite": "Viết bình luận",
@@ -456,20 +431,17 @@
   "commentPost": "Đăng",
   "commentPlaceholder": "Viết bình luận…",
   "commentReplyPlaceholder": "Trả lời {name}…",
-
   "profileLocalUnsupported": "Nhạc trên máy không có trang hồ sơ.",
   "profileSourceUnsupported": "\"{name}\" không có trang hồ sơ.",
   "profileSignInHint": "Đăng nhập \"{name}\" để xem hồ sơ của bạn.",
   "profileTopArtists": "Nghệ sĩ nghe nhiều nhất",
   "profileMostPlayed": "Nghe nhiều nhất",
   "profileMyPlaylists": "Danh sách phát của tôi",
-
   "signOutConfirmTitle": "Đăng xuất khỏi \"{name}\"?",
   "signOutConfirmMessage": "Thư viện, danh sách phát và gợi ý từ nguồn này sẽ bị ẩn\ncho đến khi bạn đăng nhập lại.",
   "signInDialogTitle": "Đăng nhập {name}",
   "pluginUiFrom": "Từ {name}",
   "signInQrFailed": "Tạo mã QR thất bại",
-
   "remoteNeedSignIn": "Cần đăng nhập",
   "remoteErrorKind": "Đã xảy ra lỗi ({kind})",
   "remotePluginMissing": "Plugin {id} chưa được tải. Bạn có thể tải lại plugin trong Cài đặt.",
@@ -478,18 +450,15 @@
   "remoteNoHome": "Plugin này không có Trang chủ. Hãy thử Tìm kiếm.",
   "remoteNoContent": "Chưa có nội dung nào ở đây.",
   "remotePlayAlbumFailed": "Không thể phát album này, hãy thử lại sau",
-
   "greetingLateNight": "Đêm muộn rồi",
   "greetingMorning": "Chào buổi sáng",
   "greetingNoon": "Chào buổi trưa",
   "greetingAfternoon": "Chào buổi chiều",
   "greetingEvening": "Chào buổi tối",
-
   "localRecentlyAdded": "Mới thêm gần đây",
   "localEmptyHint": "Chưa có bài hát nào. Hãy thêm thư mục nhạc trong Cài đặt",
   "localArtistNotFound": "Không tìm thấy nghệ sĩ này",
   "localFileMovedOrDeleted": "Tệp đã bị di chuyển hoặc xóa",
-
   "timeJustNow": "Vừa xong",
   "timeMinutesAgo": "{count} phút trước",
   "timeHoursAgo": "{count} giờ trước",
@@ -502,7 +471,6 @@
   "dateYearMonth": "{month}/{year}",
   "dateMonthDay": "{day}/{month}",
   "dateYearMonthDay": "{day}/{month}/{year}",
-
   "toastSignedInAs": "Đã đăng nhập: {name}",
   "toastNotSignedIn": "Chưa đăng nhập",
   "toastSignOutFailed": "Đăng xuất thất bại",
@@ -539,7 +507,6 @@
   "toastUnsavePlaylistFailed": "Không thể xóa danh sách phát này",
   "toastPlaylistSaved": "Đã lưu \"{title}\"",
   "toastPlaylistUnsaved": "Đã xóa khỏi thư viện",
-
   "pluginErrIdTaken": "id {id} đã được sử dụng",
   "pluginErrMinAppVersion": "Yêu cầu YesPlayMusic {required} trở lên (hiện tại: {current})",
   "pluginErrEmptyLink": "Vui lòng nhập liên kết",
@@ -577,7 +544,6 @@
   "pluginErrClosed": "Plugin đã đóng",
   "sourceErrUnsupported": "{name} không hỗ trợ {op}",
   "sourceErrNotFound": "Không tìm thấy nguồn: {source}",
-
   "actionReplace": "Thay thế",
   "pluginIdConflict": "\"{name}\" đã được cài từ {source}, một nguồn khác có cùng id. Thay thế sẽ xóa cài đặt, trạng thái đăng nhập và các quyền đã cấp.",
   "pluginIdConflictUnknown": "\"{name}\" đã được cài với cùng id nhưng không thể xác nhận cùng nguồn. Thay thế sẽ xóa cài đặt, trạng thái đăng nhập và các quyền đã cấp.",
@@ -590,7 +556,6 @@
   "pluginAutoUpdateDetail": "Cài đặt phiên bản mới ở chế độ nền. Phiên bản yêu cầu quyền mới vẫn cần bạn xác nhận.",
   "pluginAutoUpdateUnsupported": "Chỉ hỗ trợ plugin cài từ GitHub hoặc khai báo kho GitHub trong plugin.json.",
   "pluginAutoUpdatedToast": "Đã cập nhật \"{name}\" lên {version}",
-
   "settingsReplayGain": "Cân bằng âm lượng",
   "settingsReplayGainHint": "Giữ âm lượng đồng đều giữa các bài hát",
   "gainModeOff": "Tắt",
@@ -602,7 +567,6 @@
   "gainModeAlbumInfo": "Điều chỉnh cả album cùng nhau để giữ nguyên sắc thái to nhỏ giữa các bài. Phù hợp khi nghe trọn album.",
   "gainModeSmartInfo": "Dùng Theo album khi phát album theo thứ tự, và Theo bài hát trong các trường hợp khác (ngẫu nhiên, danh sách phát, radio).",
   "gainModeNote": "Cần thẻ ReplayGain trong tệp nhạc hoặc thông tin âm lượng từ plugin. Bài hát không có cả hai sẽ không được điều chỉnh.",
-
   "settingsEqualizer": "Bộ cân bằng âm thanh",
   "eqPresetFlat": "Phẳng",
   "eqPresetPop": "Pop",
@@ -614,7 +578,6 @@
   "eqPresetJazz": "Jazz",
   "eqPresetElectronic": "Điện tử",
   "eqPresetCustom": "Tùy chỉnh",
-
   "sleepTimer": "Hẹn giờ tắt",
   "sleepMinutes": "{n} phút",
   "sleepCustom": "Tùy chỉnh…",
@@ -627,7 +590,6 @@
   "toastSleepIn": "Sẽ dừng phát nhạc sau {n} phút",
   "toastSleepAfterTrack": "Sẽ dừng phát nhạc sau khi hết bài này",
   "toastSleepOff": "Đã tắt hẹn giờ",
-
   "shortcutEnableGlobal": "Bật phím tắt toàn cục",
   "shortcutResetDefaults": "Khôi phục mặc định",
   "shortcutColumnAction": "Thao tác",
@@ -642,7 +604,6 @@
   "shortcutClear": "Xóa",
   "shortcutReplace": "Thay thế",
   "shortcutConflictUsedBy": "Đang dùng cho \"{action}\"",
-
   "pluginInstallFromZip": "Cài từ tệp .zip…",
   "pluginLocalZip": ".zip cục bộ",
   "pluginSyncLocal": "Đồng bộ từ máy",
@@ -655,7 +616,6 @@
   "pluginErrSyncSymlink": "Plugin liên kết tượng trưng không cần ghi đè; chỉ cần tải lại plugin",
   "pluginErrSyncOverlap": "Thư mục nguồn trùng với thư mục plugin đã cài",
   "pluginErrSyncIdMismatch": "Thư mục chứa plugin \"{actual}\", nhưng cần \"{expected}\"",
-
   "pluginDiagnostics": "Chẩn đoán",
   "pluginDiagnosticsEmpty": "Chưa có bản ghi chẩn đoán",
   "pluginDiagnosticsEmptySub": "Đầu ra bảng điều khiển, sự kiện vòng đời và kết quả gọi hàm trong phiên này sẽ hiển thị tại đây",
@@ -663,5 +623,10 @@
   "pluginDiagnosticsKindLifecycle": "Vòng đời",
   "pluginDiagnosticsKindCall": "Lệnh gọi",
   "pluginDiagnosticsOk": "Thành công",
-  "pluginDiagnosticsFailed": "Thất bại"
+  "pluginDiagnosticsFailed": "Thất bại",
+  "settingsWebUi": "Điều khiển từ điện thoại",
+  "webUiEnable": "Bật máy chủ điều khiển",
+  "webUiEnableHint": "Điều khiển phát nhạc, lời bài hát và hàng đợi trên điện thoại hoặc chuyển âm thanh sang loa điện thoại",
+  "webUiOutputTitle": "Chọn loa phát",
+  "webUiOutputThisComputer": "Máy tính này"
 }

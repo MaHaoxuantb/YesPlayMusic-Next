@@ -2385,14 +2385,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pluginFindMoreGithub => 'Buscar más en GitHub';
 
   @override
-  String get settingsWebUi => 'WebUI';
+  String get settingsWebUi => 'Control remoto móvil';
 
   @override
-  String get webUiEnable => 'Activar servidor WebUI';
+  String get webUiEnable => 'Activar servidor remoto';
 
   @override
   String get webUiEnableHint =>
-      'Abre el reproductor en el navegador para escuchar o controlar el escritorio';
+      'Controla la reproducción, letras y cola desde tu teléfono o cambia la salida al altavoz del teléfono';
 
   @override
   String webUiRunning(String url) {
@@ -2522,4 +2522,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pluginDiagnosticsFailed => 'Falló';
+
+  @override
+  String get webUiOutputTitle => 'Seleccionar altavoz';
+
+  @override
+  String get webUiOutputThisComputer => 'Este ordenador';
 }

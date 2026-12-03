@@ -7,7 +7,6 @@
   "navSearchPage": "Szukaj",
   "navSettings": "Ustawienia",
   "navProfile": "Profil",
-
   "actionPlay": "Odtwórz",
   "actionPause": "Wstrzymaj",
   "actionPlayAll": "Odtwórz wszystko",
@@ -61,7 +60,6 @@
   "actionManagePlugins": "Zarządzaj wtyczkami",
   "actionGoSearch": "Przejdź do szukania",
   "actionLoadMore": "Wczytaj więcej",
-
   "stateLoading": "Ładowanie…",
   "stateLoadingShort": "Ładowanie…",
   "stateLoadFailed": "Nie udało się wczytać",
@@ -75,7 +73,6 @@
   "stateCopied": "Skopiowano",
   "stateSaved": "Zapisano",
   "stateSaveFailed": "Nie udało się zapisać: {error}",
-
   "miniShuffleOn": "Odtwarzanie losowe: wł.",
   "miniRepeatOn": "Powtarzaj wszystko",
   "miniRepeatOne": "Powtarzaj utwór",
@@ -83,7 +80,6 @@
   "miniQueue": "Kolejka",
   "miniOpenNowPlaying": "Otwórz Teraz odtwarzane",
   "miniMute": "Wycisz",
-
   "npTitle": "Teraz odtwarzane",
   "npComments": "Komentarze",
   "npSimilar": "Podobne",
@@ -94,7 +90,6 @@
   "npFromPrefix": "Z ",
   "npViewAlbum": "Przejdź do albumu",
   "npViewArtist": "Przejdź do wykonawcy",
-
   "menuPlayNext": "Odtwórz jako następny",
   "menuAddedNext": "Odtworzy się jako następny",
   "menuAddToQueue": "Dodaj do kolejki",
@@ -108,7 +103,6 @@
   "menuRemoveFromPlaylist": "Usuń z playlisty",
   "menuRenamePlaylist": "Zmień nazwę playlisty",
   "menuDeletePlaylist": "Usuń playlistę",
-
   "shortcutGroupPlayback": "Odtwarzanie",
   "shortcutGroupUi": "Interfejs",
   "shortcutGroupMediaKeys": "Klawisze multimedialne",
@@ -129,18 +123,15 @@
   "shortcutMediaKeysLabel": "Klawisze multimedialne i przyciski słuchawek",
   "shortcutTypingHintMac": "Podczas pisania działają tylko ⌘F i Esc",
   "shortcutTypingHintOther": "Podczas pisania działają tylko Ctrl+F i Esc",
-
   "menuBarSettings": "Ustawienia…",
   "menuBarView": "Widok",
   "menuBarWindow": "Okno",
-
   "swatchLilac": "Liliowy",
   "swatchSky": "Błękitny",
   "swatchMint": "Miętowy",
   "swatchSun": "Słoneczny",
   "swatchRose": "Różany",
   "swatchFlame": "Płomień",
-
   "settingsGeneral": "Ogólne",
   "settingsShortcuts": "Skróty",
   "settingsPlugins": "Wtyczki",
@@ -161,7 +152,6 @@
   "settingsDynamicIsland": "Dynamic Island",
   "settingsDynamicIslandHint": "Wyświetla bieżący utwór przy górnym wycięciu; najedź kursorem, aby rozwinąć sterowanie",
   "settingsDockArt": "Używaj okładki albumu jako ikony w Docku",
-
   "aboutDownloadVersion": "Pobierz {version}",
   "aboutChecking": "Sprawdzanie…",
   "aboutCheckUpdate": "Sprawdź aktualizacje",
@@ -176,7 +166,6 @@
   "updaterNewVersion": "Dostępna nowa wersja {version}",
   "updaterUpToDate": "Masz najnowszą wersję",
   "updaterCheckFailed": "Nie udało się sprawdzić aktualizacji",
-
   "storageClearTitle": "Wyczyścić {size} pamięci podręcznej?",
   "storageClearMessage": "Pamięć podręczna API, audio i obrazów zostanie usunięta\ni pobrana ponownie w razie potrzeby.",
   "storageCleared": "Wyczyszczono {size} pamięci podręcznej",
@@ -195,7 +184,6 @@
   "storageCacheFolder": "Folder pamięci podręcznej",
   "storageChangeFolder": "Zmień",
   "storageFolderChanged": "Zaktualizowano folder pamięci podręcznej",
-
   "sourceMusicSource": "Źródło muzyki",
   "sourceLocal": "Muzyka lokalna",
   "sourceLocalDesc": "Odtwarzaj pliki audio zapisane na komputerze",
@@ -221,7 +209,6 @@
   "sourceFolderUnreadable": "Nie udało się odczytać, pominięto",
   "sourceCancelScan": "Anuluj skanowanie",
   "sourceNotFound": "Nie znaleziono źródła muzyki",
-
   "pluginsLoadedToast": "Wczytano wtyczek: {count}",
   "pluginFind": "Znajdź wtyczki",
   "pluginInstallTitle": "Zainstaluj wtyczkę",
@@ -306,7 +293,6 @@
   "pluginOnlyYourServer": "Łączy się tylko z serwerem skonfigurowanym w ustawieniach",
   "pluginAndYourServer": "{hosts} oraz serwer skonfigurowany w ustawieniach",
   "pluginAnyProgram": "Dowolny program lokalny",
-
   "officialJellyfinDesc": "Połącz z serwerem Jellyfin",
   "officialPlexDesc": "Połącz z Plex Media Server",
   "officialSubsonicDesc": "Połącz z Navidrome i innymi serwerami Subsonic",
@@ -315,7 +301,6 @@
   "officialListenbrainzDesc": "Wysyłaj scrobble do ListenBrainz lub własnego serwera",
   "officialDiscordDesc": "Pokazuj słuchany utwór na Discord",
   "officialWebdavDesc": "Odtwarzaj muzykę z serwerów WebDAV takich jak NAS, Nextcloud czy OpenList",
-
   "capSuggest": "Podpowiedzi",
   "capLyrics": "Teksty",
   "capPlaylist": "Playlisty",
@@ -330,7 +315,6 @@
   "capPlaybackStatus": "Stan odtwarzania",
   "capDislike": "Nie lubię",
   "capTrackMenu": "Menu utworu",
-
   "mcpPortRangeError": "Numer portu musi mieścić się w zakresie 1024–65535",
   "mcpPortUpdated": "Zaktualizowano port na {port}",
   "mcpCopiedLabel": "Skopiowano: {label}",
@@ -358,13 +342,11 @@
   "mcpCopyStdioConfig": "Kopiuj konfigurację Stdio",
   "mcpStdioConfigLabel": "Konfiguracja mostka Stdio",
   "mcpPortStartFailed": "Nie udało się uruchomić na porcie {port}: {error}",
-
   "tabSongs": "Utwory",
   "tabAlbums": "Albumy",
   "tabPlaylists": "Playlisty",
   "tabArtists": "Wykonawcy",
   "tabArtistSearch": "Wykonawcy",
-
   "sortTitleAZ": "Tytuł A-Z",
   "sortTitleZA": "Tytuł Z-A",
   "sortReleaseDate": "Data wydania",
@@ -374,7 +356,6 @@
   "sortArtistZA": "Wykonawca Z-A",
   "sortAlbumAZ": "Album A-Z",
   "sortAlbumZA": "Album Z-A",
-
   "libraryEmptyTitle": "Twoja biblioteka jest pusta",
   "libraryAddSource": "Dodaj źródło muzyki",
   "libraryNoAlbums": "Brak albumów",
@@ -384,7 +365,6 @@
   "libraryEarlier": "Wcześniej",
   "libraryCreatedByMe": "Utworzone przeze mnie",
   "libraryCollected": "Zapisane",
-
   "countTracks": "Utworów: {count}",
   "countSongs": "Utworów: {count}",
   "countAlbums": "Albumów: {count}",
@@ -393,7 +373,6 @@
   "durationHours": "{count} godz.",
   "durationMinutes": "{count} min",
   "albumTracksDuration": "{tracks} utw. · {minutes} min",
-
   "albumNotFound": "Nie znaleziono albumu",
   "albumKindAlbum": "Album",
   "albumKindSingle": "Singiel",
@@ -401,7 +380,6 @@
   "albumTracksTitle": "Utwory",
   "albumReleasedIn": "Wydano w {year}",
   "albumReleasedOn": "Wydano {date}",
-
   "artistFollowed": "Obserwujesz {name}",
   "artistUnfollowed": "Przestano obserwować",
   "artistFollowFailed": "Nie udało się zaobserwować, spróbuj ponownie później",
@@ -411,7 +389,6 @@
   "artistLatestRelease": "Najnowsze wydanie",
   "artistHotTracks": "Popularne utwory",
   "artistSinglesAndEps": "Single i EP-ki",
-
   "playlistSearchPlaceholder": "Szukaj na playliście",
   "playlistDeleteConfirmTitle": "Usunąć \"{name}\"?",
   "playlistDeleteConfirmMessage": "Ta playlista zostanie trwale usunięta.",
@@ -421,7 +398,6 @@
   "playlistEmpty": "Brak utworów na tej playliście",
   "playlistNoMatch": "Brak wyników dla \"{query}\"",
   "playlistTagCount": "\"{tag}\": {count} utw.",
-
   "searchPlaceholder": "Szukaj utworów, albumów, wykonawców i playlist",
   "searchSuggestions": "Podpowiedzi wyszukiwania",
   "searchUnsupported": "Ta wtyczka nie obsługuje wyszukiwania.",
@@ -439,7 +415,6 @@
   "searchAllCount": "Wszystkie ({count})",
   "searchQueueName": "Szukaj \"{query}\"",
   "searchMcpQueueName": "Szukaj: {query}",
-
   "commentSortHot": "Popularne",
   "commentSortLatest": "Najnowsze",
   "commentWrite": "Napisz komentarz",
@@ -456,20 +431,17 @@
   "commentPost": "Opublikuj",
   "commentPlaceholder": "Napisz komentarz…",
   "commentReplyPlaceholder": "Odpowiedz użytkownikowi {name}…",
-
   "profileLocalUnsupported": "Muzyka lokalna nie ma strony profilu.",
   "profileSourceUnsupported": "\"{name}\" nie ma strony profilu.",
   "profileSignInHint": "Zaloguj się do \"{name}\", aby zobaczyć swój profil.",
   "profileTopArtists": "Najczęściej słuchani wykonawcy",
   "profileMostPlayed": "Najczęściej odtwarzane",
   "profileMyPlaylists": "Moje playlisty",
-
   "signOutConfirmTitle": "Wylogować się z \"{name}\"?",
   "signOutConfirmMessage": "Twoja biblioteka, playlisty i rekomendacje z tego źródła zostaną ukryte,\ndopóki nie zalogujesz się ponownie.",
   "signInDialogTitle": "Zaloguj się do {name}",
   "pluginUiFrom": "Od {name}",
   "signInQrFailed": "Nie udało się wygenerować kodu QR",
-
   "remoteNeedSignIn": "Wymagane logowanie",
   "remoteErrorKind": "Błąd ({kind})",
   "remotePluginMissing": "Wtyczka {id} nie jest wczytana. Możesz przeładować wtyczki w Ustawieniach.",
@@ -478,18 +450,15 @@
   "remoteNoHome": "Ta wtyczka nie ma strony głównej. Spróbuj wyszukiwania.",
   "remoteNoContent": "Brak zawartości.",
   "remotePlayAlbumFailed": "Nie udało się odtworzyć tego albumu, spróbuj ponownie później",
-
   "greetingLateNight": "Późna noc",
   "greetingMorning": "Dzień dobry",
   "greetingNoon": "Dzień dobry",
   "greetingAfternoon": "Miłego popołudnia",
   "greetingEvening": "Dobry wieczór",
-
   "localRecentlyAdded": "Ostatnio dodane",
   "localEmptyHint": "Brak utworów. Dodaj folder z muzyką w Ustawieniach",
   "localArtistNotFound": "Nie znaleziono wykonawcy",
   "localFileMovedOrDeleted": "Plik został przeniesiony lub usunięty",
-
   "timeJustNow": "Przed chwilą",
   "timeMinutesAgo": "{count} min temu",
   "timeHoursAgo": "{count} godz. temu",
@@ -502,7 +471,6 @@
   "dateYearMonth": "{month}.{year}",
   "dateMonthDay": "{day}.{month}",
   "dateYearMonthDay": "{day}.{month}.{year}",
-
   "toastSignedInAs": "Zalogowano: {name}",
   "toastNotSignedIn": "Nie zalogowano",
   "toastSignOutFailed": "Nie udało się wylogować",
@@ -539,7 +507,6 @@
   "toastUnsavePlaylistFailed": "Nie udało się usunąć tej playlisty",
   "toastPlaylistSaved": "Zapisano \"{title}\"",
   "toastPlaylistUnsaved": "Usunięto z biblioteki",
-
   "pluginErrIdTaken": "id {id} jest już zajęte",
   "pluginErrMinAppVersion": "Wymaga YesPlayMusic {required} lub nowszej (obecna: {current})",
   "pluginErrEmptyLink": "Wpisz link",
@@ -577,7 +544,6 @@
   "pluginErrClosed": "Wtyczka jest zamknięta",
   "sourceErrUnsupported": "{name} nie obsługuje operacji {op}",
   "sourceErrNotFound": "Nie znaleziono źródła: {source}",
-
   "actionReplace": "Zastąp",
   "pluginIdConflict": "Wtyczka \"{name}\" jest już zainstalowana ze źródła {source} o tym samym id. Zastąpienie usunie jej ustawienia, dane logowania i przyznane uprawnienia.",
   "pluginIdConflictUnknown": "Wtyczka \"{name}\" jest już zainstalowana z tym samym id, ale nie można potwierdzić jej źródła. Zastąpienie usunie jej ustawienia, dane logowania i przyznane uprawnienia.",
@@ -590,7 +556,6 @@
   "pluginAutoUpdateDetail": "Instaluje nowe wersje w tle. Wersje wymagające nowych uprawnień nadal wymagają Twojego potwierdzenia.",
   "pluginAutoUpdateUnsupported": "Dostępne tylko dla wtyczek zainstalowanych z GitHub lub z repozytorium GitHub podanym w plugin.json.",
   "pluginAutoUpdatedToast": "Zaktualizowano \"{name}\" do {version}",
-
   "settingsReplayGain": "Normalizacja głośności",
   "settingsReplayGainHint": "Odtwarza wszystkie utwory z podobną głośnością",
   "gainModeOff": "Wyłączona",
@@ -602,7 +567,6 @@
   "gainModeAlbumInfo": "Cały album jest regulowany wspólnie, zachowując naturalną dynamikę między utworami. Najlepsze do słuchania całych albumów.",
   "gainModeSmartInfo": "Używa trybu Na album przy odtwarzaniu albumu po kolei, a Na utwór w pozostałych przypadkach (losowo, playlisty, radio).",
   "gainModeNote": "Wymaga tagów ReplayGain w pliku lub danych o głośności z wtyczki. Utwory bez tych informacji nie są korygowane.",
-
   "settingsEqualizer": "Korektor",
   "eqPresetFlat": "Płaski",
   "eqPresetPop": "Pop",
@@ -614,7 +578,6 @@
   "eqPresetJazz": "Jazz",
   "eqPresetElectronic": "Elektroniczna",
   "eqPresetCustom": "Własny",
-
   "sleepTimer": "Wyłącznik czasowy",
   "sleepMinutes": "{n} min",
   "sleepCustom": "Własny…",
@@ -627,7 +590,6 @@
   "toastSleepIn": "Odtwarzanie zatrzyma się za {n} min",
   "toastSleepAfterTrack": "Odtwarzanie zatrzyma się po tym utworze",
   "toastSleepOff": "Wyłącznik czasowy wyłączony",
-
   "shortcutEnableGlobal": "Włącz skróty globalne",
   "shortcutResetDefaults": "Przywróć domyślne",
   "shortcutColumnAction": "Akcja",
@@ -642,7 +604,6 @@
   "shortcutClear": "Wyczyść",
   "shortcutReplace": "Zastąp",
   "shortcutConflictUsedBy": "Używane przez \"{action}\"",
-
   "pluginInstallFromZip": "Zainstaluj z pliku .zip…",
   "pluginLocalZip": "Lokalny .zip",
   "pluginSyncLocal": "Synchronizuj lokalnie",
@@ -655,7 +616,6 @@
   "pluginErrSyncSymlink": "Wtyczek z dowiązaniem symbolicznym nie trzeba nadpisywać; po prostu przeładuj wtyczki",
   "pluginErrSyncOverlap": "Folder źródłowy nakłada się na katalog zainstalowanej wtyczki",
   "pluginErrSyncIdMismatch": "Folder zawiera wtyczkę \"{actual}\", oczekiwano \"{expected}\"",
-
   "pluginDiagnostics": "Diagnostyka",
   "pluginDiagnosticsEmpty": "Brak wpisów diagnostycznych",
   "pluginDiagnosticsEmptySub": "Wyjście konsoli, zdarzenia cyklu życia i wyniki wywołań z tej sesji pojawią się tutaj",
@@ -663,5 +623,10 @@
   "pluginDiagnosticsKindLifecycle": "Cykl życia",
   "pluginDiagnosticsKindCall": "Wywołanie",
   "pluginDiagnosticsOk": "Sukces",
-  "pluginDiagnosticsFailed": "Błąd"
+  "pluginDiagnosticsFailed": "Błąd",
+  "settingsWebUi": "Pilot w telefonie",
+  "webUiEnable": "Włącz serwer pilota",
+  "webUiEnableHint": "Steruj odtwarzaniem, tekstami i kolejką z przeglądarki w telefonie lub przełącz dźwięk na głośnik telefonu",
+  "webUiOutputTitle": "Wybierz głośnik",
+  "webUiOutputThisComputer": "Ten komputer"
 }

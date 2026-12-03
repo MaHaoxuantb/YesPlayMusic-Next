@@ -7,7 +7,6 @@
   "navSearchPage": "Zoeken",
   "navSettings": "Instellingen",
   "navProfile": "Profiel",
-
   "actionPlay": "Afspelen",
   "actionPause": "Pauzeren",
   "actionPlayAll": "Alles afspelen",
@@ -61,7 +60,6 @@
   "actionManagePlugins": "Plug-ins beheren",
   "actionGoSearch": "Naar Zoeken",
   "actionLoadMore": "Meer laden",
-
   "stateLoading": "Laden…",
   "stateLoadingShort": "Laden…",
   "stateLoadFailed": "Laden mislukt",
@@ -75,7 +73,6 @@
   "stateCopied": "Gekopieerd",
   "stateSaved": "Opgeslagen",
   "stateSaveFailed": "Opslaan mislukt: {error}",
-
   "miniShuffleOn": "Shuffle: aan",
   "miniRepeatOn": "Alles herhalen",
   "miniRepeatOne": "Nummer herhalen",
@@ -83,7 +80,6 @@
   "miniQueue": "Wachtrij",
   "miniOpenNowPlaying": "Nu aan het spelen openen",
   "miniMute": "Dempen",
-
   "npTitle": "Nu aan het spelen",
   "npComments": "Reacties",
   "npSimilar": "Vergelijkbaar",
@@ -94,7 +90,6 @@
   "npFromPrefix": "Van ",
   "npViewAlbum": "Naar album",
   "npViewArtist": "Naar artiest",
-
   "menuPlayNext": "Volgende afspelen",
   "menuAddedNext": "Speelt hierna af",
   "menuAddToQueue": "Aan wachtrij toevoegen",
@@ -108,7 +103,6 @@
   "menuRemoveFromPlaylist": "Uit afspeellijst verwijderen",
   "menuRenamePlaylist": "Afspeellijst hernoemen",
   "menuDeletePlaylist": "Afspeellijst verwijderen",
-
   "shortcutGroupPlayback": "Afspelen",
   "shortcutGroupUi": "Interface",
   "shortcutGroupMediaKeys": "Mediatoetsen",
@@ -129,18 +123,15 @@
   "shortcutMediaKeysLabel": "Toetsenbord-mediatoetsen en koptelefoonknoppen",
   "shortcutTypingHintMac": "Tijdens het typen zijn alleen ⌘F en Esc actief",
   "shortcutTypingHintOther": "Tijdens het typen zijn alleen Ctrl+F en Esc actief",
-
   "menuBarSettings": "Instellingen…",
   "menuBarView": "Weergave",
   "menuBarWindow": "Venster",
-
   "swatchLilac": "Lila",
   "swatchSky": "Hemel",
   "swatchMint": "Munt",
   "swatchSun": "Zon",
   "swatchRose": "Roos",
   "swatchFlame": "Vlam",
-
   "settingsGeneral": "Algemeen",
   "settingsShortcuts": "Sneltoetsen",
   "settingsPlugins": "Plug-ins",
@@ -161,7 +152,6 @@
   "settingsDynamicIsland": "Dynamic Island",
   "settingsDynamicIslandHint": "Toont wat er speelt rond de inkeping bovenaan; beweeg de muis erover voor bediening",
   "settingsDockArt": "Albumhoes als Dock-icoon tonen tijdens afspelen",
-
   "aboutDownloadVersion": "{version} downloaden",
   "aboutChecking": "Controleren…",
   "aboutCheckUpdate": "Controleren op updates",
@@ -176,7 +166,6 @@
   "updaterNewVersion": "Nieuwe versie {version} beschikbaar",
   "updaterUpToDate": "Je gebruikt de nieuwste versie",
   "updaterCheckFailed": "Controleren op updates mislukt",
-
   "storageClearTitle": "{size} cache wissen?",
   "storageClearMessage": "API-, audio- en afbeeldingscaches worden gewist\nen opnieuw opgehaald wanneer nodig.",
   "storageCleared": "{size} cache gewist",
@@ -195,7 +184,6 @@
   "storageCacheFolder": "Cachemap",
   "storageChangeFolder": "Wijzigen",
   "storageFolderChanged": "Cachemap bijgewerkt",
-
   "sourceMusicSource": "Muziekbron",
   "sourceLocal": "Lokale muziek",
   "sourceLocalDesc": "Speel audiobestanden op je computer af",
@@ -221,7 +209,6 @@
   "sourceFolderUnreadable": "Onleesbaar, overgeslagen",
   "sourceCancelScan": "Scannen annuleren",
   "sourceNotFound": "Muziekbron niet gevonden",
-
   "pluginsLoadedToast": "{count} plug-ins geladen",
   "pluginFind": "Plug-ins zoeken",
   "pluginInstallTitle": "Plug-in installeren",
@@ -306,7 +293,6 @@
   "pluginOnlyYourServer": "Alleen toegang tot de server uit de instellingen",
   "pluginAndYourServer": "{hosts} en de server uit de instellingen",
   "pluginAnyProgram": "Elk lokaal programma",
-
   "officialJellyfinDesc": "Verbind met een Jellyfin-server",
   "officialPlexDesc": "Verbind met Plex Media Server",
   "officialSubsonicDesc": "Verbind met Navidrome en andere Subsonic-servers",
@@ -315,7 +301,6 @@
   "officialListenbrainzDesc": "Scrobble naar ListenBrainz of een eigen server",
   "officialDiscordDesc": "Laat op Discord zien wat je luistert",
   "officialWebdavDesc": "Speel muziek af van WebDAV-servers zoals een NAS, Nextcloud of OpenList",
-
   "capSuggest": "Suggesties",
   "capLyrics": "Songteksten",
   "capPlaylist": "Afspeellijsten",
@@ -330,7 +315,6 @@
   "capPlaybackStatus": "Afspeelstatus",
   "capDislike": "Niet leuk",
   "capTrackMenu": "Nummermenu",
-
   "mcpPortRangeError": "Poort moet tussen 1024 en 65535 liggen",
   "mcpPortUpdated": "Poort bijgewerkt naar {port}",
   "mcpCopiedLabel": "{label} gekopieerd",
@@ -358,13 +342,11 @@
   "mcpCopyStdioConfig": "Stdio-configuratie kopiëren",
   "mcpStdioConfigLabel": "Stdio-bridgeconfiguratie",
   "mcpPortStartFailed": "Starten op poort {port} mislukt: {error}",
-
   "tabSongs": "Nummers",
   "tabAlbums": "Albums",
   "tabPlaylists": "Afspeellijsten",
   "tabArtists": "Artiesten",
   "tabArtistSearch": "Artiesten",
-
   "sortTitleAZ": "Titel A-Z",
   "sortTitleZA": "Titel Z-A",
   "sortReleaseDate": "Uitgavedatum",
@@ -374,7 +356,6 @@
   "sortArtistZA": "Artiest Z-A",
   "sortAlbumAZ": "Album A-Z",
   "sortAlbumZA": "Album Z-A",
-
   "libraryEmptyTitle": "Je bibliotheek is leeg",
   "libraryAddSource": "Muziekbron toevoegen",
   "libraryNoAlbums": "Nog geen albums",
@@ -384,7 +365,6 @@
   "libraryEarlier": "Eerder",
   "libraryCreatedByMe": "Door mij gemaakt",
   "libraryCollected": "Opgeslagen",
-
   "countTracks": "{count} nummers",
   "countSongs": "{count} nummers",
   "countAlbums": "{count} albums",
@@ -393,7 +373,6 @@
   "durationHours": "{count} uur",
   "durationMinutes": "{count} min",
   "albumTracksDuration": "{tracks} nummers · {minutes} min",
-
   "albumNotFound": "Album niet gevonden",
   "albumKindAlbum": "Album",
   "albumKindSingle": "Single",
@@ -401,7 +380,6 @@
   "albumTracksTitle": "Nummers",
   "albumReleasedIn": "Uitgebracht in {year}",
   "albumReleasedOn": "Uitgebracht op {date}",
-
   "artistFollowed": "{name} gevolgd",
   "artistUnfollowed": "Ontvolgd",
   "artistFollowFailed": "Kon niet volgen, probeer het later opnieuw",
@@ -411,7 +389,6 @@
   "artistLatestRelease": "Nieuwste uitgave",
   "artistHotTracks": "Populaire nummers",
   "artistSinglesAndEps": "Singles en EP's",
-
   "playlistSearchPlaceholder": "Zoeken in afspeellijst",
   "playlistDeleteConfirmTitle": "\"{name}\" verwijderen?",
   "playlistDeleteConfirmMessage": "Deze afspeellijst wordt definitief verwijderd.",
@@ -421,7 +398,6 @@
   "playlistEmpty": "Nog geen nummers in deze afspeellijst",
   "playlistNoMatch": "Geen resultaten voor \"{query}\"",
   "playlistTagCount": "\"{tag}\" bevat {count} nummers",
-
   "searchPlaceholder": "Zoek nummers, albums, artiesten en afspeellijsten",
   "searchSuggestions": "Zoeksuggesties",
   "searchUnsupported": "Deze plug-in ondersteunt geen zoeken.",
@@ -439,7 +415,6 @@
   "searchAllCount": "Alles ({count})",
   "searchQueueName": "Zoeken \"{query}\"",
   "searchMcpQueueName": "Zoeken: {query}",
-
   "commentSortHot": "Populair",
   "commentSortLatest": "Nieuwste",
   "commentWrite": "Reactie schrijven",
@@ -456,20 +431,17 @@
   "commentPost": "Plaatsen",
   "commentPlaceholder": "Schrijf een reactie…",
   "commentReplyPlaceholder": "Antwoorden op {name}…",
-
   "profileLocalUnsupported": "Lokale muziek heeft geen profielpagina.",
   "profileSourceUnsupported": "\"{name}\" heeft geen profielpagina.",
   "profileSignInHint": "Log in bij \"{name}\" om je profiel te bekijken.",
   "profileTopArtists": "Meest beluisterde artiesten",
   "profileMostPlayed": "Meest afgespeeld",
   "profileMyPlaylists": "Mijn afspeellijsten",
-
   "signOutConfirmTitle": "Uitloggen bij \"{name}\"?",
   "signOutConfirmMessage": "Je bibliotheek, afspeellijsten en aanbevelingen van deze bron worden verborgen\ntotdat je opnieuw inlogt.",
   "signInDialogTitle": "Inloggen bij {name}",
   "pluginUiFrom": "Van {name}",
   "signInQrFailed": "QR-code genereren mislukt",
-
   "remoteNeedSignIn": "Inloggen vereist",
   "remoteErrorKind": "Fout ({kind})",
   "remotePluginMissing": "Plug-in {id} is niet geladen. Je kunt plug-ins herladen in Instellingen.",
@@ -478,18 +450,15 @@
   "remoteNoHome": "Deze plug-in heeft geen Home-pagina. Probeer Zoeken.",
   "remoteNoContent": "Hier staat nog niets.",
   "remotePlayAlbumFailed": "Kon dit album niet afspelen, probeer het later opnieuw",
-
   "greetingLateNight": "Goedenacht",
   "greetingMorning": "Goedemorgen",
   "greetingNoon": "Goedemiddag",
   "greetingAfternoon": "Goedemiddag",
   "greetingEvening": "Goedenavond",
-
   "localRecentlyAdded": "Recent toegevoegd",
   "localEmptyHint": "Nog geen nummers. Voeg een muziekmap toe in Instellingen",
   "localArtistNotFound": "Artiest niet gevonden",
   "localFileMovedOrDeleted": "Bestand is verplaatst of verwijderd",
-
   "timeJustNow": "Zojuist",
   "timeMinutesAgo": "{count} min geleden",
   "timeHoursAgo": "{count} uur geleden",
@@ -502,7 +471,6 @@
   "dateYearMonth": "{month}-{year}",
   "dateMonthDay": "{day}-{month}",
   "dateYearMonthDay": "{day}-{month}-{year}",
-
   "toastSignedInAs": "Ingelogd: {name}",
   "toastNotSignedIn": "Niet ingelogd",
   "toastSignOutFailed": "Uitloggen mislukt",
@@ -539,7 +507,6 @@
   "toastUnsavePlaylistFailed": "Kon deze afspeellijst niet verwijderen",
   "toastPlaylistSaved": "\"{title}\" opgeslagen",
   "toastPlaylistUnsaved": "Verwijderd uit bibliotheek",
-
   "pluginErrIdTaken": "id {id} is al in gebruik",
   "pluginErrMinAppVersion": "Vereist YesPlayMusic {required} of nieuwer (huidig: {current})",
   "pluginErrEmptyLink": "Voer een link in",
@@ -577,7 +544,6 @@
   "pluginErrClosed": "Plug-in is gesloten",
   "sourceErrUnsupported": "{name} ondersteunt {op} niet",
   "sourceErrNotFound": "Bron niet gevonden: {source}",
-
   "actionReplace": "Vervangen",
   "pluginIdConflict": "\"{name}\" is al geïnstalleerd vanaf {source}, een andere bron met dezelfde id. Vervangen wist de instellingen, inloggegevens en toegekende machtigingen.",
   "pluginIdConflictUnknown": "\"{name}\" is al geïnstalleerd met dezelfde id, maar dezelfde bron kan niet worden bevestigd. Vervangen wist de instellingen, inloggegevens en toegekende machtigingen.",
@@ -590,7 +556,6 @@
   "pluginAutoUpdateDetail": "Installeert nieuwe versies op de achtergrond. Versies die nieuwe machtigingen vragen vereisen nog steeds jouw bevestiging.",
   "pluginAutoUpdateUnsupported": "Alleen beschikbaar voor plug-ins geïnstalleerd via GitHub of met een GitHub-repository in plugin.json.",
   "pluginAutoUpdatedToast": "\"{name}\" bijgewerkt naar {version}",
-
   "settingsReplayGain": "Volumenormalisatie",
   "settingsReplayGainHint": "Speelt alle nummers op hetzelfde volume af",
   "gainModeOff": "Uit",
@@ -602,7 +567,6 @@
   "gainModeAlbumInfo": "Het hele album wordt samen aangepast, zodat volumeverschillen tussen nummers behouden blijven. Ideaal voor volledige albums.",
   "gainModeSmartInfo": "Gebruikt Per album wanneer je een album op volgorde afspeelt, en Per nummer in andere gevallen (shuffle, afspeellijsten, radio).",
   "gainModeNote": "Vereist ReplayGain-tags in het bestand of luidheidsgegevens van de plug-in. Nummers zonder beide worden niet aangepast.",
-
   "settingsEqualizer": "Equalizer",
   "eqPresetFlat": "Vlak",
   "eqPresetPop": "Pop",
@@ -614,7 +578,6 @@
   "eqPresetJazz": "Jazz",
   "eqPresetElectronic": "Elektronisch",
   "eqPresetCustom": "Aangepast",
-
   "sleepTimer": "Slaaptimer",
   "sleepMinutes": "{n} min",
   "sleepCustom": "Aangepast…",
@@ -627,7 +590,6 @@
   "toastSleepIn": "Afspelen stopt over {n} min",
   "toastSleepAfterTrack": "Afspelen stopt na dit nummer",
   "toastSleepOff": "Slaaptimer uitgeschakeld",
-
   "shortcutEnableGlobal": "Globale sneltoetsen inschakelen",
   "shortcutResetDefaults": "Standaardwaarden herstellen",
   "shortcutColumnAction": "Actie",
@@ -642,7 +604,6 @@
   "shortcutClear": "Wissen",
   "shortcutReplace": "Vervangen",
   "shortcutConflictUsedBy": "Gebruikt door \"{action}\"",
-
   "pluginInstallFromZip": "Installeren uit .zip…",
   "pluginLocalZip": "Lokale .zip",
   "pluginSyncLocal": "Synchroniseren vanuit lokaal",
@@ -655,7 +616,6 @@
   "pluginErrSyncSymlink": "Symlink-plug-ins hoeven niet overschreven te worden; herlaad plug-ins",
   "pluginErrSyncOverlap": "Bronmap overlapt met de map van de geïnstalleerde plug-in",
   "pluginErrSyncIdMismatch": "Map bevat plug-in \"{actual}\", verwacht \"{expected}\"",
-
   "pluginDiagnostics": "Diagnostiek",
   "pluginDiagnosticsEmpty": "Nog geen diagnostische gegevens",
   "pluginDiagnosticsEmptySub": "Console-uitvoer, levenscyclusgebeurtenissen en aanroepresultaten van deze sessie verschijnen hier",
@@ -663,5 +623,10 @@
   "pluginDiagnosticsKindLifecycle": "Levenscyclus",
   "pluginDiagnosticsKindCall": "Aanroep",
   "pluginDiagnosticsOk": "Geslaagd",
-  "pluginDiagnosticsFailed": "Mislukt"
+  "pluginDiagnosticsFailed": "Mislukt",
+  "settingsWebUi": "Telefoonafstandsbediening",
+  "webUiEnable": "Afstandsbedieningsserver inschakelen",
+  "webUiEnableHint": "Bedien het afspelen, songteksten en wachtrij vanaf je telefoon of schakel audio naar de telefoonspeaker",
+  "webUiOutputTitle": "Luidspreker kiezen",
+  "webUiOutputThisComputer": "Deze computer"
 }

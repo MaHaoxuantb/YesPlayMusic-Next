@@ -2368,13 +2368,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pluginFindMoreGithub => '在 GitHub 上发现更多';
 
   @override
-  String get settingsWebUi => 'WebUI';
+  String get settingsWebUi => 'Controle remoto';
 
   @override
-  String get webUiEnable => '启用 WebUI 服务';
+  String get webUiEnable => 'Ativar controle remoto';
 
   @override
-  String get webUiEnableHint => '在浏览器中打开播放界面，支持浏览器播放或远程控制桌面端';
+  String get webUiEnableHint =>
+      'Controle a reprodução, letras e fila pelo navegador do celular ou mude a saída de áudio para ele';
 
   @override
   String webUiRunning(String url) {
@@ -2499,4 +2500,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pluginDiagnosticsFailed => 'Falhou';
+
+  @override
+  String get webUiOutputTitle => 'Selecionar alto-falante';
+
+  @override
+  String get webUiOutputThisComputer => 'Este computador';
 }

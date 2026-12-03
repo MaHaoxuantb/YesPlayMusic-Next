@@ -2373,13 +2373,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginFindMoreGithub => '在 GitHub 上发现更多';
 
   @override
-  String get settingsWebUi => 'WebUI';
+  String get settingsWebUi => 'Telefoonafstandsbediening';
 
   @override
-  String get webUiEnable => '启用 WebUI 服务';
+  String get webUiEnable => 'Afstandsbedieningsserver inschakelen';
 
   @override
-  String get webUiEnableHint => '在浏览器中打开播放界面，支持浏览器播放或远程控制桌面端';
+  String get webUiEnableHint =>
+      'Bedien het afspelen, songteksten en wachtrij vanaf je telefoon of schakel audio naar de telefoonspeaker';
 
   @override
   String webUiRunning(String url) {
@@ -2504,4 +2505,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get pluginDiagnosticsFailed => 'Mislukt';
+
+  @override
+  String get webUiOutputTitle => 'Luidspreker kiezen';
+
+  @override
+  String get webUiOutputThisComputer => 'Deze computer';
 }
