@@ -77,7 +77,7 @@ def preprocess_installer(defines):
 class WindowsInstallerTest(unittest.TestCase):
     def test_x64_transformation_keeps_existing_architecture_behavior(self):
         text = preprocess_installer({"AppArch": "x64"})
-        self.assertIn("OutputBaseFilename=YesPlayMusic-0.0.0-windows-x64-setup", text)
+        self.assertIn("OutputBaseFilename=YesPlayMusicNext-0.0.0-windows-x64-setup", text)
         self.assertIn("ArchitecturesAllowed=x64compatible", text)
         self.assertIn("ArchitecturesInstallIn64BitMode=x64compatible", text)
         self.assertIn('Source: "..\\..\\build\\windows\\x64\\runner\\Release\\*"', text)
@@ -85,7 +85,7 @@ class WindowsInstallerTest(unittest.TestCase):
 
     def test_arm64_transformation_uses_native_architecture(self):
         text = preprocess_installer({"AppArch": "arm64"})
-        self.assertIn("OutputBaseFilename=YesPlayMusic-0.0.0-windows-arm64-setup", text)
+        self.assertIn("OutputBaseFilename=YesPlayMusicNext-0.0.0-windows-arm64-setup", text)
         self.assertIn("ArchitecturesAllowed=arm64", text)
         self.assertIn("ArchitecturesInstallIn64BitMode=arm64", text)
         self.assertIn('Source: "..\\..\\build\\windows\\arm64\\runner\\Release\\*"', text)
