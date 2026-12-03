@@ -2371,14 +2371,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pluginFindMoreGithub => '在 GitHub 上发现更多';
 
   @override
-  String get settingsWebUi => 'Telecomando mobile';
+  String get settingsWebUi => 'Remote';
 
   @override
-  String get webUiEnable => 'Attiva server telecomando';
+  String get webUiEnable => 'Attiva Remote';
 
   @override
   String get webUiEnableHint =>
-      'Controlla riproduzione, testi e coda dal telefono o sposta l’uscita audio sull’altoparlante del telefono';
+      'Controlla riproduzione, testi e coda dal browser di un altro dispositivo o cambia l’uscita audio';
 
   @override
   String webUiRunning(String url) {

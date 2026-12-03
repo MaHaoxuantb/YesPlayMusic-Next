@@ -2323,14 +2323,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pluginFindMoreGithub => 'GitHub でさらに探す';
 
   @override
-  String get settingsWebUi => 'スマホリモコン';
+  String get settingsWebUi => 'Remote';
 
   @override
-  String get webUiEnable => 'リモコンサーバーを有効にする';
+  String get webUiEnable => 'Remote を有効にする';
 
   @override
   String get webUiEnableHint =>
-      'スマホのブラウザから再生・歌詞・キューを操作したり、スマホのスピーカーに出力を切り替えられます';
+      'スマホや PC のブラウザから再生・歌詞・キューを操作したり、出力先スピーカーを切り替えられます';
 
   @override
   String webUiRunning(String url) {

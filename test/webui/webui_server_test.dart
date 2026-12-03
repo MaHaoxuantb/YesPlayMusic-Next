@@ -125,7 +125,7 @@ void main() {
     expect(WebUiConfig.generateToken().length, 24);
   });
 
-  test('Phone Remote server serves UI, lyrics, Range streams, caching, and Connect handoff', () async {
+  test('Remote server serves UI, lyrics, Range streams, caching, and Connect handoff', () async {
     final tmp = await Directory.systemTemp.createTemp('ypm_remote_test_');
     final audioFile = File('${tmp.path}/sample.mp3')
       ..writeAsBytesSync(List<int>.generate(100, (i) => i));
@@ -336,7 +336,7 @@ void main() {
     }
   });
 
-  test('WebUiServer serves real assets/remote Phone Remote UI cleanly', () async {
+  test('WebUiServer serves real assets/remote Remote UI cleanly', () async {
     final app = AppState(safeMode: true);
     final port = await _freePort();
     final srv = WebUiServer(app, webDirOverride: 'assets/remote');

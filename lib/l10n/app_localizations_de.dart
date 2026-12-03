@@ -2393,14 +2393,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pluginFindMoreGithub => 'Mehr auf GitHub finden';
 
   @override
-  String get settingsWebUi => 'Handy-Fernbedienung';
+  String get settingsWebUi => 'Remote';
 
   @override
-  String get webUiEnable => 'Fernbedienungsserver aktivieren';
+  String get webUiEnable => 'Remote aktivieren';
 
   @override
   String get webUiEnableHint =>
-      'Steuere Wiedergabe, Liedtexte und Warteschlange vom Handy-Browser oder wechsle die Ausgabe zum Handy-Lautsprecher';
+      'Steuere Wiedergabe, Liedtexte und Warteschlange im Browser eines anderen Geräts oder wechsle die Audioausgabe';
 
   @override
   String webUiRunning(String url) {

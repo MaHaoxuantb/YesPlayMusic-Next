@@ -2308,13 +2308,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginFindMoreGithub => '在 GitHub 上发现更多';
 
   @override
-  String get settingsWebUi => '手机遥控';
+  String get settingsWebUi => 'Remote';
 
   @override
-  String get webUiEnable => '启用遥控服务';
+  String get webUiEnable => '启用 Remote 服务';
 
   @override
-  String get webUiEnableHint => '通过手机浏览器控制播放、查看歌词和队列，或将音频切换到手机扬声器';
+  String get webUiEnableHint => '在手机或电脑浏览器中控制播放、查看歌词和队列，并可切换音频输出设备';
 
   @override
   String webUiRunning(String url) {
@@ -4746,13 +4746,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginFindMoreGithub => '在 GitHub 上探索更多';
 
   @override
-  String get settingsWebUi => '手機遙控';
+  String get settingsWebUi => 'Remote';
 
   @override
-  String get webUiEnable => '啟用遙控服務';
+  String get webUiEnable => '啟用 Remote 服務';
 
   @override
-  String get webUiEnableHint => '透過手機瀏覽器控制播放、檢視歌詞與佇列，或將音訊切換至手機揚聲器';
+  String get webUiEnableHint => '透過手機或電腦瀏覽器控制播放、檢視歌詞與佇列，並可切換音訊輸出裝置';
 
   @override
   String webUiRunning(String url) {

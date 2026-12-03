@@ -1,10 +1,11 @@
 (() => {
   const CLIENT_ID_KEY = 'ypm_remote_client_id';
   const DEVICE_NAME_KEY = 'ypm_remote_device_name';
+  const SWATCHES_DARK = ['#D6B0FA', '#8EC5FF', '#8FE3C0', '#F6C453', '#FF9EB5', '#FF9A5C'];
 
   let clientId = localStorage.getItem(CLIENT_ID_KEY);
   if (!clientId) {
-    clientId = 'phone-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    clientId = 'remote-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
     localStorage.setItem(CLIENT_ID_KEY, clientId);
   }
 
@@ -16,7 +17,8 @@
     if (/iPad/i.test(ua)) return 'iPad Speaker';
     if (/Android/i.test(ua)) return 'Android Speaker';
     if (/Macintosh/i.test(ua)) return 'Mac Browser';
-    return 'Phone Browser';
+    if (/Windows/i.test(ua)) return 'Windows Browser';
+    return 'Browser Speaker';
   }
 
   function detectKind() {
@@ -38,6 +40,8 @@
   let lyrics = [];
   let lyricsTrackKey = '';
   let activeLyricIdx = -1;
+  let sideTab = 'lyrics';
+  let mobileTab = 'now';
 
   function fmtMs(ms) {
     const s = Math.max(0, Math.floor((ms || 0) / 1000));
@@ -144,6 +148,51 @@
     });
   }
 
+  function extractCoverTint(img) {
+    try {
+      const c = document.createElement('canvas');
+      c.width = 24;
+      c.height = 24;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, 24, 24);
+      const data = ctx.getImageData(0, 0, 24, 24).data;
+      let rSum = 0, gSum = 0, bSum = 0, wSum = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        const sat = max === 0 ? 0 : (max - min) / max;
+        const w = 0.2 + sat * sat * 2.5;
+        rSum += r * w; gSum += g * w; bSum += b * w; wSum += w;
+      }
+      if (!wSum) return;
+      const r = Math.round(rSum / wSum);
+      const g = Math.round(gSum / wSum);
+      const b = Math.round(bSum / wSum);
+      document.documentElement.style.setProperty('--cover-deep', `rgb(${Math.round(r * 0.28)}, ${Math.round(g * 0.28)}, ${Math.round(b * 0.28)})`);
+      document.documentElement.style.setProperty('--cover-glow', `rgba(${r}, ${g}, ${b}, 0.28)`);
+    } catch {}
+  }
+
+  function setSideTab(next) {
+    sideTab = next;
+    document.querySelectorAll('[data-side-tab]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.sideTab === next);
+    });
+    $('panel-lyrics').classList.toggle('active', next === 'lyrics');
+    $('panel-queue').classList.toggle('active', next === 'queue');
+    $('queue-actions').hidden = next !== 'queue';
+  }
+
+  function setMobileTab(next) {
+    mobileTab = next;
+    document.body.className = `tab-${next}`;
+    document.querySelectorAll('[data-mobile-tab]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.mobileTab === next);
+    });
+    if (next === 'lyrics') setSideTab('lyrics');
+    else if (next === 'queue') setSideTab('queue');
+  }
+
   function onState(next) {
     state = next;
     const isMe = next.output && next.output.activeDeviceId === clientId;
@@ -184,7 +233,7 @@
           audio.currentTime = Math.min(startSec, audio.duration);
         }
         if (playing) {
-          audio.play().catch(() => showToast('Tap play to allow audio on this phone'));
+          audio.play().catch(() => showToast('Tap Play to start audio on this device'));
         }
       };
       if (audio.readyState >= 1) start();
@@ -229,7 +278,7 @@
     sendWs({
       type: 'report_error',
       generation,
-      message: audio.error?.message || 'Phone audio playback error',
+      message: audio.error?.message || 'Remote browser audio failed',
     });
   });
 
@@ -246,45 +295,68 @@
     const track = state.track;
     const cover = $('cover');
     const emptyCover = $('cover-empty');
+    const miniCover = $('mini-cover');
+    const miniEmpty = $('mini-cover-empty');
     const bg = $('bg-blur');
 
     const imgUrl = track?.album?.imageUrl ? coverUrl(track.album.imageUrl) : '';
     if (imgUrl) {
       if (cover.dataset.url !== imgUrl) {
         cover.dataset.url = imgUrl;
+        cover.onload = () => extractCoverTint(cover);
         cover.src = imgUrl;
+        miniCover.src = imgUrl;
         bg.style.backgroundImage = `url("${imgUrl}")`;
       }
       cover.hidden = false;
       emptyCover.hidden = true;
+      miniCover.hidden = false;
+      miniEmpty.hidden = true;
     } else {
+      cover.dataset.url = '';
       cover.hidden = true;
       emptyCover.hidden = false;
+      miniCover.hidden = true;
+      miniEmpty.hidden = false;
       bg.style.backgroundImage = '';
+      document.documentElement.style.setProperty('--cover-deep', '#181822');
+      document.documentElement.style.setProperty('--cover-glow', 'rgba(214, 176, 250, 0.16)');
     }
 
-    $('track-title').textContent = track?.name || 'Nothing Playing';
-    $('track-artist').textContent = track
-      ? (track.artists || []).map((a) => a.name).join(', ')
-      : 'Open YesPlayMusic on your desktop to start';
+    $('art-frame').classList.toggle('is-paused', !state.playing);
 
-    $('icon-play').hidden = !!state.playing;
-    $('icon-pause').hidden = !state.playing;
+    const title = track?.name || 'Nothing Playing';
+    const artist = track
+      ? [(track.artists || []).map((a) => a.name).join(', '), track.album?.name].filter(Boolean).join(' · ')
+      : 'Open YesPlayMusic to start playback';
+
+    $('track-title').textContent = title;
+    $('track-artist').textContent = artist;
+    $('mini-title').textContent = title;
+    $('mini-artist').textContent = track ? (track.artists || []).map((a) => a.name).join(', ') : '—';
+
+    const playing = !!state.playing;
+    $('icon-play').toggleAttribute('hidden', playing);
+    $('icon-pause').toggleAttribute('hidden', !playing);
+    $('mini-icon-play').toggleAttribute('hidden', playing);
+    $('mini-icon-pause').toggleAttribute('hidden', !playing);
 
     $('btn-shuffle').classList.toggle('on', !!state.shuffle);
     $('btn-loop').classList.toggle('on', state.loopMode !== 'off');
     $('loop-one').hidden = state.loopMode !== 'one';
 
-    $('icon-vol').hidden = !!state.muted;
-    $('icon-mute').hidden = !state.muted;
+    const volPct = Math.round(((state.muted ? 0 : state.volume) ?? 1) * 100);
+    $('icon-vol').toggleAttribute('hidden', !!state.muted || volPct === 0);
+    $('icon-mute').toggleAttribute('hidden', !state.muted && volPct > 0);
     $('volume').value = String(state.volume ?? 1);
+    $('vol-wrap').style.setProperty('--p', `${volPct}%`);
 
     if (!scrubbing) updateProgress(state.posMs, state.durMs);
 
     const devs = state.output?.devices || [];
     const activeDev = devs.find((d) => d.isActive);
     $('speaker-label').textContent = activeDev ? activeDev.name : 'Desktop';
-    $('btn-speakers').classList.toggle('remote-active', activeDev && activeDev.id !== 'host');
+    $('btn-speakers').classList.toggle('remote-active', !!activeDev && activeDev.id !== 'host');
 
     renderQueue();
     renderDeviceSheet();
@@ -307,6 +379,8 @@
     const slider = $('seek');
     slider.max = String(dur || 1);
     slider.value = String(pos);
+    const pct = dur > 0 ? Math.min(100, (pos / dur) * 100) : 0;
+    $('seek-wrap').style.setProperty('--p', `${pct}%`);
     highlightLyric(pos);
   }
 
@@ -326,7 +400,7 @@
     const list = $('lyrics-list');
     list.innerHTML = '';
     if (!lyrics.length) {
-      list.innerHTML = '<div class="empty-note">No lyrics available</div>';
+      list.innerHTML = '<div class="empty-state">No lyrics available</div>';
       return;
     }
     lyrics.forEach((ln) => {
@@ -361,29 +435,36 @@
     if (idx >= 0 && list.children[idx]) {
       const el = list.children[idx];
       el.classList.add('active');
-      if ($('view-lyrics').classList.contains('active')) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }
 
   function renderQueue() {
     const list = $('queue-list');
     const q = state?.queue || [];
+    $('queue-count-badge').textContent = q.length ? `(${q.length})` : '';
     $('queue-title').textContent = state?.queueName
-      ? `${state.queueName} (${q.length})`
-      : `Queue (${q.length})`;
+      ? `${state.queueName} · ${q.length}`
+      : `${q.length} tracks`;
     list.innerHTML = '';
     if (!q.length) {
-      list.innerHTML = '<div class="empty-note">Queue is empty</div>';
+      list.innerHTML = '<div class="empty-state">Queue is empty</div>';
       return;
     }
     q.forEach((t, i) => {
       const row = document.createElement('div');
       row.className = `q-row ${i === state.index ? 'active' : ''}`;
-      const img = document.createElement('img');
-      if (t.album?.imageUrl) img.src = coverUrl(t.album.imageUrl);
-      img.loading = 'lazy';
+      let thumb;
+      if (t.album?.imageUrl) {
+        thumb = document.createElement('img');
+        thumb.src = coverUrl(t.album.imageUrl);
+        thumb.alt = '';
+        thumb.loading = 'lazy';
+      } else {
+        thumb = document.createElement('div');
+        thumb.className = 'q-thumb-empty';
+        thumb.textContent = '♪';
+      }
       const meta = document.createElement('div');
       meta.className = 'q-meta';
       const title = document.createElement('div');
@@ -396,15 +477,26 @@
       const del = document.createElement('button');
       del.className = 'q-del';
       del.type = 'button';
+      del.setAttribute('aria-label', `Remove ${t.name || 'track'} from queue`);
       del.textContent = '×';
       del.addEventListener('click', (e) => {
         e.stopPropagation();
         postRemote('removeQueueAt', { index: i });
       });
       row.addEventListener('click', () => postRemote('playQueueAt', { index: i }));
-      row.append(img, meta, del);
+      row.append(thumb, meta, del);
       list.appendChild(row);
     });
+  }
+
+  function deviceIconSvg(kind) {
+    if (kind === 'desktop') {
+      return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>';
+    }
+    if (kind === 'phone') {
+      return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
   }
 
   function renderDeviceSheet() {
@@ -418,9 +510,12 @@
       btn.className = `dev-item ${d.isActive ? 'active' : ''}`;
       const isMe = d.id === clientId;
       btn.innerHTML = `
-        <div>
-          <div class="dev-name">${escapeHtml(d.name)}${isMe ? ' (This phone)' : ''}</div>
-          <div class="dev-sub">${d.isActive ? 'Currently playing' : (d.connected ? 'Tap to switch audio here' : 'Reconnecting...')}</div>
+        <div class="dev-left">
+          <div class="dev-ico">${deviceIconSvg(d.kind)}</div>
+          <div>
+            <div class="dev-name">${escapeHtml(d.name)}${isMe ? ' (This browser)' : ''}</div>
+            <div class="dev-sub">${d.isActive ? 'Currently playing' : (d.connected ? 'Tap to switch audio here' : 'Reconnecting...')}</div>
+          </div>
         </div>
         <div class="dev-badge">${d.isActive ? 'Active' : ''}</div>
       `;
@@ -439,21 +534,27 @@
     })[c]);
   }
 
-  // UI Listeners
-  document.querySelectorAll('.seg-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const tab = btn.dataset.tab;
-      document.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
-      document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${tab}`));
-    });
+  // Tabs & Navigation
+  document.querySelectorAll('[data-mobile-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => setMobileTab(btn.dataset.mobileTab));
   });
+  document.querySelectorAll('[data-side-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => setSideTab(btn.dataset.sideTab));
+  });
+  $('mini-back-now').addEventListener('click', () => setMobileTab('now'));
 
+  // Controls
   $('btn-play').addEventListener('click', () => {
+    if (activeRemote) unlockAudioGesture();
+    postRemote('toggle').catch((e) => showToast(e.message));
+  });
+  $('mini-play').addEventListener('click', () => {
     if (activeRemote) unlockAudioGesture();
     postRemote('toggle').catch((e) => showToast(e.message));
   });
   $('btn-prev').addEventListener('click', () => postRemote('prev').catch(() => {}));
   $('btn-next').addEventListener('click', () => postRemote('next').catch(() => {}));
+  $('mini-next').addEventListener('click', () => postRemote('next').catch(() => {}));
   $('btn-shuffle').addEventListener('click', () => postRemote('shuffle').catch(() => {}));
   $('btn-loop').addEventListener('click', () => postRemote('loop').catch(() => {}));
   $('btn-mute').addEventListener('click', () => postRemote('mute').catch(() => {}));
@@ -461,7 +562,10 @@
 
   $('seek').addEventListener('input', (e) => {
     scrubbing = true;
-    $('time-pos').textContent = fmtMs(Number(e.target.value));
+    const val = Number(e.target.value);
+    const max = Number(e.target.max) || 1;
+    $('time-pos').textContent = fmtMs(val);
+    $('seek-wrap').style.setProperty('--p', `${Math.min(100, (val / max) * 100)}%`);
   });
   $('seek').addEventListener('change', (e) => {
     scrubbing = false;
@@ -469,7 +573,9 @@
   });
 
   $('volume').addEventListener('input', (e) => {
-    postRemote('volume', { volume: Number(e.target.value) }).catch(() => {});
+    const val = Number(e.target.value);
+    $('vol-wrap').style.setProperty('--p', `${Math.round(val * 100)}%`);
+    postRemote('volume', { volume: val }).catch(() => {});
   });
 
   $('btn-speakers').addEventListener('click', () => {
@@ -496,7 +602,13 @@
   // Boot
   fetch('/api/bootstrap')
     .then((r) => (r.ok ? r.json() : null))
-    .then((b) => { if (b?.playback) onState(b.playback); })
+    .then((b) => {
+      if (typeof b?.swatch === 'number') {
+        const accent = SWATCHES_DARK[b.swatch] || SWATCHES_DARK[0];
+        document.documentElement.style.setProperty('--accent', accent);
+      }
+      if (b?.playback) onState(b.playback);
+    })
     .catch(() => {});
   connectWs();
 })();

@@ -2388,14 +2388,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pluginFindMoreGithub => 'Найти больше на GitHub';
 
   @override
-  String get settingsWebUi => 'Пульт на телефоне';
+  String get settingsWebUi => 'Remote';
 
   @override
-  String get webUiEnable => 'Включить сервер пульта';
+  String get webUiEnable => 'Включить Remote';
 
   @override
   String get webUiEnableHint =>
-      'Управляйте воспроизведением, текстами и очередью с телефона или переключите звук на динамик телефона';
+      'Управляйте воспроизведением, текстами и очередью из браузера или переключайте вывод звука';
 
   @override
   String webUiRunning(String url) {

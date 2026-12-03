@@ -624,9 +624,9 @@
   "pluginDiagnosticsKindCall": "İşlem Çağrısı",
   "pluginDiagnosticsOk": "Başarılı",
   "pluginDiagnosticsFailed": "Başarısız",
-  "settingsWebUi": "Telefon Kumandası",
-  "webUiEnable": "Kumanda sunucusunu etkinleştir",
-  "webUiEnableHint": "Oynatmayı, şarkı sözlerini ve sırayı telefon tarayıcısından yönetin veya sesi telefon hoparlörüne geçirin",
+  "settingsWebUi": "Remote",
+  "webUiEnable": "Remote’u etkinleştir",
+  "webUiEnableHint": "Başka bir cihazın tarayıcısından oynatmayı, şarkı sözlerini ve sırayı yönetin veya ses çıkışını değiştirin",
   "webUiOutputTitle": "Hoparlör Seç",
   "webUiOutputThisComputer": "Bu Bilgisayar"
 }

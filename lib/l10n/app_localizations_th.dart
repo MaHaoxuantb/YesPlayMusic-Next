@@ -2339,14 +2339,14 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginFindMoreGithub => '在 GitHub 上发现更多';
 
   @override
-  String get settingsWebUi => 'รีโมตมือถือ';
+  String get settingsWebUi => 'Remote';
 
   @override
-  String get webUiEnable => 'เปิดใช้งานเซิร์ฟเวอร์รีโมต';
+  String get webUiEnable => 'เปิดใช้งาน Remote';
 
   @override
   String get webUiEnableHint =>
-      'ควบคุมการเล่น เนื้อเพลง และคิวจากเบราว์เซอร์มือถือ หรือสลับเสียงไปยังลำโพงมือถือ';
+      'ควบคุมการเล่น เนื้อเพลง และคิวจากเบราว์เซอร์อุปกรณ์อื่น หรือสลับอุปกรณ์ส่งเสียง';
 
   @override
   String webUiRunning(String url) {

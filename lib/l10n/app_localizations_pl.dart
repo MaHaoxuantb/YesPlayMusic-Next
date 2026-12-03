@@ -2375,14 +2375,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String get pluginFindMoreGithub => '在 GitHub 上发现更多';
 
   @override
-  String get settingsWebUi => 'Pilot w telefonie';
+  String get settingsWebUi => 'Remote';
 
   @override
-  String get webUiEnable => 'Włącz serwer pilota';
+  String get webUiEnable => 'Włącz Remote';
 
   @override
   String get webUiEnableHint =>
-      'Steruj odtwarzaniem, tekstami i kolejką z przeglądarki w telefonie lub przełącz dźwięk na głośnik telefonu';
+      'Steruj odtwarzaniem, tekstami i kolejką w przeglądarce innego urządzenia lub przełącz wyjście audio';
 
   @override
   String webUiRunning(String url) {

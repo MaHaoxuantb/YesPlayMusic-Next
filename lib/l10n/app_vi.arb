@@ -624,9 +624,9 @@
   "pluginDiagnosticsKindCall": "Lệnh gọi",
   "pluginDiagnosticsOk": "Thành công",
   "pluginDiagnosticsFailed": "Thất bại",
-  "settingsWebUi": "Điều khiển từ điện thoại",
-  "webUiEnable": "Bật máy chủ điều khiển",
-  "webUiEnableHint": "Điều khiển phát nhạc, lời bài hát và hàng đợi trên điện thoại hoặc chuyển âm thanh sang loa điện thoại",
+  "settingsWebUi": "Remote",
+  "webUiEnable": "Bật Remote",
+  "webUiEnableHint": "Điều khiển phát nhạc, lời bài hát và hàng đợi từ trình duyệt thiết bị khác hoặc chuyển loa phát",
   "webUiOutputTitle": "Chọn loa phát",
   "webUiOutputThisComputer": "Máy tính này"
 }

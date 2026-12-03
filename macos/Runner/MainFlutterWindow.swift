@@ -99,7 +99,7 @@ class MainFlutterWindow: NSWindow {
           if self.remoteActivity == nil {
             self.remoteActivity = ProcessInfo.processInfo.beginActivity(
               options: [.userInitiatedAllowingIdleSystemSleep, .latencyCritical],
-              reason: "YesPlayMusic Phone Remote Server"
+              reason: "YesPlayMusic Remote Server"
             )
           }
         } else if let act = self.remoteActivity {

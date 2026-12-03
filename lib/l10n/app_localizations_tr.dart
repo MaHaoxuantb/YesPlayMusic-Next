@@ -2357,14 +2357,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginFindMoreGithub => '在 GitHub 上发现更多';
 
   @override
-  String get settingsWebUi => 'Telefon Kumandası';
+  String get settingsWebUi => 'Remote';
 
   @override
-  String get webUiEnable => 'Kumanda sunucusunu etkinleştir';
+  String get webUiEnable => 'Remote’u etkinleştir';
 
   @override
   String get webUiEnableHint =>
-      'Oynatmayı, şarkı sözlerini ve sırayı telefon tarayıcısından yönetin veya sesi telefon hoparlörüne geçirin';
+      'Başka bir cihazın tarayıcısından oynatmayı, şarkı sözlerini ve sırayı yönetin veya ses çıkışını değiştirin';
 
   @override
   String webUiRunning(String url) {

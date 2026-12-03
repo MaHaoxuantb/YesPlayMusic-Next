@@ -2355,14 +2355,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pluginFindMoreGithub => '在 GitHub 上发现更多';
 
   @override
-  String get settingsWebUi => 'Điều khiển từ điện thoại';
+  String get settingsWebUi => 'Remote';
 
   @override
-  String get webUiEnable => 'Bật máy chủ điều khiển';
+  String get webUiEnable => 'Bật Remote';
 
   @override
   String get webUiEnableHint =>
-      'Điều khiển phát nhạc, lời bài hát và hàng đợi trên điện thoại hoặc chuyển âm thanh sang loa điện thoại';
+      'Điều khiển phát nhạc, lời bài hát và hàng đợi từ trình duyệt thiết bị khác hoặc chuyển loa phát';
 
   @override
   String webUiRunning(String url) {

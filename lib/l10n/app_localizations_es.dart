@@ -2385,14 +2385,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pluginFindMoreGithub => 'Buscar más en GitHub';
 
   @override
-  String get settingsWebUi => 'Control remoto móvil';
+  String get settingsWebUi => 'Remote';
 
   @override
-  String get webUiEnable => 'Activar servidor remoto';
+  String get webUiEnable => 'Activar Remote';
 
   @override
   String get webUiEnableHint =>
-      'Controla la reproducción, letras y cola desde tu teléfono o cambia la salida al altavoz del teléfono';
+      'Controla la reproducción, letras y cola desde cualquier navegador, o cambia la salida de audio';
 
   @override
   String webUiRunning(String url) {

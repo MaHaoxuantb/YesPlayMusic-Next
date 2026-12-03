@@ -624,9 +624,9 @@
   "pluginDiagnosticsKindCall": "Panggilan",
   "pluginDiagnosticsOk": "Berhasil",
   "pluginDiagnosticsFailed": "Gagal",
-  "settingsWebUi": "Kontrol Jarak Jauh",
-  "webUiEnable": "Aktifkan server remote",
-  "webUiEnableHint": "Kontrol pemutaran, lirik, dan antrean dari browser ponsel atau pindahkan audio ke speaker ponsel",
+  "settingsWebUi": "Remote",
+  "webUiEnable": "Aktifkan Remote",
+  "webUiEnableHint": "Kontrol pemutaran, lirik, dan antrean dari browser perangkat lain atau pindahkan output audio",
   "webUiOutputTitle": "Pilih Speaker",
   "webUiOutputThisComputer": "Komputer Ini"
 }

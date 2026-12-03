@@ -624,9 +624,9 @@
   "pluginDiagnosticsKindCall": "Chiamata",
   "pluginDiagnosticsOk": "Riuscito",
   "pluginDiagnosticsFailed": "Non riuscito",
-  "settingsWebUi": "Telecomando mobile",
-  "webUiEnable": "Attiva server telecomando",
-  "webUiEnableHint": "Controlla riproduzione, testi e coda dal telefono o sposta l’uscita audio sull’altoparlante del telefono",
+  "settingsWebUi": "Remote",
+  "webUiEnable": "Attiva Remote",
+  "webUiEnableHint": "Controlla riproduzione, testi e coda dal browser di un altro dispositivo o cambia l’uscita audio",
   "webUiOutputTitle": "Seleziona altoparlante",
   "webUiOutputThisComputer": "Questo computer"
 }

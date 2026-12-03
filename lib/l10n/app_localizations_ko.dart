@@ -2322,14 +2322,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginFindMoreGithub => 'GitHub에서 더 찾기';
 
   @override
-  String get settingsWebUi => '모바일 리모컨';
+  String get settingsWebUi => 'Remote';
 
   @override
-  String get webUiEnable => '리모컨 서버 활성화';
+  String get webUiEnable => 'Remote 활성화';
 
   @override
   String get webUiEnableHint =>
-      '휴대폰 브라우저에서 재생, 가사, 대기열을 제어하거나 휴대폰 스피커로 오디오를 전환합니다';
+      '다른 기기의 브라우저에서 재생, 가사, 대기열을 제어하거나 오디오 출력 스피커를 전환합니다';
 
   @override
   String webUiRunning(String url) {

@@ -624,9 +624,9 @@
   "pluginDiagnosticsKindCall": "Wywołanie",
   "pluginDiagnosticsOk": "Sukces",
   "pluginDiagnosticsFailed": "Błąd",
-  "settingsWebUi": "Pilot w telefonie",
-  "webUiEnable": "Włącz serwer pilota",
-  "webUiEnableHint": "Steruj odtwarzaniem, tekstami i kolejką z przeglądarki w telefonie lub przełącz dźwięk na głośnik telefonu",
+  "settingsWebUi": "Remote",
+  "webUiEnable": "Włącz Remote",
+  "webUiEnableHint": "Steruj odtwarzaniem, tekstami i kolejką w przeglądarce innego urządzenia lub przełącz wyjście audio",
   "webUiOutputTitle": "Wybierz głośnik",
   "webUiOutputThisComputer": "Ten komputer"
 }

@@ -624,9 +624,9 @@
   "pluginDiagnosticsKindCall": "Aanroep",
   "pluginDiagnosticsOk": "Geslaagd",
   "pluginDiagnosticsFailed": "Mislukt",
-  "settingsWebUi": "Telefoonafstandsbediening",
-  "webUiEnable": "Afstandsbedieningsserver inschakelen",
-  "webUiEnableHint": "Bedien het afspelen, songteksten en wachtrij vanaf je telefoon of schakel audio naar de telefoonspeaker",
+  "settingsWebUi": "Remote",
+  "webUiEnable": "Remote inschakelen",
+  "webUiEnableHint": "Bedien het afspelen, songteksten en wachtrij via een browser of schakel de audio-uitvoer over",
   "webUiOutputTitle": "Luidspreker kiezen",
   "webUiOutputThisComputer": "Deze computer"
 }

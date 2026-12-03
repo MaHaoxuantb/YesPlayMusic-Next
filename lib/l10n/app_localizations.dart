@@ -4054,19 +4054,19 @@ abstract class AppLocalizations {
   /// Settings navigation label for WebUI mode
   ///
   /// In zh, this message translates to:
-  /// **'手机遥控'**
+  /// **'Remote'**
   String get settingsWebUi;
 
   /// Toggle to enable the local WebUI HTTP server
   ///
   /// In zh, this message translates to:
-  /// **'启用遥控服务'**
+  /// **'启用 Remote 服务'**
   String get webUiEnable;
 
   /// Hint explaining WebUI server mode
   ///
   /// In zh, this message translates to:
-  /// **'通过手机浏览器控制播放、查看歌词和队列，或将音频切换到手机扬声器'**
+  /// **'在手机或电脑浏览器中控制播放、查看歌词和队列，并可切换音频输出设备'**
   String get webUiEnableHint;
 
   /// Status text when WebUI server is running

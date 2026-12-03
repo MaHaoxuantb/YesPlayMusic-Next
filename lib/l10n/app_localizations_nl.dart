@@ -2373,14 +2373,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginFindMoreGithub => '在 GitHub 上发现更多';
 
   @override
-  String get settingsWebUi => 'Telefoonafstandsbediening';
+  String get settingsWebUi => 'Remote';
 
   @override
-  String get webUiEnable => 'Afstandsbedieningsserver inschakelen';
+  String get webUiEnable => 'Remote inschakelen';
 
   @override
   String get webUiEnableHint =>
-      'Bedien het afspelen, songteksten en wachtrij vanaf je telefoon of schakel audio naar de telefoonspeaker';
+      'Bedien het afspelen, songteksten en wachtrij via een browser of schakel de audio-uitvoer over';
 
   @override
   String webUiRunning(String url) {

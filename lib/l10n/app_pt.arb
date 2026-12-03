@@ -624,9 +624,9 @@
   "pluginDiagnosticsKindCall": "Chamada",
   "pluginDiagnosticsOk": "Sucesso",
   "pluginDiagnosticsFailed": "Falhou",
-  "settingsWebUi": "Controle remoto",
-  "webUiEnable": "Ativar controle remoto",
-  "webUiEnableHint": "Controle a reprodução, letras e fila pelo navegador do celular ou mude a saída de áudio para ele",
+  "settingsWebUi": "Remote",
+  "webUiEnable": "Ativar Remote",
+  "webUiEnableHint": "Controle a reprodução, letras e fila pelo navegador de outro dispositivo ou alterne a saída de áudio",
   "webUiOutputTitle": "Selecionar alto-falante",
   "webUiOutputThisComputer": "Este computador"
 }

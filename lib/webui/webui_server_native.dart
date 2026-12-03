@@ -1,6 +1,6 @@
-// Desktop in-app Phone Remote HTTP + WebSocket server with Connect speaker switcher.
+// Desktop in-app Remote HTTP + WebSocket server with Connect speaker switcher.
 //
-// Serves the built-in lightweight Phone Remote UI (`assets/remote/`) and exposes:
+// Serves the built-in lightweight Remote UI (`assets/remote/`) and exposes:
 //   GET  /api/bootstrap              Remote metadata and playback + Connect snapshot
 //   GET  /api/remote/lyrics          Parsed lyrics for the currently active track
 //   POST /api/remote/<action>        Remote playback & Connect output transfer/rename

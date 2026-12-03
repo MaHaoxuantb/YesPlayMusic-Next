@@ -2394,14 +2394,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pluginFindMoreGithub => 'En trouver plus sur GitHub';
 
   @override
-  String get settingsWebUi => 'Télécommande mobile';
+  String get settingsWebUi => 'Remote';
 
   @override
-  String get webUiEnable => 'Activer le serveur télécommande';
+  String get webUiEnable => 'Activer Remote';
 
   @override
   String get webUiEnableHint =>
-      'Contrôlez la lecture, les paroles et la file d’attente depuis votre téléphone, ou basculez le son vers son haut-parleur';
+      'Contrôlez la lecture, les paroles et la file d’attente depuis un navigateur, ou basculez la sortie audio';
 
   @override
   String webUiRunning(String url) {
