@@ -1288,10 +1288,16 @@ class _DockedMiniPlayer extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       IconBtn(
-                        'repeat',
+                        app.repeatMode == LoopMode.one
+                            ? 'repeat-one'
+                            : 'repeat',
                         size: BtnSize.s,
-                        tip: app.repeat ? l.miniRepeatOn : l.miniRepeatOff,
-                        fg: app.repeat ? accent : pal.muted,
+                        tip: switch (app.repeatMode) {
+                          LoopMode.all => l.miniRepeatOn,
+                          LoopMode.one => l.miniRepeatOne,
+                          LoopMode.off => l.miniRepeatOff,
+                        },
+                        fg: app.repeatMode != LoopMode.off ? accent : pal.muted,
                         onTap: app.toggleRepeat,
                       ),
                     ],
