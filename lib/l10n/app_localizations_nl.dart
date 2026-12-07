@@ -252,6 +252,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get miniMute => 'Dempen';
 
   @override
+  String get miniUnmute => 'Dempen opheffen';
+
+  @override
+  String get actionShowTranslation => 'Vertaling tonen';
+
+  @override
+  String get actionHideTranslation => 'Vertaling verbergen';
+
+  @override
   String get npTitle => 'Nu aan het spelen';
 
   @override

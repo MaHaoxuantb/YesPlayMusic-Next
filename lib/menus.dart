@@ -530,6 +530,61 @@ MenuSpec npMoreMenu(BuildContext context) => MenuSpec(
   ],
 );
 
+/// Popup menu for adding [t] to one of the user's editable playlists (or creating a new one).
+MenuSpec addToPlaylistMenu(BuildContext context, Track t) {
+  final app = context.appRead;
+  final l = context.l10n;
+  final r = t.ref;
+  final s = r == null ? null : app.sources[r.source];
+  final canCreate = s != null && s.can(Op.createPlaylist);
+  final Future<MenuMore>? more = r == null
+      ? null
+      : app
+            .editablePlaylists(r.source)
+            .then(
+              (list) => (
+                groups: [
+                  if (list.isNotEmpty)
+                    [
+                      for (final p in list)
+                        MenuItem(
+                          'music',
+                          p.name,
+                          onTap: () => app.addToPlaylist(t, p),
+                        ),
+                    ]
+                  else if (!canCreate)
+                    [MenuItem('', l.libraryNoPlaylists, enabled: false)],
+                ],
+                hide: const {'loading'},
+              ),
+            );
+  return MenuSpec(
+    title: l.menuAddToPlaylist,
+    more: more,
+    groups: [
+      if (canCreate)
+        [
+          MenuItem(
+            'plus',
+            l.menuCreatePlaylist,
+            onTap: () async {
+              final name = await askName(
+                context,
+                title: l.menuCreatePlaylist,
+                placeholder: l.menuPlaylistNamePlaceholder,
+                action: l.menuCreateAndAdd,
+              );
+              if (name != null) app.createPlaylistWith(t, name);
+            },
+          ),
+        ],
+      if (r != null)
+        [MenuItem('', l.stateLoadingShort, id: 'loading', enabled: false)],
+    ],
+  );
+}
+
 /// Sleep timer (a submenu, no icons): common durations, custom, after this track;
 /// while it's on, the last group turns it off and shows the time left.
 MenuItem sleepMenuItem(BuildContext context) {

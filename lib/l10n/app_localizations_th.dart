@@ -252,6 +252,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String get miniMute => 'ปิดเสียง';
 
   @override
+  String get miniUnmute => 'เปิดเสียง';
+
+  @override
+  String get actionShowTranslation => 'แสดงคำแปล';
+
+  @override
+  String get actionHideTranslation => 'ซ่อนคำแปล';
+
+  @override
   String get npTitle => 'กำลังเล่น';
 
   @override

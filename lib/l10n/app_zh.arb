@@ -105,6 +105,18 @@
   "miniQueue": "播放队列",
   "miniOpenNowPlaying": "打开正在播放",
   "miniMute": "静音",
+  "miniUnmute": "取消静音",
+  "@miniUnmute": {
+    "description": "Tooltip for unmuting playback volume"
+  },
+  "actionShowTranslation": "显示翻译",
+  "@actionShowTranslation": {
+    "description": "Tooltip for showing lyric translation"
+  },
+  "actionHideTranslation": "隐藏翻译",
+  "@actionHideTranslation": {
+    "description": "Tooltip for hiding lyric translation"
+  },
   "npTitle": "正在播放",
   "npComments": "评论",
   "npSimilar": "相似歌曲",

@@ -252,6 +252,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get miniMute => 'Bisukan';
 
   @override
+  String get miniUnmute => 'Bunyikan';
+
+  @override
+  String get actionShowTranslation => 'Tampilkan terjemahan';
+
+  @override
+  String get actionHideTranslation => 'Sembunyikan terjemahan';
+
+  @override
   String get npTitle => 'Sedang Diputar';
 
   @override

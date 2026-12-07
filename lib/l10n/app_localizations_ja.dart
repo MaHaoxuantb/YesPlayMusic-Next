@@ -252,6 +252,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get miniMute => 'ミュート';
 
   @override
+  String get miniUnmute => 'ミュート解除';
+
+  @override
+  String get actionShowTranslation => '翻訳を表示';
+
+  @override
+  String get actionHideTranslation => '翻訳を非表示';
+
+  @override
   String get npTitle => '再生中';
 
   @override

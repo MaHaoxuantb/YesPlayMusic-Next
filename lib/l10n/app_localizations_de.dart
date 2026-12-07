@@ -252,6 +252,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get miniMute => 'Stummschalten';
 
   @override
+  String get miniUnmute => 'Stummschaltung aufheben';
+
+  @override
+  String get actionShowTranslation => 'Übersetzung anzeigen';
+
+  @override
+  String get actionHideTranslation => 'Übersetzung ausblenden';
+
+  @override
   String get npTitle => 'Aktuelle Wiedergabe';
 
   @override

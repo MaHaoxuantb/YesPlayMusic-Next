@@ -252,6 +252,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get miniMute => 'Без звука';
 
   @override
+  String get miniUnmute => 'Включить звук';
+
+  @override
+  String get actionShowTranslation => 'Показать перевод';
+
+  @override
+  String get actionHideTranslation => 'Скрыть перевод';
+
+  @override
   String get npTitle => 'Сейчас играет';
 
   @override

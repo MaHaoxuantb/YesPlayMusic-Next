@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../l10n/l10n.dart';
+import '../menus.dart';
 import '../pages/links.dart';
 import '../plugin/locale.dart';
 import '../shell.dart' show DragWindow, WindowButtons;
@@ -837,15 +838,19 @@ Widget _renderBound(
       return _boundIconBtn(
         'shuffle',
         app.shuffle ? l.miniShuffleOn : l.actionShuffle,
-        app.shuffle ? accent : (fgColor ?? pal.muted),
+        app.shuffle ? (fgColor ?? accent) : pal.muted,
         st.size,
         app.toggleShuffle,
       );
     case 'control.repeat':
       return _boundIconBtn(
-        'repeat',
-        app.repeat ? l.miniRepeatOn : l.miniRepeatOff,
-        app.repeat ? accent : (fgColor ?? pal.muted),
+        app.repeatMode == LoopMode.one ? 'repeat-one' : 'repeat',
+        switch (app.repeatMode) {
+          LoopMode.all => l.miniRepeatOn,
+          LoopMode.one => l.miniRepeatOne,
+          LoopMode.off => l.miniRepeatOff,
+        },
+        app.repeatMode != LoopMode.off ? (fgColor ?? accent) : pal.muted,
         st.size,
         app.toggleRepeat,
       );
@@ -857,6 +862,37 @@ Widget _renderBound(
         liked ? heart : (fgColor ?? pal.muted),
         st.size,
         item?.onToggleLike ?? app.toggleLike,
+      );
+    case 'control.addToPlaylist':
+      if (!app.canAddToPlaylist) return const SizedBox.shrink();
+      return Builder(
+        builder: (btnCtx) => _boundIconBtn(
+          'plus',
+          l.menuAddToPlaylist,
+          fgColor ?? pal.muted,
+          st.size,
+          () {
+            final box = btnCtx.findRenderObject() as RenderBox?;
+            if (box == null) return;
+            showMenu(
+              btnCtx,
+              box.localToGlobal(Offset(box.size.width + 2, -6)),
+              addToPlaylistMenu(btnCtx, app.track),
+              above: true,
+            );
+          },
+        ),
+      );
+    case 'control.lyricTranslation':
+      if (!app.hasLyricTranslation) return const SizedBox.shrink();
+      return _boundIconBtn(
+        'translate',
+        app.showLyricTranslation
+            ? l.actionHideTranslation
+            : l.actionShowTranslation,
+        app.showLyricTranslation ? (fgColor ?? accent) : pal.muted,
+        st.size,
+        app.toggleLyricTranslation,
       );
     case 'control.queue':
       final inQueue = app.npOpen && app.npTab == NpTab.queue;
@@ -877,14 +913,16 @@ Widget _renderBound(
       );
     case 'control.volume':
       final w = st.width ?? 96;
+      final muted = app.muted || app.volume == 0;
+      final barH = st.height ?? 4;
       return SizedBox(
         width: w,
         child: Row(
           children: [
             _boundIconBtn(
-              app.muted || app.volume == 0 ? 'mute' : 'volume',
-              l.miniMute,
-              fgColor ?? pal.muted,
+              muted ? 'mute' : 'volume',
+              muted ? l.miniUnmute : l.miniMute,
+              muted ? pal.muted : (fgColor ?? pal.muted),
               24,
               app.toggleMute,
             ),
@@ -896,7 +934,8 @@ Widget _renderBound(
                 onCommit: app.setVolume,
                 trackColor: pal.raised,
                 fillColor: fgColor ?? accent,
-                barHeight: 4,
+                barHeight: barH,
+                hoverHeight: barH + 1.5,
               ),
             ),
           ],
@@ -904,6 +943,7 @@ Widget _renderBound(
       );
     case 'control.scrubber':
       final isEdge = node.variantStyle == 'edge';
+      final barH = isEdge ? (st.height ?? 3) : (st.height ?? 4);
       return ValueListenableBuilder<double>(
         valueListenable: app.pos,
         builder: (_, _, _) => _FlatScrubBar(
@@ -912,8 +952,8 @@ Widget _renderBound(
           onCommit: app.seek,
           trackColor: pal.raised,
           fillColor: fgColor ?? accent,
-          barHeight: isEdge ? (st.height ?? 3) : 4,
-          hoverHeight: isEdge ? (st.height ?? 3) + 2 : 6,
+          barHeight: barH,
+          hoverHeight: barH + 2,
           edge: isEdge,
         ),
       );

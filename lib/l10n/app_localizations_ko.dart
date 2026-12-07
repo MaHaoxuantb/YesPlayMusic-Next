@@ -252,6 +252,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get miniMute => '음소거';
 
   @override
+  String get miniUnmute => '음소거 해제';
+
+  @override
+  String get actionShowTranslation => '번역 표시';
+
+  @override
+  String get actionHideTranslation => '번역 숨기기';
+
+  @override
   String get npTitle => '지금 재생 중';
 
   @override

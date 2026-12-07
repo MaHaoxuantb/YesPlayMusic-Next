@@ -106,6 +106,8 @@ const Set<String> allowedBoundElements = {
   'control.shuffle',
   'control.repeat',
   'control.like',
+  'control.addToPlaylist',
+  'control.lyricTranslation',
   'control.volume',
   'control.queue',
   'control.scrubber',

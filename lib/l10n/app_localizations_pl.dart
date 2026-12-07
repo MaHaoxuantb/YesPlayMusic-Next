@@ -252,6 +252,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get miniMute => 'Wycisz';
 
   @override
+  String get miniUnmute => 'Wyłącz wyciszenie';
+
+  @override
+  String get actionShowTranslation => 'Pokaż tłumaczenie';
+
+  @override
+  String get actionHideTranslation => 'Ukryj tłumaczenie';
+
+  @override
   String get npTitle => 'Teraz odtwarzane';
 
   @override

@@ -359,6 +359,22 @@ class AppState extends ChangeNotifier {
   );
   LyricMode lyricMode = LyricMode.both;
 
+  bool get hasLyricTranslation => lyricLines.any((l) => l.trans.isNotEmpty);
+  bool get showLyricTranslation => lyricMode != LyricMode.original;
+
+  void toggleLyricTranslation() {
+    lyricMode = lyricMode == LyricMode.original
+        ? LyricMode.both
+        : LyricMode.original;
+    notifyListeners();
+  }
+
+  bool get canAddToPlaylist {
+    final r = track.ref;
+    if (r == null) return false;
+    return sources[r.source]?.can(Op.addToPlaylist) ?? false;
+  }
+
   void openNowPlaying([NpTab? tab]) {
     if (tab != null) npTab = tab;
     npOpen = true;

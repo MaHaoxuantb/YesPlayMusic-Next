@@ -252,6 +252,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get miniMute => 'Mute';
 
   @override
+  String get miniUnmute => 'Unmute';
+
+  @override
+  String get actionShowTranslation => 'Show Translation';
+
+  @override
+  String get actionHideTranslation => 'Hide Translation';
+
+  @override
   String get npTitle => 'Now Playing';
 
   @override

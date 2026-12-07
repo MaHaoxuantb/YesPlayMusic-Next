@@ -252,6 +252,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get miniMute => '静音';
 
   @override
+  String get miniUnmute => '取消静音';
+
+  @override
+  String get actionShowTranslation => '显示翻译';
+
+  @override
+  String get actionHideTranslation => '隐藏翻译';
+
+  @override
   String get npTitle => '正在播放';
 
   @override
@@ -2688,6 +2697,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get miniMute => '靜音';
+
+  @override
+  String get miniUnmute => '取消靜音';
+
+  @override
+  String get actionShowTranslation => '顯示翻譯';
+
+  @override
+  String get actionHideTranslation => '隱藏翻譯';
 
   @override
   String get npTitle => '正在播放';

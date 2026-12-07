@@ -558,4 +558,84 @@ void main() {
       app.dispose();
     },
   );
+
+  testWidgets(
+    'NowPlaying template renders control.lyricTranslation, control.addToPlaylist, repeat-one, and volume',
+    (tester) async {
+      final dir = Directory(p.join(AppState.pluginsDir(), 'test.classic.np'));
+      dir.createSync(recursive: true);
+      File(p.join(dir.path, 'plugin.json')).writeAsStringSync(
+        jsonEncode({
+          'id': 'test.classic.np',
+          'kind': 'appearance',
+          'name': 'Classic NP',
+          'version': '1.0.0',
+          'appearance': 'appearance.json',
+        }),
+      );
+      File(p.join(dir.path, 'appearance.json')).writeAsStringSync(
+        jsonEncode({
+          'schema': 1,
+          'surfaces': {
+            'nowPlaying': {
+              'type': 'column',
+              'children': [
+                {
+                  'type': 'control.volume',
+                  'width': 102,
+                  'height': 3,
+                  'color': '@ink',
+                },
+                {'type': 'control.addToPlaylist', 'size': 30, 'color': '@ink'},
+                {'type': 'control.repeat', 'size': 30, 'color': '@ink'},
+                {
+                  'type': 'control.lyricTranslation',
+                  'size': 30,
+                  'color': '@ink',
+                },
+              ],
+            },
+          },
+        }),
+      );
+
+      final app = AppState();
+      await tester.runAsync(() => app.loadPlugins());
+      await tester.runAsync(
+        () => app.setAppearance(
+          'test.classic.np',
+          confirm: false,
+          loadFonts: false,
+        ),
+      );
+      app.queue = const [
+        Track(title: 'Eden', artist: 'Sabrina', cover: '', seconds: 200),
+      ];
+      app.setLoopMode(LoopMode.one);
+
+      await tester.pumpWidget(
+        _harness(app, const NowPlayingPage(), locale: const Locale('en')),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(tester.takeException(), isNull);
+      expect(app.brokenSurfaces, isEmpty);
+      expect(app.repeatMode, LoopMode.one);
+      expect(app.showLyricTranslation, isTrue);
+
+      // Toggling lyric translation switches between original and both.
+      app.toggleLyricTranslation();
+      await tester.pump();
+      expect(app.showLyricTranslation, isFalse);
+      expect(app.lyricMode, LyricMode.original);
+
+      app.toggleLyricTranslation();
+      await tester.pump();
+      expect(app.showLyricTranslation, isTrue);
+      expect(app.lyricMode, LyricMode.both);
+
+      await tester.pumpWidget(const SizedBox());
+      app.dispose();
+    },
+  );
 }

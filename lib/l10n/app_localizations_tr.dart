@@ -252,6 +252,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get miniMute => 'Sessize Al';
 
   @override
+  String get miniUnmute => 'Sesi aç';
+
+  @override
+  String get actionShowTranslation => 'Çeviriyi göster';
+
+  @override
+  String get actionHideTranslation => 'Çeviriyi gizle';
+
+  @override
   String get npTitle => 'Şimdi Çalınan';
 
   @override

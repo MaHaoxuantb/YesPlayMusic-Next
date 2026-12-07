@@ -252,6 +252,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get miniMute => 'Muet';
 
   @override
+  String get miniUnmute => 'Réactiver le son';
+
+  @override
+  String get actionShowTranslation => 'Afficher la traduction';
+
+  @override
+  String get actionHideTranslation => 'Masquer la traduction';
+
+  @override
   String get npTitle => 'Lecture en cours';
 
   @override

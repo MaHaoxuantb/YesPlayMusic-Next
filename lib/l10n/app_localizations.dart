@@ -607,6 +607,24 @@ abstract class AppLocalizations {
   /// **'静音'**
   String get miniMute;
 
+  /// Tooltip for unmuting playback volume
+  ///
+  /// In zh, this message translates to:
+  /// **'取消静音'**
+  String get miniUnmute;
+
+  /// Tooltip for showing lyric translation
+  ///
+  /// In zh, this message translates to:
+  /// **'显示翻译'**
+  String get actionShowTranslation;
+
+  /// Tooltip for hiding lyric translation
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏翻译'**
+  String get actionHideTranslation;
+
   /// No description provided for @npTitle.
   ///
   /// In zh, this message translates to:

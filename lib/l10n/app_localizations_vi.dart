@@ -252,6 +252,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get miniMute => 'Tắt tiếng';
 
   @override
+  String get miniUnmute => 'Bật tiếng';
+
+  @override
+  String get actionShowTranslation => 'Hiện bản dịch';
+
+  @override
+  String get actionHideTranslation => 'Ẩn bản dịch';
+
+  @override
   String get npTitle => 'Đang phát';
 
   @override
