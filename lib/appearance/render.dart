@@ -915,6 +915,75 @@ Widget _renderBound(
         () => app.openNowPlaying(inQueue ? NpTab.lyrics : NpTab.queue),
         keepColorOnHover: inQueue,
       );
+    case 'control.nowPlayingTab':
+      final tab = effectiveNowPlayingTab(app);
+      final iconName = switch (tab) {
+        NpTab.lyrics => 'music',
+        NpTab.comments => 'info',
+        NpTab.queue => 'queue',
+        NpTab.similar => 'compass',
+      };
+      final label = switch (tab) {
+        NpTab.lyrics => l.capLyrics,
+        NpTab.comments => l.npComments,
+        NpTab.queue => l.miniQueue,
+        NpTab.similar => l.npSimilar,
+      };
+      final active = tab != NpTab.lyrics;
+      final baseColor = active ? (fgColor ?? accent) : (fgColor ?? pal.muted);
+      final h = st.size ?? 30;
+      final iconSz = (h * 0.60).clamp(16.0, 22.0);
+      final chevronSz = (h * 0.36).clamp(10.0, 13.0);
+      return Builder(
+        builder: (btnCtx) => Tap(
+          tip: label,
+          onTap: () {
+            final box = btnCtx.findRenderObject() as RenderBox?;
+            final pos = box == null
+                ? Offset.zero
+                : box.localToGlobal(Offset(box.size.width / 2, -4));
+            showMenu(btnCtx, pos, nowPlayingTabMenu(btnCtx), above: true);
+          },
+          builder: (_, hover, pressed) {
+            final fg = (hover && !active) ? P.ink : baseColor;
+            return PressScale(
+              pressed: pressed,
+              child: AnimatedContainer(
+                duration: fast,
+                height: h,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                decoration: squircle(
+                  8,
+                  color: hover
+                      ? pal.hover
+                      : (active ? baseColor.withValues(alpha: 0.12) : null),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedSwitcher(
+                      duration: fast,
+                      transitionBuilder: fadeOnly,
+                      child: KeyedSubtree(
+                        key: ValueKey(iconName),
+                        child: Ico(iconName, size: iconSz, color: fg),
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    Ico(
+                      'chevron-down',
+                      size: chevronSz,
+                      color: fg.withValues(
+                        alpha: hover || active ? 0.92 : 0.68,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      );
     case 'control.output':
       if (!app.webUi.running) return const SizedBox.shrink();
       final remoteActive = app.webUi.output.hasActiveRemote;

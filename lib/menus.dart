@@ -530,6 +530,55 @@ MenuSpec npMoreMenu(BuildContext context) => MenuSpec(
   ],
 );
 
+/// Effective active Now Playing tab, falling back to [NpTab.queue] when the selected tab is unavailable.
+NpTab effectiveNowPlayingTab(AppState app) {
+  var tab = app.npTab;
+  if (tab == NpTab.similar && !app.canSimilar) tab = NpTab.queue;
+  if (tab == NpTab.comments && !app.canComments) tab = NpTab.queue;
+  if (app.track.mv && tab == NpTab.lyrics) tab = NpTab.queue;
+  return tab;
+}
+
+/// Popup menu for switching the Now Playing view mode (lyrics, comments, queue, similar).
+MenuSpec nowPlayingTabMenu(BuildContext context) {
+  final app = context.appRead;
+  final l = context.l10n;
+  final active = effectiveNowPlayingTab(app);
+  return MenuSpec(
+    groups: [
+      [
+        MenuItem(
+          'music',
+          l.capLyrics,
+          checked: active == NpTab.lyrics,
+          enabled: !app.track.mv,
+          onTap: () => app.setNpTab(NpTab.lyrics),
+        ),
+        if (app.canComments)
+          MenuItem(
+            'info',
+            l.npComments,
+            checked: active == NpTab.comments,
+            onTap: () => app.setNpTab(NpTab.comments),
+          ),
+        MenuItem(
+          'queue',
+          l.miniQueue,
+          checked: active == NpTab.queue,
+          onTap: () => app.setNpTab(NpTab.queue),
+        ),
+        if (app.canSimilar)
+          MenuItem(
+            'compass',
+            l.npSimilar,
+            checked: active == NpTab.similar,
+            onTap: () => app.setNpTab(NpTab.similar),
+          ),
+      ],
+    ],
+  );
+}
+
 /// Popup menu for transferring playback between this computer and connected Remote speakers.
 MenuSpec outputDeviceMenu(BuildContext context) {
   final app = context.appRead;

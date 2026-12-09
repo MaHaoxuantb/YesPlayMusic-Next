@@ -13,6 +13,7 @@ import 'package:yesplaymusic/pages/settings.dart';
 import 'package:yesplaymusic/shell.dart';
 import 'package:yesplaymusic/state.dart';
 import 'package:yesplaymusic/theme.dart';
+import 'package:yesplaymusic/ui.dart';
 
 Widget _harness(
   AppState app,
@@ -504,7 +505,15 @@ void main() {
       expect(app.brokenSurfaces, isEmpty);
 
       await tester.pumpWidget(
-        _harness(app, const NowPlayingPage(), locale: const Locale('en')),
+        _harness(
+          app,
+          Overlay(
+            initialEntries: [
+              OverlayEntry(builder: (_) => const NowPlayingPage()),
+            ],
+          ),
+          locale: const Locale('en'),
+        ),
       );
       await tester.pump(const Duration(milliseconds: 50));
       expect(tester.takeException(), isNull);
@@ -594,6 +603,7 @@ void main() {
                   'size': 30,
                   'color': '@ink',
                 },
+                {'type': 'control.nowPlayingTab', 'size': 30},
               ],
             },
           },
@@ -615,7 +625,15 @@ void main() {
       app.setLoopMode(LoopMode.one);
 
       await tester.pumpWidget(
-        _harness(app, const NowPlayingPage(), locale: const Locale('en')),
+        _harness(
+          app,
+          Overlay(
+            initialEntries: [
+              OverlayEntry(builder: (_) => const NowPlayingPage()),
+            ],
+          ),
+          locale: const Locale('en'),
+        ),
       );
       await tester.pump(const Duration(milliseconds: 50));
 
@@ -634,6 +652,20 @@ void main() {
       await tester.pump();
       expect(app.showLyricTranslation, isTrue);
       expect(app.lyricMode, LyricMode.both);
+
+      // Tapping control.nowPlayingTab opens the mode menu and switches tabs.
+      expect(app.npTab, NpTab.lyrics);
+      final modeBtn = find.byWidgetPredicate(
+        (w) => w is Ico && w.name == 'chevron-down',
+      );
+      expect(modeBtn, findsOneWidget);
+      await tester.tap(modeBtn);
+      await tester.pumpAndSettle();
+      expect(find.text('Lyrics'), findsOneWidget);
+      expect(find.text('Queue'), findsOneWidget);
+      await tester.tap(find.text('Queue'));
+      await tester.pumpAndSettle();
+      expect(app.npTab, NpTab.queue);
 
       await tester.pumpWidget(const SizedBox());
       app.dispose();

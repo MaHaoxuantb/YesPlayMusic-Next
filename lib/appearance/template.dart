@@ -111,6 +111,7 @@ const Set<String> allowedBoundElements = {
   'control.volume',
   'control.output',
   'control.queue',
+  'control.nowPlayingTab',
   'control.scrubber',
   'control.miniLyric',
   'nav.home',
