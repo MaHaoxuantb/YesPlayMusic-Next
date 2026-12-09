@@ -94,10 +94,31 @@ List<LyricWord> _shift(List<LyricWord> ws, int d) => d == 0
           ),
       ];
 
-/// Normalises [Lyrics] into line-by-line lyrics: use lines if present; otherwise parse lrc and merge the translation.
+/// Normalises [Lyrics] into line-by-line lyrics: use lines if present; otherwise parse lrc and merge the translation and pronunciation.
 /// Empty lines (bare timestamps, used for interludes) are kept so the UI can show interlude markers.
 List<LyricLine> lyricLines(Lyrics l) {
-  if (l.lines.isNotEmpty) return l.lines;
+  final roma = <int, String>{};
+  if (l.romaji.isNotEmpty) {
+    for (final r in parseLrc(l.romaji)) {
+      if (r.text.isNotEmpty) roma[r.start] = r.text;
+    }
+  }
+  if (l.lines.isNotEmpty) {
+    if (roma.isEmpty || l.lines.any((ln) => ln.romaji.isNotEmpty)) {
+      return l.lines;
+    }
+    return [
+      for (final ln in l.lines)
+        LyricLine(
+          start: ln.start,
+          end: ln.end,
+          text: ln.text,
+          translation: ln.translation,
+          romaji: roma[ln.start] ?? _near(roma, ln.start),
+          words: ln.words,
+        ),
+    ];
+  }
   var lines = parseLrc(l.lrc);
 
   // The same timestamp twice: common in LRC files that put the translation on the line below the original.
@@ -129,6 +150,7 @@ List<LyricLine> lyricLines(Lyrics l) {
         end: i + 1 < lines.length ? lines[i + 1].start : 0,
         text: lines[i].text,
         translation: trans[lines[i].start] ?? _near(trans, lines[i].start),
+        romaji: roma[lines[i].start] ?? _near(roma, lines[i].start),
         words: lines[i].words,
       ),
   ];

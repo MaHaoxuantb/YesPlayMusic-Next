@@ -261,6 +261,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get actionHideTranslation => 'Скрыть перевод';
 
   @override
+  String get lyricSubscriptNone => 'Только оригинал';
+
+  @override
+  String get lyricSubscriptTranslation => 'Перевод';
+
+  @override
+  String get lyricSubscriptPronunciation => 'Произношение';
+
+  @override
   String get npTitle => 'Сейчас играет';
 
   @override

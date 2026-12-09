@@ -261,6 +261,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get actionHideTranslation => 'Ẩn bản dịch';
 
   @override
+  String get lyricSubscriptNone => 'Chỉ lời gốc';
+
+  @override
+  String get lyricSubscriptTranslation => 'Bản dịch';
+
+  @override
+  String get lyricSubscriptPronunciation => 'Phiên âm';
+
+  @override
   String get npTitle => 'Đang phát';
 
   @override

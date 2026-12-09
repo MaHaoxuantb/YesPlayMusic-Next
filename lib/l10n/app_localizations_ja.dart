@@ -261,6 +261,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionHideTranslation => '翻訳を非表示';
 
   @override
+  String get lyricSubscriptNone => '原詞のみ';
+
+  @override
+  String get lyricSubscriptTranslation => '翻訳';
+
+  @override
+  String get lyricSubscriptPronunciation => '発音';
+
+  @override
   String get npTitle => '再生中';
 
   @override

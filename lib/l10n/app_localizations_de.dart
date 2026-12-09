@@ -261,6 +261,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get actionHideTranslation => 'Übersetzung ausblenden';
 
   @override
+  String get lyricSubscriptNone => 'Nur Originaltext';
+
+  @override
+  String get lyricSubscriptTranslation => 'Übersetzung';
+
+  @override
+  String get lyricSubscriptPronunciation => 'Aussprache';
+
+  @override
   String get npTitle => 'Aktuelle Wiedergabe';
 
   @override

@@ -447,6 +447,7 @@ class LocalSource extends Source {
       return Lyrics(
         lrc: lrc,
         translation: _readSidecar(base, '.trans.lrc') ?? '',
+        romaji: _readSidecar(base, '.roma.lrc') ?? '',
       );
     }
     final String embedded;

@@ -45,10 +45,11 @@ class LyricsGeometrySpec {
       ? lines[row].trans
       : lines[row].text;
 
-  String? subText(int row) =>
-      mode == LyricMode.both && lines[row].trans.isNotEmpty
-      ? lines[row].trans
-      : null;
+  String? subText(int row) => switch (mode) {
+    LyricMode.both when lines[row].trans.isNotEmpty => lines[row].trans,
+    LyricMode.romaji when lines[row].romaji.isNotEmpty => lines[row].romaji,
+    _ => null,
+  };
 
   @override
   bool operator ==(Object other) =>

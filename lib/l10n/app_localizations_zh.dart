@@ -261,6 +261,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionHideTranslation => '隐藏翻译';
 
   @override
+  String get lyricSubscriptNone => '仅原文';
+
+  @override
+  String get lyricSubscriptTranslation => '翻译';
+
+  @override
+  String get lyricSubscriptPronunciation => '音译';
+
+  @override
   String get npTitle => '正在播放';
 
   @override
@@ -2685,6 +2694,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get actionHideTranslation => '隱藏翻譯';
+
+  @override
+  String get lyricSubscriptNone => '僅原文';
+
+  @override
+  String get lyricSubscriptTranslation => '翻譯';
+
+  @override
+  String get lyricSubscriptPronunciation => '音譯';
 
   @override
   String get npTitle => '正在播放';

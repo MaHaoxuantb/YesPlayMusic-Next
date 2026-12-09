@@ -894,16 +894,62 @@ Widget _renderBound(
         ),
       );
     case 'control.lyricTranslation':
-      if (!app.hasLyricTranslation) return const SizedBox.shrink();
-      return _boundIconBtn(
-        'translate',
-        app.showLyricTranslation
-            ? l.actionHideTranslation
-            : l.actionShowTranslation,
-        app.showLyricTranslation ? (fgColor ?? accent) : pal.muted,
-        st.size,
-        app.toggleLyricTranslation,
-        keepColorOnHover: app.showLyricTranslation,
+      final mode = app.lyricMode;
+      final hasTrans = app.hasLyricTranslation;
+      final hasPron = app.hasLyricPronunciation;
+      final hasAnySub = hasTrans || hasPron;
+      final (iconName, tip, color, idleOpacity, hoverOpacity) = switch (mode) {
+        LyricMode.original => (
+          'lyric-original',
+          l.lyricSubscriptNone,
+          fgColor ?? pal.ink,
+          hasAnySub ? 1.0 : 0.45,
+          hasAnySub ? 1.0 : 0.72,
+        ),
+        LyricMode.both || LyricMode.trans => (
+          'translate',
+          l.lyricSubscriptTranslation,
+          hasTrans ? accent : (fgColor ?? pal.ink),
+          hasTrans ? 1.0 : 0.38,
+          hasTrans ? 1.0 : 0.65,
+        ),
+        LyricMode.romaji => (
+          'lyric-pronunciation',
+          l.lyricSubscriptPronunciation,
+          hasPron ? accent : (fgColor ?? pal.ink),
+          hasPron ? 1.0 : 0.38,
+          hasPron ? 1.0 : 0.65,
+        ),
+      };
+      final box = st.size ?? 32;
+      final rawIconSz = (box * 0.62).clamp(16.5, 23.5);
+      final iconSz = rawIconSz == 20.0 ? 19.5 : rawIconSz;
+      return Tap(
+        tip: tip,
+        onTap: app.toggleLyricTranslation,
+        builder: (_, hover, pressed) => PressScale(
+          pressed: pressed,
+          child: AnimatedContainer(
+            duration: fast,
+            width: box,
+            height: box,
+            decoration: squircle(8, color: hover ? pal.hover : null),
+            child: Center(
+              child: AnimatedOpacity(
+                duration: fast,
+                opacity: hover ? hoverOpacity : idleOpacity,
+                child: AnimatedSwitcher(
+                  duration: fast,
+                  transitionBuilder: fadeOnly,
+                  child: KeyedSubtree(
+                    key: ValueKey(iconName),
+                    child: Ico(iconName, size: iconSz, color: color),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       );
     case 'control.queue':
       final inQueue = app.npOpen && app.npTab == NpTab.queue;

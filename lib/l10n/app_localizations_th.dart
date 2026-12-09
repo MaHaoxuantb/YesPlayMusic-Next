@@ -261,6 +261,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String get actionHideTranslation => 'ซ่อนคำแปล';
 
   @override
+  String get lyricSubscriptNone => 'เนื้อร้องต้นฉบับเท่านั้น';
+
+  @override
+  String get lyricSubscriptTranslation => 'คำแปล';
+
+  @override
+  String get lyricSubscriptPronunciation => 'คำอ่าน';
+
+  @override
   String get npTitle => 'กำลังเล่น';
 
   @override

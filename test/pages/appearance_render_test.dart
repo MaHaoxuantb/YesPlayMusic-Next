@@ -641,17 +641,36 @@ void main() {
       expect(app.brokenSurfaces, isEmpty);
       expect(app.repeatMode, LoopMode.one);
       expect(app.showLyricTranslation, isTrue);
-
-      // Toggling lyric translation switches between original and both.
-      app.toggleLyricTranslation();
-      await tester.pump();
-      expect(app.showLyricTranslation, isFalse);
-      expect(app.lyricMode, LyricMode.original);
-
-      app.toggleLyricTranslation();
-      await tester.pump();
-      expect(app.showLyricTranslation, isTrue);
       expect(app.lyricMode, LyricMode.both);
+
+      // Lyric subscript button stays rendered and interactive even without translation/pronunciation,
+      // cycling through translation -> pronunciation -> original -> translation.
+      final transIcon = find.byWidgetPredicate(
+        (w) => w is Ico && w.name == 'translate',
+      );
+      expect(transIcon, findsOneWidget);
+      await tester.tap(transIcon);
+      await tester.pumpAndSettle();
+      expect(app.lyricMode, LyricMode.romaji);
+      expect(app.showLyricTranslation, isTrue);
+
+      final pronIcon = find.byWidgetPredicate(
+        (w) => w is Ico && w.name == 'lyric-pronunciation',
+      );
+      expect(pronIcon, findsOneWidget);
+      await tester.tap(pronIcon);
+      await tester.pumpAndSettle();
+      expect(app.lyricMode, LyricMode.original);
+      expect(app.showLyricTranslation, isFalse);
+
+      final origIcon = find.byWidgetPredicate(
+        (w) => w is Ico && w.name == 'lyric-original',
+      );
+      expect(origIcon, findsOneWidget);
+      await tester.tap(origIcon);
+      await tester.pumpAndSettle();
+      expect(app.lyricMode, LyricMode.both);
+      expect(app.showLyricTranslation, isTrue);
 
       // Tapping control.nowPlayingTab opens the mode menu and switches tabs.
       expect(app.npTab, NpTab.lyrics);

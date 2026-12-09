@@ -261,6 +261,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get actionHideTranslation => '번역 숨기기';
 
   @override
+  String get lyricSubscriptNone => '원문만';
+
+  @override
+  String get lyricSubscriptTranslation => '번역';
+
+  @override
+  String get lyricSubscriptPronunciation => '발음';
+
+  @override
   String get npTitle => '지금 재생 중';
 
   @override

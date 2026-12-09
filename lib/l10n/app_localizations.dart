@@ -625,6 +625,24 @@ abstract class AppLocalizations {
   /// **'隐藏翻译'**
   String get actionHideTranslation;
 
+  /// Tooltip for lyric subscript button when showing original lyrics only (no translation or pronunciation)
+  ///
+  /// In zh, this message translates to:
+  /// **'仅原文'**
+  String get lyricSubscriptNone;
+
+  /// Tooltip for lyric subscript button when showing lyric translation
+  ///
+  /// In zh, this message translates to:
+  /// **'翻译'**
+  String get lyricSubscriptTranslation;
+
+  /// Tooltip for lyric subscript button when showing lyric pronunciation / romanization
+  ///
+  /// In zh, this message translates to:
+  /// **'音译'**
+  String get lyricSubscriptPronunciation;
+
   /// No description provided for @npTitle.
   ///
   /// In zh, this message translates to:

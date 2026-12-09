@@ -261,6 +261,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get actionHideTranslation => 'Ocultar tradução';
 
   @override
+  String get lyricSubscriptNone => 'Apenas letra original';
+
+  @override
+  String get lyricSubscriptTranslation => 'Tradução';
+
+  @override
+  String get lyricSubscriptPronunciation => 'Pronúncia';
+
+  @override
   String get npTitle => 'Tocando agora';
 
   @override

@@ -129,9 +129,16 @@ String fmtTime(double sec) {
 }
 
 class LyricLine {
-  const LyricLine(this.text, this.trans, [this.start = -1, this.clearAt]);
+  const LyricLine(
+    this.text,
+    this.trans, [
+    this.start = -1,
+    this.clearAt,
+    this.romaji = '',
+  ]);
   final String text;
   final String trans;
+  final String romaji;
 
   /// Start time (milliseconds).
   final int start;

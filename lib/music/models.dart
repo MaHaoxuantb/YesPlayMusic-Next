@@ -788,8 +788,13 @@ class AudioStream {
 
 /// Lyrics: either LRC text or line-by-line (optionally per-word) [lines]; lines take precedence when present.
 class Lyrics {
-  const Lyrics({this.lrc = '', this.translation = '', this.lines = const []});
-  final String lrc, translation;
+  const Lyrics({
+    this.lrc = '',
+    this.translation = '',
+    this.romaji = '',
+    this.lines = const [],
+  });
+  final String lrc, translation, romaji;
   final List<LyricLine> lines;
 
   bool get isEmpty => lrc.isEmpty && lines.isEmpty;
@@ -797,6 +802,9 @@ class Lyrics {
   factory Lyrics.fromJson(Json j) => Lyrics(
     lrc: _s(j['lrc']),
     translation: _s(j['translation']),
+    romaji: _s(j['romaji']).isNotEmpty
+        ? _s(j['romaji'])
+        : _s(j['pronunciation']),
     lines: _list(j['lines'], LyricLine.fromJson),
   );
 }
@@ -807,10 +815,11 @@ class LyricLine {
     this.end = 0,
     this.text = '',
     this.translation = '',
+    this.romaji = '',
     this.words = const [],
   });
   final int start, end;
-  final String text, translation;
+  final String text, translation, romaji;
   final List<LyricWord> words;
 
   factory LyricLine.fromJson(Json j) {
@@ -821,6 +830,9 @@ class LyricLine {
       end: _i(j['end']),
       text: text.isEmpty ? words.map((w) => w.text).join() : text,
       translation: _s(j['translation']),
+      romaji: _s(j['romaji']).isNotEmpty
+          ? _s(j['romaji'])
+          : _s(j['pronunciation']),
       words: words,
     );
   }

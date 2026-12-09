@@ -55,7 +55,7 @@ import 'webui/webui_server.dart';
 
 enum NpTab { lyrics, queue, similar, comments }
 
-enum LyricMode { original, both, trans }
+enum LyricMode { original, both, trans, romaji }
 
 enum LoopMode { off, all, one }
 
@@ -360,12 +360,16 @@ class AppState extends ChangeNotifier {
   LyricMode lyricMode = LyricMode.both;
 
   bool get hasLyricTranslation => lyricLines.any((l) => l.trans.isNotEmpty);
+  bool get hasLyricPronunciation => lyricLines.any((l) => l.romaji.isNotEmpty);
+  bool get hasLyricSubscript => hasLyricTranslation || hasLyricPronunciation;
   bool get showLyricTranslation => lyricMode != LyricMode.original;
 
   void toggleLyricTranslation() {
-    lyricMode = lyricMode == LyricMode.original
-        ? LyricMode.both
-        : LyricMode.original;
+    lyricMode = switch (lyricMode) {
+      LyricMode.original => LyricMode.both,
+      LyricMode.both || LyricMode.trans => LyricMode.romaji,
+      LyricMode.romaji => LyricMode.original,
+    };
     notifyListeners();
   }
 
@@ -4866,6 +4870,7 @@ class AppState extends ChangeNotifier {
             i + 1 < lines.length && lines[i + 1].text.isEmpty
                 ? lines[i + 1].start
                 : null,
+            lines[i].romaji,
           ),
     ];
   }

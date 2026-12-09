@@ -261,6 +261,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get actionHideTranslation => 'Vertaling verbergen';
 
   @override
+  String get lyricSubscriptNone => 'Alleen origineel';
+
+  @override
+  String get lyricSubscriptTranslation => 'Vertaling';
+
+  @override
+  String get lyricSubscriptPronunciation => 'Uitspraak';
+
+  @override
   String get npTitle => 'Nu aan het spelen';
 
   @override

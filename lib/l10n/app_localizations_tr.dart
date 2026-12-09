@@ -261,6 +261,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get actionHideTranslation => 'Çeviriyi gizle';
 
   @override
+  String get lyricSubscriptNone => 'Yalnızca orijinal';
+
+  @override
+  String get lyricSubscriptTranslation => 'Çeviri';
+
+  @override
+  String get lyricSubscriptPronunciation => 'Telaffuz';
+
+  @override
   String get npTitle => 'Şimdi Çalınan';
 
   @override

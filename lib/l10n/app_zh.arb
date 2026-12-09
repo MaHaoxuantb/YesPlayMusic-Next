@@ -117,6 +117,18 @@
   "@actionHideTranslation": {
     "description": "Tooltip for hiding lyric translation"
   },
+  "lyricSubscriptNone": "仅原文",
+  "@lyricSubscriptNone": {
+    "description": "Tooltip for lyric subscript button when showing original lyrics only (no translation or pronunciation)"
+  },
+  "lyricSubscriptTranslation": "翻译",
+  "@lyricSubscriptTranslation": {
+    "description": "Tooltip for lyric subscript button when showing lyric translation"
+  },
+  "lyricSubscriptPronunciation": "音译",
+  "@lyricSubscriptPronunciation": {
+    "description": "Tooltip for lyric subscript button when showing lyric pronunciation / romanization"
+  },
   "npTitle": "正在播放",
   "npComments": "评论",
   "npSimilar": "相似歌曲",

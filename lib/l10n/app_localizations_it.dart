@@ -261,6 +261,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get actionHideTranslation => 'Nascondi traduzione';
 
   @override
+  String get lyricSubscriptNone => 'Solo testo originale';
+
+  @override
+  String get lyricSubscriptTranslation => 'Traduzione';
+
+  @override
+  String get lyricSubscriptPronunciation => 'Pronuncia';
+
+  @override
   String get npTitle => 'In riproduzione';
 
   @override

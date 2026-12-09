@@ -261,6 +261,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get actionHideTranslation => 'Sembunyikan terjemahan';
 
   @override
+  String get lyricSubscriptNone => 'Hanya lirik asli';
+
+  @override
+  String get lyricSubscriptTranslation => 'Terjemahan';
+
+  @override
+  String get lyricSubscriptPronunciation => 'Pelafalan';
+
+  @override
   String get npTitle => 'Sedang Diputar';
 
   @override
