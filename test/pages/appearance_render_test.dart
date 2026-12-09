@@ -587,6 +587,7 @@ void main() {
                   'color': '@ink',
                 },
                 {'type': 'control.addToPlaylist', 'size': 30, 'color': '@ink'},
+                {'type': 'control.output', 'size': 30},
                 {'type': 'control.repeat', 'size': 30, 'color': '@ink'},
                 {
                   'type': 'control.lyricTranslation',

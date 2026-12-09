@@ -478,8 +478,15 @@ Widget? _renderNode(
       w = clipShape(radius, child: w);
     }
 
-    if (st.width != null || st.height != null) {
-      w = SizedBox(width: st.width, height: st.height, child: w);
+    final suppressOuterHeight =
+        node is BoundNode &&
+        (node.type == 'control.volume' || node.type == 'control.scrubber');
+    if (st.width != null || (!suppressOuterHeight && st.height != null)) {
+      w = SizedBox(
+        width: st.width,
+        height: suppressOuterHeight ? null : st.height,
+        child: w,
+      );
     }
     if (st.minWidth != null ||
         st.maxWidth != null ||
@@ -907,6 +914,25 @@ Widget _renderBound(
         st.size,
         () => app.openNowPlaying(inQueue ? NpTab.lyrics : NpTab.queue),
         keepColorOnHover: inQueue,
+      );
+    case 'control.output':
+      if (!app.webUi.running) return const SizedBox.shrink();
+      final remoteActive = app.webUi.output.hasActiveRemote;
+      return Builder(
+        builder: (btnCtx) => _boundIconBtn(
+          'broadcast',
+          '${l.webUiOutputTitle}: ${app.activeOutputDevice.name}',
+          remoteActive ? accent : (fgColor ?? pal.muted),
+          st.size,
+          () {
+            final box = btnCtx.findRenderObject() as RenderBox?;
+            final pos = box == null
+                ? Offset.zero
+                : box.localToGlobal(Offset(box.size.width / 2, 0));
+            showMenu(btnCtx, pos, outputDeviceMenu(btnCtx), above: true);
+          },
+          keepColorOnHover: remoteActive,
+        ),
       );
     case 'control.miniLyric':
       return _boundIconBtn(

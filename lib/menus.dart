@@ -530,6 +530,28 @@ MenuSpec npMoreMenu(BuildContext context) => MenuSpec(
   ],
 );
 
+/// Popup menu for transferring playback between this computer and connected Remote speakers.
+MenuSpec outputDeviceMenu(BuildContext context) {
+  final app = context.appRead;
+  final l = context.l10n;
+  final devices = app.outputDevices;
+  final activeId = app.webUi.output.activeDeviceId;
+  return MenuSpec(
+    title: l.webUiOutputTitle,
+    groups: [
+      [
+        for (final d in devices)
+          MenuItem(
+            d.isHost ? 'headphones' : 'broadcast',
+            d.isHost ? '${d.name} (${l.webUiOutputThisComputer})' : d.name,
+            checked: d.id == activeId,
+            onTap: () => app.transferOutput(d.id),
+          ),
+      ],
+    ],
+  );
+}
+
 /// Popup menu for adding [t] to one of the user's editable playlists (or creating a new one).
 MenuSpec addToPlaylistMenu(BuildContext context, Track t) {
   final app = context.appRead;
