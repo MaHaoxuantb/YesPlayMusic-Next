@@ -1015,7 +1015,7 @@ abstract class AppLocalizations {
   /// **'迷你播放器始终显示歌词'**
   String get settingsMiniLyric;
 
-  /// Settings toggle: closing the window hides it and the app keeps running (macOS: reopen from the Dock; Windows: from the tray icon; Linux: the window is minimized)
+  /// Settings toggle: closing the window hides it and the app keeps running (macOS: reopen from the Dock; Windows: from the tray icon; Linux: hides to the tray icon when the desktop has one, otherwise the window is minimized)
   ///
   /// In zh, this message translates to:
   /// **'关闭窗口后继续在后台运行'**
@@ -1027,13 +1027,13 @@ abstract class AppLocalizations {
   /// **'切歌时发送系统通知'**
   String get settingsTrackChangeNotification;
 
-  /// Windows tray icon menu item that brings the hidden window back
+  /// Windows/Linux tray icon menu item that brings the hidden window back
   ///
   /// In zh, this message translates to:
   /// **'显示窗口'**
   String get trayShowWindow;
 
-  /// Windows tray icon menu item that quits the app
+  /// Windows/Linux tray icon menu item that quits the app
   ///
   /// In zh, this message translates to:
   /// **'退出'**
@@ -1848,12 +1848,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'提供这些能力'**
   String get pluginCapabilitiesProvided;
-
-  /// No description provided for @pluginNavIconHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'带图标的会加到侧边栏'**
-  String get pluginNavIconHint;
 
   /// No description provided for @pluginTrustHint.
   ///
@@ -2886,12 +2880,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'最近添加'**
   String get localRecentlyAdded;
-
-  /// No description provided for @localEmptyHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没有歌曲，去设置里添加音乐文件夹'**
-  String get localEmptyHint;
 
   /// No description provided for @localArtistNotFound.
   ///
@@ -4278,36 +4266,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'本次应用运行期间的控制台输出、生命周期事件和调用结果会显示在这里'**
   String get pluginDiagnosticsEmptySub;
-
-  /// Entry kind label for plugin console output in diagnostics
-  ///
-  /// In zh, this message translates to:
-  /// **'控制台'**
-  String get pluginDiagnosticsKindConsole;
-
-  /// Entry kind label for plugin lifecycle events in diagnostics
-  ///
-  /// In zh, this message translates to:
-  /// **'生命周期'**
-  String get pluginDiagnosticsKindLifecycle;
-
-  /// Entry kind label for host-to-plugin operation calls in diagnostics
-  ///
-  /// In zh, this message translates to:
-  /// **'操作调用'**
-  String get pluginDiagnosticsKindCall;
-
-  /// Status label for a successful plugin operation call
-  ///
-  /// In zh, this message translates to:
-  /// **'成功'**
-  String get pluginDiagnosticsOk;
-
-  /// Status label for a failed plugin operation call
-  ///
-  /// In zh, this message translates to:
-  /// **'失败'**
-  String get pluginDiagnosticsFailed;
 
   /// Title of the Connect speaker picker menu
   ///

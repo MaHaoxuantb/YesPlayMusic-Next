@@ -965,9 +965,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pluginCapabilitiesProvided => 'Capabilities';
 
   @override
-  String get pluginNavIconHint => 'Items with icons are added to the sidebar';
-
-  @override
   String get pluginTrustHint => 'Only install plugins from sources you trust';
 
   @override
@@ -1578,9 +1575,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get localRecentlyAdded => 'Recently Added';
-
-  @override
-  String get localEmptyHint => 'No songs yet. Add a music folder in Settings';
 
   @override
   String get localArtistNotFound => 'Artist not found';
@@ -2501,21 +2495,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Console output, lifecycle events, and call results from this app session will appear here';
-
-  @override
-  String get pluginDiagnosticsKindConsole => 'Console';
-
-  @override
-  String get pluginDiagnosticsKindLifecycle => 'Lifecycle';
-
-  @override
-  String get pluginDiagnosticsKindCall => 'Operation call';
-
-  @override
-  String get pluginDiagnosticsOk => 'Succeeded';
-
-  @override
-  String get pluginDiagnosticsFailed => 'Failed';
 
   @override
   String get webUiOutputTitle => 'Select Speaker';

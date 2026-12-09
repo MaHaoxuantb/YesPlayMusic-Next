@@ -287,7 +287,6 @@
   "pluginPermStorage": "Local storage",
   "pluginPermStorageDetail": "Stores settings, sign-in state, and cache",
   "pluginCapabilitiesProvided": "Capabilities",
-  "pluginNavIconHint": "Items with icons are added to the sidebar",
   "pluginTrustHint": "Only install plugins from sources you trust",
   "pluginInstalling": "Installing…",
   "pluginYourServer": "your configured server",
@@ -460,7 +459,6 @@
   "greetingAfternoon": "Good afternoon",
   "greetingEvening": "Good evening",
   "localRecentlyAdded": "Recently Added",
-  "localEmptyHint": "No songs yet. Add a music folder in Settings",
   "localArtistNotFound": "Artist not found",
   "localFileMovedOrDeleted": "File was moved or deleted",
   "timeJustNow": "Just now",
@@ -692,11 +690,6 @@
   "pluginDiagnostics": "Diagnostics",
   "pluginDiagnosticsEmpty": "No diagnostics yet",
   "pluginDiagnosticsEmptySub": "Console output, lifecycle events, and call results from this app session will appear here",
-  "pluginDiagnosticsKindConsole": "Console",
-  "pluginDiagnosticsKindLifecycle": "Lifecycle",
-  "pluginDiagnosticsKindCall": "Operation call",
-  "pluginDiagnosticsOk": "Succeeded",
-  "pluginDiagnosticsFailed": "Failed",
   "webUiOutputTitle": "Select Speaker",
   "webUiOutputThisComputer": "This Computer"
 }

@@ -977,10 +977,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pluginCapabilitiesProvided => 'Fonctionnalités fournies';
 
   @override
-  String get pluginNavIconHint =>
-      'Les éléments avec icône sont ajoutés à la barre latérale';
-
-  @override
   String get pluginTrustHint =>
       'N\'installez que des plugins provenant de sources fiables';
 
@@ -1595,10 +1591,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get localRecentlyAdded => 'Récemment ajoutés';
-
-  @override
-  String get localEmptyHint =>
-      'Aucun titre. Ajoutez un dossier musical dans les paramètres';
 
   @override
   String get localArtistNotFound => 'Artiste introuvable';
@@ -2525,21 +2517,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Les messages console, événements de cycle de vie et résultats d’appels de cette session apparaîtront ici';
-
-  @override
-  String get pluginDiagnosticsKindConsole => 'Console';
-
-  @override
-  String get pluginDiagnosticsKindLifecycle => 'Cycle de vie';
-
-  @override
-  String get pluginDiagnosticsKindCall => 'Appel d’opération';
-
-  @override
-  String get pluginDiagnosticsOk => 'Réussi';
-
-  @override
-  String get pluginDiagnosticsFailed => 'Échec';
 
   @override
   String get webUiOutputTitle => 'Choisir un haut-parleur';

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'cache/image_cache.dart';
+import 'music/images.dart';
 import 'music/models.dart' as m;
 import 'platform/file_image.dart';
 import 'sort_order.dart';
@@ -8,7 +9,12 @@ import 'sort_order.dart';
 // Data for the UI: Track.ref points to the song in its source.
 
 /// A cover can be a local absolute path, file:// or an http(s) URL.
-ImageProvider coverImage(String id) {
+///
+/// [px] is the width the image is drawn at in device pixels (logical width ×
+/// device pixel ratio × any scale). When known, a plugin's smaller size
+/// variant of [id] is loaded instead of the full image (see [ImageVariants]).
+ImageProvider coverImage(String id, {int? px}) {
+  id = ImageVariants.resolve(id, px);
   if (id.startsWith('http://') || id.startsWith('https://')) {
     return DiskCachedImage(id);
   }
@@ -208,14 +214,6 @@ class SongSection {
   const SongSection(this.label, this.count, this.rows);
   final String label, count;
   final List<SongRow> rows;
-}
-
-// ───────────── Library · Artists (bubbles) ─────────────
-
-class Bubble {
-  const Bubble(this.name, this.cover, this.d);
-  final String name, cover;
-  final double d;
 }
 
 // ───────────── Playlists ─────────────

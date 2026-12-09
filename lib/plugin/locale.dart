@@ -8,6 +8,7 @@
 //    with the same prefix (en → en-US.json, first by file name order)
 
 import 'dart:convert';
+
 import '../platform/io.dart';
 
 import 'package:path/path.dart' as p;
@@ -103,7 +104,7 @@ Map<String, String>? _readJsonMap(String path) {
 
 final Map<(String, String, String), Map<String, String>> _cache = {};
 
-/// Translates a plugin's static text (name, description, settings, navigation etc. in plugin.json) on the main (UI) isolate.
+/// Translates a plugin's static text (name, description, settings etc. in plugin.json) on the main (UI) isolate.
 String pluginTranslate(
   String dir,
   String language,

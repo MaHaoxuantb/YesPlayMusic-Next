@@ -973,10 +973,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get pluginCapabilitiesProvided => 'Udostępniane możliwości';
 
   @override
-  String get pluginNavIconHint =>
-      'Elementy z ikoną są dodawane do paska bocznego';
-
-  @override
   String get pluginTrustHint => 'Instaluj wtyczki wyłącznie z zaufanych źródeł';
 
   @override
@@ -1589,10 +1585,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get localRecentlyAdded => 'Ostatnio dodane';
-
-  @override
-  String get localEmptyHint =>
-      'Brak utworów. Dodaj folder z muzyką w Ustawieniach';
 
   @override
   String get localArtistNotFound => 'Nie znaleziono wykonawcy';
@@ -2502,21 +2494,6 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Wyjście konsoli, zdarzenia cyklu życia i wyniki wywołań z tej sesji pojawią się tutaj';
-
-  @override
-  String get pluginDiagnosticsKindConsole => 'Konsola';
-
-  @override
-  String get pluginDiagnosticsKindLifecycle => 'Cykl życia';
-
-  @override
-  String get pluginDiagnosticsKindCall => 'Wywołanie';
-
-  @override
-  String get pluginDiagnosticsOk => 'Sukces';
-
-  @override
-  String get pluginDiagnosticsFailed => 'Błąd';
 
   @override
   String get webUiOutputTitle => 'Wybierz głośnik';

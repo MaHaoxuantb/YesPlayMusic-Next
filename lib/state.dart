@@ -4,7 +4,8 @@ import 'dart:convert';
 
 import 'platform/io.dart';
 
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart'
+    show kDebugMode, kProfileMode, listEquals;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as p;
@@ -437,23 +438,31 @@ class AppState extends ChangeNotifier {
       ? Directory.systemTemp.createTempSync('ypm_test_').path
       : null;
 
+  /// Suffix of the app data and cache directories in debug/profile builds so a
+  /// dev binary never shares prefs, caches or window state with the installed
+  /// release. The native runners mirror this: native/app_dir_name.h, set per
+  /// build mode (SWIFT_ACTIVE_COMPILATION_CONDITIONS in the Xcode project on
+  /// macOS, `$<CONFIG:Debug|Profile>` in the Linux and Windows CMake).
+  static String get _appDirName =>
+      kDebugMode || kProfileMode ? 'YesPlayMusic-dev' : 'YesPlayMusic';
+
   static String _cacheDir() {
     if (_testRoot case final t?) return p.join(t, 'cache');
     final env = Platform.environment;
     if ((Platform.isMacOS || Platform.isIOS) && _home.isNotEmpty) {
-      return p.join(_home, 'Library', 'Caches', 'YesPlayMusic');
+      return p.join(_home, 'Library', 'Caches', _appDirName);
     }
     if (Platform.isWindows && (env['LOCALAPPDATA'] ?? '').isNotEmpty) {
-      return p.join(env['LOCALAPPDATA']!, 'YesPlayMusic', 'Cache');
+      return p.join(env['LOCALAPPDATA']!, _appDirName, 'Cache');
     }
     if (Platform.isLinux && _home.isNotEmpty) {
       final xdg = env['XDG_CACHE_HOME'] ?? '';
       return p.join(
         xdg.isNotEmpty ? xdg : p.join(_home, '.cache'),
-        'YesPlayMusic',
+        _appDirName,
       );
     }
-    return p.join(Directory.systemTemp.path, 'YesPlayMusic');
+    return p.join(Directory.systemTemp.path, _appDirName);
   }
 
   /// Local music is being scanned. While scanning, an empty library doesn't show the empty state, avoiding a flash at launch.
@@ -777,18 +786,20 @@ class AppState extends ChangeNotifier {
   Map<String, String> pluginErrors = const {};
 
   /// App data directory: ~/Library/Application Support/YesPlayMusic on macOS.
+  /// Debug/profile builds use the `-dev` suffixed [_appDirName] so dev and
+  /// release data never mix; release behavior is unchanged.
   static String supportDir() {
     if (_testRoot case final t?) return p.join(t, 'support');
     if (Platform.isMacOS || Platform.isIOS) {
-      return p.join(_home, 'Library', 'Application Support', 'YesPlayMusic');
+      return p.join(_home, 'Library', 'Application Support', _appDirName);
     }
     if (Platform.isWindows) {
-      return p.join(Platform.environment['APPDATA'] ?? _home, 'YesPlayMusic');
+      return p.join(Platform.environment['APPDATA'] ?? _home, _appDirName);
     }
     final xdg = Platform.environment['XDG_DATA_HOME'] ?? '';
     return p.join(
       xdg.isNotEmpty ? xdg : p.join(_home, '.local', 'share'),
-      'YesPlayMusic',
+      _appDirName,
     );
   }
 
@@ -2303,7 +2314,7 @@ class AppState extends ChangeNotifier {
     return al;
   }
 
-  /// Artists in the bubbles: all artists from the source, or counted from songs and albums; sorted by song count
+  /// Artists in the list: all artists from the source, or counted from songs and albums; sorted by song count
   /// (album count when there are no songs), descending.
   List<LibraryArtist> _libraryArtists(
     String source,
@@ -2789,6 +2800,9 @@ class AppState extends ChangeNotifier {
 
   /// Which song is currently loaded in the engine (Track.key).
   String? _loadedKey;
+  String? _loadingKey;
+  bool _skipUnavailableOnLoad = true;
+  int _unavailableLoadFailures = 0;
 
   /// Which song the engine has actually opened. After switching songs and before the new one opens, it's still the old song (or empty),
   /// so the old song's progress and "finished" must not be credited to the new one.
@@ -3617,12 +3631,16 @@ class AppState extends ChangeNotifier {
       webUi.notifyOutputChanged();
       return;
     }
-    if (_loadedKey == t.key && _engineKey == t.key) {
-      playing ? await _eng.play() : await _eng.pause();
-      if (playing) _schedulePrefetch();
-      return;
+    if (_loadedKey == t.key) {
+      if (_engineKey == t.key) {
+        playing ? await _eng.play() : await _eng.pause();
+        if (playing) _schedulePrefetch();
+        return;
+      }
+      if (_loadingKey == t.key) return;
     }
     _loadedKey = t.key;
+    _loadingKey = t.key;
     _scrubbing = false;
     _armedSig = null;
     _gaplessDurationPending = false;
@@ -3648,21 +3666,21 @@ class AppState extends ChangeNotifier {
     // Cancels prefetch downloads that fell out of the lookahead right away;
     // the next pass is only re-debounced once this track actually opens
     _reconcilePrefetch();
-    // Disk audio cache hit (valid for a month): play the local file directly, no network and no SWR
-    m.AudioStream? cached;
-    if (audioKey != null) {
-      cached = await audioCache.get(audioKey);
-      if (_loadedKey != t.key) return;
-    }
-    final preloaded = cached == null ? _takePreloadedStream(t.key) : null;
-    // When skipping through songs quickly, only ask the plugin for the URL and lyrics of the song that's settled on; preloaded ones start right away.
-    if (ref.source != 'local' && cached == null && preloaded == null) {
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-      if (_loadedKey != t.key) return;
-    }
-    _loadLyrics(t);
-    final streamGen = _streamGen(ref.source);
     try {
+      // Disk audio cache hit (valid for a month): play the local file directly, no network and no SWR
+      m.AudioStream? cached;
+      if (audioKey != null) {
+        cached = await audioCache.get(audioKey);
+        if (_loadedKey != t.key) return;
+      }
+      final preloaded = cached == null ? _takePreloadedStream(t.key) : null;
+      // When skipping through songs quickly, only ask the plugin for the URL and lyrics of the song that's settled on; preloaded ones start right away.
+      if (ref.source != 'local' && cached == null && preloaded == null) {
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        if (_loadedKey != t.key) return;
+      }
+      _loadLyrics(t);
+      final streamGen = _streamGen(ref.source);
       final s = cached ?? preloaded ?? await sources.stream(ref);
       // Switched to another song while fetching the URL
       if (_loadedKey != t.key) return;
@@ -3678,6 +3696,10 @@ class AppState extends ChangeNotifier {
         gainDb: streamGainDb(s, rg),
       );
       if (_loadedKey == t.key) {
+        // The load settled: the direct-selection suppression was for this one
+        // load, so skipping is armed again for whatever plays next.
+        _skipUnavailableOnLoad = true;
+        _unavailableLoadFailures = 0;
         _engineKey = t.key;
         _engineStream = s;
         // The duration event can arrive before open finishes.
@@ -3702,8 +3724,19 @@ class AppState extends ChangeNotifier {
     } on SourceError catch (e) {
       if (_loadedKey != t.key) return;
       _loadedKey = null;
+      // The direct-selection suppression covers one load only: it is consumed
+      // when that load settles, so natural playback after it skips again.
+      final skipLoad = _skipUnavailableOnLoad;
+      _skipUnavailableOnLoad = true;
+      final reason = e.reason.isEmpty
+          ? L.toastCannotPlayTrack(t.title)
+          : e.reason;
+      if (e.kind == SourceErrorKind.unavailable && skipLoad && playing) {
+        _skipUnavailable(reason);
+        return;
+      }
       playing = false;
-      showToast(e.reason.isEmpty ? L.toastCannotPlayTrack(t.title) : e.reason);
+      showToast(reason);
       notifyListeners();
     } catch (e) {
       // Unexpected errors like the engine failing to open: drop this song too. Otherwise _loadedKey would stay on it,
@@ -3714,6 +3747,8 @@ class AppState extends ChangeNotifier {
       playing = false;
       showToast(L.toastCannotPlayTrack(t.title));
       notifyListeners();
+    } finally {
+      if (_loadingKey == t.key) _loadingKey = null;
     }
   }
 
@@ -3789,8 +3824,36 @@ class AppState extends ChangeNotifier {
     _sync();
   }
 
+  /// The current song's stream failed with `unavailable` while the user meant
+  /// to listen: notify, then move on as "next" does. The skip goes through
+  /// [_next] so shuffle order, repeat and the station stall/top-up flow behave
+  /// exactly as if the user pressed next. Stops instead when the failure count
+  /// covers the whole queue: with repeat-all that's a full pass where nothing
+  /// played, and a single-track queue (or repeat-one on one song) would only
+  /// fail the same song again.
+  void _skipUnavailable(String reason) {
+    showToast(reason);
+    _unavailableLoadFailures++;
+    // At the end with repeat off a plain queue is done, but a station asks
+    // its source for the next batch instead, so that case goes through _next.
+    final atEnd =
+        index + 1 >= queue.length &&
+        repeatMode == LoopMode.off &&
+        station == null;
+    if (atEnd || _unavailableLoadFailures >= queue.length) {
+      playing = false;
+      notifyListeners();
+      return;
+    }
+    _next(play: true);
+  }
+
   /// Next track. With [play] false it only moves to it without playing (for the sleep timer).
   void next({bool play = true}) {
+    // User-initiated navigation re-arms skipping and forgives the failure chain;
+    // [_next] itself must not reset these or a skip chain would never terminate.
+    _skipUnavailableOnLoad = true;
+    _unavailableLoadFailures = 0;
     _next(play: play);
   }
 
@@ -3833,6 +3896,8 @@ class AppState extends ChangeNotifier {
 
   void prev({bool play = true}) {
     if (queue.isEmpty) return;
+    _skipUnavailableOnLoad = true;
+    _unavailableLoadFailures = 0;
     // Pressing prev while paused in the app also starts playing right away;
     // MPRIS passes play=false because its Previous method preserves paused state.
     if (position > 3 || index == 0) {
@@ -3860,6 +3925,8 @@ class AppState extends ChangeNotifier {
   /// Plays a song: jumps to it if it's in the queue, otherwise inserts it after the current one.
   void playTrack(Track t) {
     checkLiked([t]);
+    _skipUnavailableOnLoad = false;
+    _unavailableLoadFailures = 0;
     final i = queue.indexWhere((q) => q.key == t.key);
     if (i >= 0) {
       index = i;
@@ -3905,6 +3972,8 @@ class AppState extends ChangeNotifier {
     bool? shuffled,
   }) {
     if (ts.isEmpty) return;
+    _skipUnavailableOnLoad = true;
+    _unavailableLoadFailures = 0;
     queueFrom = from;
     _queueName = name;
     queue = List.of(ts);
@@ -3932,6 +4001,8 @@ class AppState extends ChangeNotifier {
 
   void playQueueAt(int i) {
     if (queue.isEmpty) return;
+    _skipUnavailableOnLoad = false;
+    _unavailableLoadFailures = 0;
     final previous = index;
     index = i.clamp(0, queue.length - 1);
     position = 0;
@@ -3994,6 +4065,8 @@ class AppState extends ChangeNotifier {
       position = 0;
       trackSeq++;
       _restartLoadedTrack();
+      _skipUnavailableOnLoad = true;
+      _unavailableLoadFailures = 0;
     }
     _playerStructureChanged();
     notifyListeners();
@@ -5877,7 +5950,7 @@ class LibraryArtist {
   /// The page it opens; not tappable when empty.
   final String route;
 
-  /// Number of songs (or albums) by this artist in the library, which decides the bubble size.
+  /// Number of songs (or albums) by this artist in the library, shown in the list and deciding its order.
   final int weight;
 }
 

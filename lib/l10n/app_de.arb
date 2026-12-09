@@ -287,7 +287,6 @@
   "pluginPermStorage": "Daten speichern",
   "pluginPermStorageDetail": "Speichert Einstellungen, Anmeldestatus und Cache",
   "pluginCapabilitiesProvided": "Bereitgestellte Funktionen",
-  "pluginNavIconHint": "Einträge mit Symbol erscheinen in der Seitenleiste",
   "pluginTrustHint": "Installieren Sie nur Plugins aus vertrauenswürdigen Quellen",
   "pluginInstalling": "Wird installiert…",
   "pluginYourServer": "Ihr konfigurierter Server",
@@ -460,7 +459,6 @@
   "greetingAfternoon": "Guten Nachmittag",
   "greetingEvening": "Guten Abend",
   "localRecentlyAdded": "Zuletzt hinzugefügt",
-  "localEmptyHint": "Noch keine Titel. Fügen Sie in den Einstellungen einen Musikordner hinzu",
   "localArtistNotFound": "Künstler nicht gefunden",
   "localFileMovedOrDeleted": "Datei wurde verschoben oder gelöscht",
   "timeJustNow": "Gerade eben",
@@ -692,11 +690,6 @@
   "pluginDiagnostics": "Diagnose",
   "pluginDiagnosticsEmpty": "Noch keine Diagnosen",
   "pluginDiagnosticsEmptySub": "Konsolenausgaben, Lebenszyklusereignisse und Aufrufergebnisse dieser App-Sitzung erscheinen hier",
-  "pluginDiagnosticsKindConsole": "Konsole",
-  "pluginDiagnosticsKindLifecycle": "Lebenszyklus",
-  "pluginDiagnosticsKindCall": "Operationsaufruf",
-  "pluginDiagnosticsOk": "Erfolgreich",
-  "pluginDiagnosticsFailed": "Fehlgeschlagen",
   "webUiOutputTitle": "Lautsprecher wählen",
   "webUiOutputThisComputer": "Dieser Computer"
 }

@@ -287,7 +287,6 @@
   "pluginPermStorage": "Хранение данных",
   "pluginPermStorageDetail": "Сохраняет настройки, сессию и кэш",
   "pluginCapabilitiesProvided": "Предоставляемые возможности",
-  "pluginNavIconHint": "Пункты со значками добавляются на боковую панель",
   "pluginTrustHint": "Устанавливайте плагины только из надёжных источников",
   "pluginInstalling": "Установка…",
   "pluginYourServer": "ваш сервер",
@@ -460,7 +459,6 @@
   "greetingAfternoon": "Добрый день",
   "greetingEvening": "Добрый вечер",
   "localRecentlyAdded": "Недавно добавленные",
-  "localEmptyHint": "Треков пока нет. Добавьте папку с музыкой в настройках",
   "localArtistNotFound": "Исполнитель не найден",
   "localFileMovedOrDeleted": "Файл перемещён или удалён",
   "timeJustNow": "Только что",
@@ -692,11 +690,6 @@
   "pluginDiagnostics": "Диагностика",
   "pluginDiagnosticsEmpty": "Диагностики пока нет",
   "pluginDiagnosticsEmptySub": "Вывод консоли, события жизненного цикла и результаты вызовов за этот сеанс приложения появятся здесь",
-  "pluginDiagnosticsKindConsole": "Консоль",
-  "pluginDiagnosticsKindLifecycle": "Жизненный цикл",
-  "pluginDiagnosticsKindCall": "Вызов операции",
-  "pluginDiagnosticsOk": "Успешно",
-  "pluginDiagnosticsFailed": "Ошибка",
   "webUiOutputTitle": "Выбрать динамик",
   "webUiOutputThisComputer": "Этот компьютер"
 }

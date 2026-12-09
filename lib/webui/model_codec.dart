@@ -34,7 +34,6 @@ Map<String, Object?> accountToJson(Account a) => {
   'id': a.id,
   'name': a.name,
   if (a.imageUrl.isNotEmpty) 'imageUrl': a.imageUrl,
-  if (a.page.isNotEmpty) 'page': a.page,
 };
 
 Map<String, Object?> profileToJson(Profile p) => {
@@ -127,13 +126,6 @@ Map<String, Object?> modeToJson(Mode m) => {
   if (m.station.isNotEmpty) 'station': m.station,
 };
 
-Map<String, Object?> linkToJson(Link l) => {
-  'title': l.title,
-  'page': l.page,
-  if (l.subtitle.isNotEmpty) 'subtitle': l.subtitle,
-  if (l.imageUrl.isNotEmpty) 'imageUrl': l.imageUrl,
-};
-
 Map<String, Object?> sectionToJson(Section s) => {
   if (s.title.isNotEmpty) 'title': s.title,
   if (s.style.isNotEmpty) 'style': s.style,
@@ -143,18 +135,10 @@ Map<String, Object?> sectionToJson(Section s) => {
   if (s.artists.isNotEmpty) 'artists': [for (final a in s.artists) a.toJson()],
   if (s.playlists.isNotEmpty)
     'playlists': [for (final p in s.playlists) playlistToJson(p)],
-  if (s.links.isNotEmpty) 'links': [for (final l in s.links) linkToJson(l)],
-  if (s.morePage.isNotEmpty) 'morePage': s.morePage,
-  if (s.empty.isNotEmpty) 'empty': s.empty,
-  if (s.pageTitle.isNotEmpty) 'pageTitle': s.pageTitle,
   if (s.subtitle.isNotEmpty) 'subtitle': s.subtitle,
 };
 
 Map<String, Object?> browseToJson(Browse b) => {
-  if (b.title.isNotEmpty) 'title': b.title,
-  if (b.subtitle.isNotEmpty) 'subtitle': b.subtitle,
-  if (b.imageUrl.isNotEmpty) 'imageUrl': b.imageUrl,
-  if (b.description.isNotEmpty) 'description': b.description,
   'sections': [for (final s in b.sections) sectionToJson(s)],
   if (b.tabs.isNotEmpty) 'tabs': [for (final t in b.tabs) choiceToJson(t)],
   if (b.filters.isNotEmpty)
@@ -188,16 +172,6 @@ Map<String, Object?> sourceInfoToJson(SourceInfo info) => {
   'name': info.name,
   if (info.version.isNotEmpty) 'version': info.version,
   'playback': info.playback.name,
-  if (info.navigation.isNotEmpty)
-    'navigation': [
-      for (final n in info.navigation)
-        {
-          if (n.title.isNotEmpty) 'title': n.title,
-          if (n.page.isNotEmpty) 'page': n.page,
-          if (n.builtin.isNotEmpty) 'builtin': n.builtin,
-          if (n.icon.isNotEmpty) 'icon': n.icon,
-        },
-    ],
   if (info.searchKinds.isNotEmpty)
     'searchKinds': [for (final k in info.searchKinds) k.name],
 };

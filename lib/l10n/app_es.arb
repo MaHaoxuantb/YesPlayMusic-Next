@@ -287,7 +287,6 @@
   "pluginPermStorage": "Guardar datos",
   "pluginPermStorageDetail": "Guarda ajustes, sesión y caché",
   "pluginCapabilitiesProvided": "Capacidades ofrecidas",
-  "pluginNavIconHint": "Los elementos con icono se añaden a la barra lateral",
   "pluginTrustHint": "Instala solo plugins de fuentes de confianza",
   "pluginInstalling": "Instalando…",
   "pluginYourServer": "tu servidor configurado",
@@ -460,7 +459,6 @@
   "greetingAfternoon": "Buenas tardes",
   "greetingEvening": "Buenas noches",
   "localRecentlyAdded": "Añadidos recientemente",
-  "localEmptyHint": "Aún no hay canciones. Añade una carpeta de música en Ajustes",
   "localArtistNotFound": "Artista no encontrado",
   "localFileMovedOrDeleted": "El archivo se movió o eliminó",
   "timeJustNow": "Ahora mismo",
@@ -692,11 +690,6 @@
   "pluginDiagnostics": "Diagnóstico",
   "pluginDiagnosticsEmpty": "Aún no hay diagnósticos",
   "pluginDiagnosticsEmptySub": "La salida de consola, los eventos de ciclo de vida y los resultados de llamadas de esta sesión aparecerán aquí",
-  "pluginDiagnosticsKindConsole": "Consola",
-  "pluginDiagnosticsKindLifecycle": "Ciclo de vida",
-  "pluginDiagnosticsKindCall": "Llamada de operación",
-  "pluginDiagnosticsOk": "Correcto",
-  "pluginDiagnosticsFailed": "Falló",
   "webUiOutputTitle": "Seleccionar altavoz",
   "webUiOutputThisComputer": "Este ordenador"
 }

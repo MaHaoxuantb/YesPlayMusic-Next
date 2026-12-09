@@ -942,9 +942,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginCapabilitiesProvided => '제공하는 기능';
 
   @override
-  String get pluginNavIconHint => '아이콘이 있는 항목은 사이드바에 추가됩니다';
-
-  @override
   String get pluginTrustHint => '신뢰할 수 있는 출처의 플러그인만 설치하세요';
 
   @override
@@ -1543,9 +1540,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get localRecentlyAdded => '최근 추가됨';
-
-  @override
-  String get localEmptyHint => '아직 노래가 없습니다. 설정에서 음악 폴더를 추가하세요';
 
   @override
   String get localArtistNotFound => '아티스트를 찾을 수 없습니다';
@@ -2449,21 +2443,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       '이 앱 세션의 콘솔 출력, 수명 주기 이벤트, 호출 결과가 여기에 표시됩니다';
-
-  @override
-  String get pluginDiagnosticsKindConsole => '콘솔';
-
-  @override
-  String get pluginDiagnosticsKindLifecycle => '수명 주기';
-
-  @override
-  String get pluginDiagnosticsKindCall => '작업 호출';
-
-  @override
-  String get pluginDiagnosticsOk => '성공';
-
-  @override
-  String get pluginDiagnosticsFailed => '실패';
 
   @override
   String get webUiOutputTitle => '스피커 선택';

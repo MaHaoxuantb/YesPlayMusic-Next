@@ -1364,6 +1364,7 @@ class _CoverSeg extends StatelessWidget {
       );
     }
     return Tap(
+      key: ValueKey('np-seg-$icon'),
       tip: tip,
       tipOnCover: true,
       onTap: onTap,
@@ -1412,6 +1413,7 @@ class _WhiteControls extends StatelessWidget {
       double w,
       VoidCallback onTap,
     ) => Tap(
+      key: ValueKey('np-ctl-$icon'),
       tip: tip,
       tipOnCover: true,
       onTap: onTap,

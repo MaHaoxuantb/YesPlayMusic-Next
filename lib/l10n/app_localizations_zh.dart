@@ -940,9 +940,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginCapabilitiesProvided => '提供这些能力';
 
   @override
-  String get pluginNavIconHint => '带图标的会加到侧边栏';
-
-  @override
   String get pluginTrustHint => '请只安装可信来源的插件';
 
   @override
@@ -1537,9 +1534,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get localRecentlyAdded => '最近添加';
-
-  @override
-  String get localEmptyHint => '还没有歌曲，去设置里添加音乐文件夹';
 
   @override
   String get localArtistNotFound => '找不到这位艺人';
@@ -2429,21 +2423,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pluginDiagnosticsEmptySub => '本次应用运行期间的控制台输出、生命周期事件和调用结果会显示在这里';
-
-  @override
-  String get pluginDiagnosticsKindConsole => '控制台';
-
-  @override
-  String get pluginDiagnosticsKindLifecycle => '生命周期';
-
-  @override
-  String get pluginDiagnosticsKindCall => '操作调用';
-
-  @override
-  String get pluginDiagnosticsOk => '成功';
-
-  @override
-  String get pluginDiagnosticsFailed => '失败';
 
   @override
   String get webUiOutputTitle => '选择播放设备';
@@ -3387,9 +3366,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginCapabilitiesProvided => '提供以下能力';
 
   @override
-  String get pluginNavIconHint => '帶圖示的項目會加入側邊欄';
-
-  @override
   String get pluginTrustHint => '請僅安裝可信任來源的外掛';
 
   @override
@@ -3984,9 +3960,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get localRecentlyAdded => '最近新增';
-
-  @override
-  String get localEmptyHint => '還沒有歌曲，前往設定新增音樂資料夾';
 
   @override
   String get localArtistNotFound => '找不到這位藝人';
@@ -4876,21 +4849,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pluginDiagnosticsEmptySub => '本次應用程式執行期間的控制台輸出、生命週期事件和呼叫結果會顯示在這裡';
-
-  @override
-  String get pluginDiagnosticsKindConsole => '控制台';
-
-  @override
-  String get pluginDiagnosticsKindLifecycle => '生命週期';
-
-  @override
-  String get pluginDiagnosticsKindCall => '操作呼叫';
-
-  @override
-  String get pluginDiagnosticsOk => '成功';
-
-  @override
-  String get pluginDiagnosticsFailed => '失敗';
 
   @override
   String get webUiOutputTitle => '選擇播放裝置';
