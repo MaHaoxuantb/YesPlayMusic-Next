@@ -387,10 +387,10 @@ class _ArtistPageState extends State<ArtistPage> {
                               const SizedBox(width: 12),
                               Cover(d.avatar, w: 40, h: 40, r: 20),
                               const SizedBox(width: 12),
-                              Flexible(
+                              Expanded(
                                 child: tx(d.name, 20, w: w800, f: F.wide),
                               ),
-                              const Spacer(),
+                              const SizedBox(width: 16),
                               actions(40),
                             ],
                           ),
