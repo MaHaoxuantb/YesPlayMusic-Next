@@ -841,6 +841,7 @@ Widget _renderBound(
         app.shuffle ? (fgColor ?? accent) : pal.muted,
         st.size,
         app.toggleShuffle,
+        keepColorOnHover: app.shuffle,
       );
     case 'control.repeat':
       return _boundIconBtn(
@@ -853,6 +854,7 @@ Widget _renderBound(
         app.repeatMode != LoopMode.off ? (fgColor ?? accent) : pal.muted,
         st.size,
         app.toggleRepeat,
+        keepColorOnHover: app.repeatMode != LoopMode.off,
       );
     case 'control.like':
       final liked = item != null ? item.liked : app.isLiked;
@@ -862,6 +864,7 @@ Widget _renderBound(
         liked ? heart : (fgColor ?? pal.muted),
         st.size,
         item?.onToggleLike ?? app.toggleLike,
+        keepColorOnHover: liked,
       );
     case 'control.addToPlaylist':
       if (!app.canAddToPlaylist) return const SizedBox.shrink();
@@ -893,6 +896,7 @@ Widget _renderBound(
         app.showLyricTranslation ? (fgColor ?? accent) : pal.muted,
         st.size,
         app.toggleLyricTranslation,
+        keepColorOnHover: app.showLyricTranslation,
       );
     case 'control.queue':
       final inQueue = app.npOpen && app.npTab == NpTab.queue;
@@ -902,6 +906,7 @@ Widget _renderBound(
         inQueue ? accent : ink,
         st.size,
         () => app.openNowPlaying(inQueue ? NpTab.lyrics : NpTab.queue),
+        keepColorOnHover: inQueue,
       );
     case 'control.miniLyric':
       return _boundIconBtn(
@@ -910,6 +915,7 @@ Widget _renderBound(
         app.miniLyric ? accent : (fgColor ?? pal.muted),
         st.size,
         () => app.miniLyric = !app.miniLyric,
+        keepColorOnHover: app.miniLyric,
       );
     case 'control.volume':
       final w = st.width ?? 96;
@@ -1034,8 +1040,9 @@ Widget _boundIconBtn(
   String tip,
   Color color,
   double? size,
-  VoidCallback onTap,
-) {
+  VoidCallback onTap, {
+  bool keepColorOnHover = false,
+}) {
   final box = size ?? 32;
   return Tap(
     tip: tip,
@@ -1049,7 +1056,7 @@ Widget _boundIconBtn(
           child: Ico(
             icon,
             size: (box * 0.62).clamp(16, 24),
-            color: h ? P.ink : color,
+            color: (h && !keepColorOnHover) ? P.ink : color,
           ),
         ),
       ),
