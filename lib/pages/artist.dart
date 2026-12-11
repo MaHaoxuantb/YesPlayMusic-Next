@@ -151,208 +151,277 @@ class _ArtistPageState extends State<ArtistPage> {
         Positioned.fill(
           child: ScrollEdgeFade(
             fadeStart: !_sticky,
-            child: SingleChildScrollView(
-              controller: _scroll,
-              padding: const EdgeInsets.fromLTRB(40, 20, 40, 140),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  BackBtn(onTap: app.back),
-                  const SizedBox(height: 32),
-                  FadeIn(
-                    child: Row(
-                      children: [
-                        Cover(d.avatar, w: 148, h: 148, r: 74),
-                        const SizedBox(width: 32),
-                        Expanded(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final contentW = (box.maxWidth - 80).clamp(
+                  240.0,
+                  double.infinity,
+                );
+                final discGrid =
+                    tabs.isNotEmpty &&
+                    C.artistPage.discography == DiscographyLayout.grid;
+                final discs = tabs.isNotEmpty
+                    ? tabs[tab].$2
+                    : const <ArtistDisc>[];
+                final gridCols = ((contentW + 20) / (170 + 20)).floor().clamp(
+                  2,
+                  6,
+                );
+                final gridW = (contentW - 20 * (gridCols - 1)) / gridCols;
+                final scale = MediaQuery.textScalerOf(context);
+                final tyScale = activeLook.tokens.type.sizeScale;
+                final gridExtent =
+                    (gridW +
+                            28 +
+                            (scale.scale(14 * tyScale) +
+                                    scale.scale(12 * tyScale)) *
+                                1.5)
+                        .ceilToDouble();
+                return CustomScrollView(
+                  controller: _scroll,
+                  slivers: [
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(
+                        40,
+                        20,
+                        40,
+                        discGrid || d.similar.isNotEmpty ? 0 : 140,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            BackBtn(onTap: app.back),
+                            const SizedBox(height: 32),
+                            FadeIn(
+                              child: Row(
+                                children: [
+                                  Cover(d.avatar, w: 148, h: 148, r: 74),
+                                  const SizedBox(width: 32),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        tx(
+                                          context.l10n.tabArtists,
+                                          13,
+                                          w: w700,
+                                          f: F.semi,
+                                          c: P.muted,
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Transform.translate(
+                                          offset: const Offset(-2, 0),
+                                          child: tx(
+                                            d.name,
+                                            60,
+                                            w: w900,
+                                            f: F.wide,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  actions(48),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 48),
+                            if (d.latest != null || d.hot.isNotEmpty)
+                              FadeIn(delay: 60, child: _Top(data: d)),
+                            if (tabs.isNotEmpty) ...[
+                              const SizedBox(height: 36),
+                              SizedBox(
+                                height: 28,
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    for (final (i, t) in [
+                                      for (final t in tabs)
+                                        (t.$1, '${t.$2.length}'),
+                                    ].indexed) ...[
+                                      if (i > 0) const SizedBox(width: 28),
+                                      Tap(
+                                        onTap: () {
+                                          if (widget
+                                              .restorationKey
+                                              .isNotEmpty) {
+                                            _memory.writeValue(
+                                              '${widget.restorationKey}|tab',
+                                              i,
+                                            );
+                                          }
+                                          setState(() => _tab = i);
+                                        },
+                                        builder: (_, h, _) => Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.baseline,
+                                          textBaseline: TextBaseline.alphabetic,
+                                          children: [
+                                            AnimatedDefaultTextStyle(
+                                              duration: fast,
+                                              style: ts(
+                                                20,
+                                                w: w700,
+                                                f: F.semi,
+                                                c: i == tab
+                                                    ? P.ink
+                                                    : (h ? P.muted : P.faint),
+                                              ),
+                                              child: CjkText(t.$1),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            tx(
+                                              t.$2,
+                                              13,
+                                              w: w700,
+                                              c: i == tab ? P.muted : P.faint,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                    const Spacer(),
+                                    // Over one screen (6 cards) it pages horizontally, with no "All"
+                                    if (!discGrid && tabs[tab].$2.length > 6)
+                                      _DiscPager(
+                                        key: ValueKey(tab),
+                                        controller: _disc(tab),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              if (!discGrid)
+                                AnimatedSwitcher(
+                                  transitionBuilder: fadeOnly,
+                                  duration: const Duration(milliseconds: 260),
+                                  child: Builder(
+                                    key: ValueKey((
+                                      tab,
+                                      C.artistPage.discography,
+                                    )),
+                                    builder: (context) {
+                                      final w = (contentW - 20 * 5) / 6;
+                                      return SizedBox(
+                                        height:
+                                            w +
+                                            28 +
+                                            (scale.scale(14 * tyScale) +
+                                                    scale.scale(12 * tyScale)) *
+                                                1.5,
+                                        child: ScrollEdgeFade(
+                                          axis: Axis.horizontal,
+                                          child: ListView.separated(
+                                            controller: _disc(tab),
+                                            scrollDirection: Axis.horizontal,
+                                            padding: EdgeInsets.zero,
+                                            physics: discs.length > 6
+                                                ? null
+                                                : const NeverScrollableScrollPhysics(),
+                                            itemCount: discs.length,
+                                            separatorBuilder: (_, _) =>
+                                                const SizedBox(width: 20),
+                                            itemBuilder: (_, i) => SizedBox(
+                                              width: w,
+                                              child: FadeIn(
+                                                delay: (i < 6 ? i : 6) * 30,
+                                                child: _DiscCard(
+                                                  d: discs[i],
+                                                  width: w,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (discGrid)
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(
+                          40,
+                          0,
+                          40,
+                          d.similar.isNotEmpty ? 0 : 140,
+                        ),
+                        sliver: SliverGrid.builder(
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: gridCols,
+                                crossAxisSpacing: 20,
+                                mainAxisSpacing: 24,
+                                mainAxisExtent: gridExtent,
+                              ),
+                          itemCount: discs.length,
+                          itemBuilder: (_, i) => FadeIn(
+                            delay: (i < 12 ? i : 12) * 25,
+                            child: _DiscCard(d: discs[i], width: gridW),
+                          ),
+                        ),
+                      ),
+                    if (d.similar.isNotEmpty)
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(40, 40, 40, 140),
+                        sliver: SliverToBoxAdapter(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              tx(
-                                context.l10n.tabArtists,
-                                13,
-                                w: w700,
-                                f: F.semi,
-                                c: P.muted,
-                              ),
-                              const SizedBox(height: 4),
-                              Transform.translate(
-                                offset: const Offset(-2, 0),
-                                child: tx(d.name, 60, w: w900, f: F.wide),
+                              SectionTitle(context.l10n.artistSimilar),
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  for (final s in d.similar.take(8))
+                                    Tap(
+                                      onTap: s.route.isEmpty
+                                          ? null
+                                          : () => app.go(s.route),
+                                      onMenu: s.menu == null
+                                          ? null
+                                          : (p) => showMenu(
+                                              context,
+                                              p,
+                                              s.menu!(context),
+                                            ),
+                                      builder: (_, h, p) => SizedBox(
+                                        width: 128,
+                                        child: Column(
+                                          children: [
+                                            PressScale(
+                                              pressed: p,
+                                              hover: h,
+                                              up: 1.05,
+                                              child: Cover(
+                                                s.cover,
+                                                w: 128,
+                                                h: 128,
+                                                r: 64,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 10),
+                                            tx(s.name, 13, w: w700, f: F.semi),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                ],
                               ),
                             ],
                           ),
                         ),
-                        actions(48),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 48),
-                  if (d.latest != null || d.hot.isNotEmpty)
-                    FadeIn(delay: 60, child: _Top(data: d)),
-                  if (tabs.isNotEmpty) ...[
-                    const SizedBox(height: 36),
-                    SizedBox(
-                      height: 28,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          for (final (i, t) in [
-                            for (final t in tabs) (t.$1, '${t.$2.length}'),
-                          ].indexed) ...[
-                            if (i > 0) const SizedBox(width: 28),
-                            Tap(
-                              onTap: () {
-                                if (widget.restorationKey.isNotEmpty) {
-                                  _memory.writeValue(
-                                    '${widget.restorationKey}|tab',
-                                    i,
-                                  );
-                                }
-                                setState(() => _tab = i);
-                              },
-                              builder: (_, h, _) => Row(
-                                crossAxisAlignment: CrossAxisAlignment.baseline,
-                                textBaseline: TextBaseline.alphabetic,
-                                children: [
-                                  AnimatedDefaultTextStyle(
-                                    duration: fast,
-                                    style: ts(
-                                      20,
-                                      w: w700,
-                                      f: F.semi,
-                                      c: i == tab
-                                          ? P.ink
-                                          : (h ? P.muted : P.faint),
-                                    ),
-                                    child: CjkText(t.$1),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  tx(
-                                    t.$2,
-                                    13,
-                                    w: w700,
-                                    c: i == tab ? P.muted : P.faint,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                          const Spacer(),
-                          // Over one screen (6 cards) it pages horizontally, with no "All"
-                          if (C.artistPage.discography ==
-                                  DiscographyLayout.shelf &&
-                              tabs[tab].$2.length > 6)
-                            _DiscPager(
-                              key: ValueKey(tab),
-                              controller: _disc(tab),
-                            ),
-                        ],
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    AnimatedSwitcher(
-                      transitionBuilder: fadeOnly,
-                      duration: const Duration(milliseconds: 260),
-                      child: LayoutBuilder(
-                        key: ValueKey((tab, C.artistPage.discography)),
-                        builder: (context, c) {
-                          final discs = tabs[tab].$2;
-                          if (C.artistPage.discography ==
-                              DiscographyLayout.grid) {
-                            final cols = ((c.maxWidth + 20) / (170 + 20))
-                                .floor()
-                                .clamp(2, 6);
-                            final w = (c.maxWidth - 20 * (cols - 1)) / cols;
-                            return Wrap(
-                              spacing: 20,
-                              runSpacing: 24,
-                              children: [
-                                for (final (i, disc) in discs.indexed)
-                                  SizedBox(
-                                    width: w,
-                                    child: FadeIn(
-                                      delay: (i < 12 ? i : 12) * 25,
-                                      child: _DiscCard(d: disc),
-                                    ),
-                                  ),
-                              ],
-                            );
-                          }
-                          final w = (c.maxWidth - 20 * 5) / 6;
-                          final scale = MediaQuery.textScalerOf(context);
-                          return SizedBox(
-                            height:
-                                w +
-                                28 +
-                                (scale.scale(14) + scale.scale(12)) * 1.5,
-                            child: ScrollEdgeFade(
-                              axis: Axis.horizontal,
-                              child: ListView.separated(
-                                controller: _disc(tab),
-                                scrollDirection: Axis.horizontal,
-                                padding: EdgeInsets.zero,
-                                physics: discs.length > 6
-                                    ? null
-                                    : const NeverScrollableScrollPhysics(),
-                                itemCount: discs.length,
-                                separatorBuilder: (_, _) =>
-                                    const SizedBox(width: 20),
-                                itemBuilder: (_, i) => SizedBox(
-                                  width: w,
-                                  child: FadeIn(
-                                    delay: (i < 6 ? i : 6) * 30,
-                                    child: _DiscCard(d: discs[i]),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
                   ],
-                  if (d.similar.isNotEmpty) ...[
-                    const SizedBox(height: 40),
-                    SectionTitle(context.l10n.artistSimilar),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        for (final s in d.similar.take(8))
-                          Tap(
-                            onTap: s.route.isEmpty
-                                ? null
-                                : () => app.go(s.route),
-                            onMenu: s.menu == null
-                                ? null
-                                : (p) => showMenu(context, p, s.menu!(context)),
-                            builder: (_, h, p) => SizedBox(
-                              width: 128,
-                              child: Column(
-                                children: [
-                                  PressScale(
-                                    pressed: p,
-                                    hover: h,
-                                    up: 1.05,
-                                    child: Cover(
-                                      s.cover,
-                                      w: 128,
-                                      h: 128,
-                                      r: 64,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  tx(s.name, 13, w: w700, f: F.semi),
-                                ],
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
+                );
+              },
             ),
           ),
         ),
@@ -763,8 +832,9 @@ class _HotRow extends StatelessWidget {
 }
 
 class _DiscCard extends StatelessWidget {
-  const _DiscCard({required this.d});
+  const _DiscCard({required this.d, required this.width});
   final ArtistDisc d;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -788,7 +858,7 @@ class _DiscCard extends StatelessWidget {
                     scale: h ? 1.05 : 1,
                     duration: const Duration(milliseconds: 400),
                     curve: smooth,
-                    child: Cover(d.cover, w: 400, h: 400, r: 0),
+                    child: Cover(d.cover, w: width, h: width, r: 0),
                   ),
                   if (d.play != null)
                     Positioned(

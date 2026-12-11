@@ -243,6 +243,16 @@ class _Scroll extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const padding = EdgeInsets.fromLTRB(40, 20, 40, 140);
+    if (center == null) {
+      return ScrollEdgeFade(
+        child: _SliverPageScroll(
+          restorationKey: restorationKey,
+          restoreToken: restoreToken,
+          padding: padding,
+          children: children,
+        ),
+      );
+    }
     Widget scroll(Widget child) => ScrollEdgeFade(
       child: restorationKey.isEmpty
           ? SingleChildScrollView(padding: padding, child: child)
@@ -254,14 +264,6 @@ class _Scroll extends StatelessWidget {
               child: child,
             ),
     );
-    if (center == null) {
-      return scroll(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: children,
-        ),
-      );
-    }
     return LayoutBuilder(
       builder: (context, box) => scroll(
         ConstrainedBox(
@@ -284,6 +286,86 @@ class _Scroll extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Lazy vertical sliver scroll used by [_Scroll] so off-screen home/discover
+/// sections are not painted on every scroll frame while preserving scroll
+/// restoration and loose cross-axis alignment matching `Column(start)`.
+class _SliverPageScroll extends StatefulWidget {
+  const _SliverPageScroll({
+    required this.restorationKey,
+    required this.restoreToken,
+    required this.padding,
+    required this.children,
+  });
+
+  final String restorationKey;
+  final Object? restoreToken;
+  final EdgeInsetsGeometry padding;
+  final List<Widget> children;
+
+  @override
+  State<_SliverPageScroll> createState() => _SliverPageScrollState();
+}
+
+class _SliverPageScrollState extends State<_SliverPageScroll> {
+  ScrollController? _controller;
+
+  void _syncController() {
+    if (widget.restorationKey.isEmpty) {
+      _controller?.dispose();
+      _controller = null;
+      return;
+    }
+    final existing = _controller;
+    if (existing is RestoredScrollController) {
+      existing.retune(widget.restorationKey, restoreToken: widget.restoreToken);
+    } else {
+      existing?.dispose();
+      _controller = RestoredScrollController(
+        store: context.appRead.scrollMemory,
+        restorationKey: widget.restorationKey,
+        token: widget.restoreToken,
+      );
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _syncController();
+  }
+
+  @override
+  void didUpdateWidget(_SliverPageScroll oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncController();
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => CustomScrollView(
+    controller: _controller,
+    slivers: [
+      SliverPadding(
+        padding: widget.padding,
+        sliver: SliverList.builder(
+          itemCount: widget.children.length,
+          addAutomaticKeepAlives: false,
+          itemBuilder: (_, i) => Align(
+            alignment: Alignment.topLeft,
+            heightFactor: 1,
+            child: widget.children[i],
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 Widget _heading(String s) => Padding(

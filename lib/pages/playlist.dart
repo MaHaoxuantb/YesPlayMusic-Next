@@ -469,6 +469,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
         controller: _tracksScroll,
         padding: padding,
         itemCount: rows.length,
+        itemExtent: trackRowExtent() + 4,
         itemBuilder: (_, i) => _row(rows, i, reorderable: false),
       );
     }
@@ -479,7 +480,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
           padding: padding,
           sliver: SliverReorderableList(
             itemCount: rows.length,
-            itemExtent: 56,
+            itemExtent: trackRowHeight(),
             itemBuilder: (_, i) => _row(rows, i, reorderable: true),
             findChildIndexCallback: (key) => _rowIndex(key, rows),
             onReorderItem: _reorder,

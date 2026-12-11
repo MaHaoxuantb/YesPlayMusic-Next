@@ -451,7 +451,9 @@ void main() {
           find.descendant(of: find.byType(LineTabs), matching: find.text('歌曲')),
         );
         await _frames(t);
-        final listSongsRect = t.getRect(find.byType(ListView));
+        final listSongsRect = t.getRect(
+          find.byWidgetPredicate((w) => w is ScrollView),
+        );
         final catSongFinder = find
             .ancestor(
               of: find.text('Song 0 (hover_bounds)'),

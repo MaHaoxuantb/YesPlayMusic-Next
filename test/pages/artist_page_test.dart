@@ -49,7 +49,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     // Scroll down past the 200px threshold so the sticky header slides in.
-    final scroll = find.byType(SingleChildScrollView);
+    final scroll = find.byType(CustomScrollView);
     await tester.drag(scroll, const Offset(0, -400));
     await tester.pump(const Duration(milliseconds: 300));
 

@@ -976,47 +976,90 @@ class ShelfGeometryFrame {
 /// Shelf layout: spines laid out left to right (spacing 4), shifted so the "current position" lands in the center.
 /// [ShelfGeometryFrame.pos] can be fractional, interpolating between neighbouring centers; each width is also a function of pos,
 /// so the same pos always gives the same layout, and dragging, resting and animating never jitter.
-class _AlbumsGrid extends StatelessWidget {
+/// Main-axis extent for a [_LibraryCoverCard] grid tile, accounting for text
+/// scaling, active appearance typography scale, and configured title line count.
+double _coverCardGridExtent(BuildContext context, double cardWidth) {
+  final scale = MediaQuery.textScalerOf(context);
+  final tyScale = activeLook.tokens.type.sizeScale;
+  final titleLines = C.cards.titleLines.clamp(1, 3);
+  final titleH = titleLines * scale.scale(14 * tyScale) * 1.3;
+  final subH = scale.scale(12 * tyScale) * 1.45;
+  return (cardWidth + 10 + titleH + 3 + subH + 6).ceilToDouble();
+}
+
+class _AlbumsGrid extends StatefulWidget {
   const _AlbumsGrid({required this.albums});
   final List<Album> albums;
 
   @override
+  State<_AlbumsGrid> createState() => _AlbumsGridState();
+}
+
+class _AlbumsGridState extends State<_AlbumsGrid> {
+  late final RestoredScrollController _scroll;
+
+  String _restorationKey(AppState app) =>
+      scrollRestoreKey(['library', app.effectiveSourceId, 'albums', 'grid']);
+
+  @override
+  void initState() {
+    super.initState();
+    final app = context.appRead;
+    _scroll = RestoredScrollController(
+      store: app.scrollMemory,
+      restorationKey: _restorationKey(app),
+    );
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final app = context.appRead;
+    final albums = widget.albums;
+    _scroll.retune(_restorationKey(app), restoreToken: albums.length);
     return LayoutBuilder(
       builder: (context, box) {
         final available = (box.maxWidth - 80).clamp(240.0, double.infinity);
         const gap = 24.0;
         final cols = ((available + gap) / (180 + gap)).floor().clamp(3, 6);
         final cw = ((available - (cols - 1) * gap) / cols).floorToDouble();
+        final tileExtent = _coverCardGridExtent(context, cw);
         return ScrollEdgeFade(
-          child: SingleChildScrollView(
+          child: GridView.builder(
+            controller: _scroll,
             padding: const EdgeInsets.fromLTRB(40, 16, 40, 120),
-            child: Wrap(
-              spacing: gap,
-              runSpacing: 28,
-              children: [
-                for (final (i, al) in albums.indexed)
-                  FadeIn(
-                    delay: math.min(i, 24) * 25,
-                    dy: 12,
-                    child: _LibraryCoverCard(
-                      width: cw,
-                      surface: 'albumCard',
-                      cover: al.cover,
-                      title: al.title,
-                      subtitle: [
-                        if (al.artist.isNotEmpty) al.artist,
-                        if (al.year > 0) '${al.year}',
-                      ].join(' · '),
-                      onTap: () => app.go(AppState.albumRoute(al.id)),
-                      onPlay: () => app.playAlbumById(al.id),
-                      onMenu: (p) =>
-                          showMenu(context, p, albumMenu(context, al)),
-                    ),
-                  ),
-              ],
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: cols,
+              crossAxisSpacing: gap,
+              mainAxisSpacing: 28,
+              mainAxisExtent: tileExtent,
             ),
+            itemCount: albums.length,
+            itemBuilder: (context, i) {
+              final al = albums[i];
+              return FadeIn(
+                delay: math.min(i, 24) * 25,
+                dy: 12,
+                child: _LibraryCoverCard(
+                  width: cw,
+                  surface: 'albumCard',
+                  cover: al.cover,
+                  title: al.title,
+                  subtitle: [
+                    if (al.artist.isNotEmpty) al.artist,
+                    if (al.year > 0) '${al.year}',
+                  ].join(' · '),
+                  onTap: () => app.go(AppState.albumRoute(al.id)),
+                  onPlay: () => app.playAlbumById(al.id),
+                  onMenu: (p) => showMenu(context, p, albumMenu(context, al)),
+                ),
+              );
+            },
           ),
         );
       },
@@ -1796,7 +1839,7 @@ class _SongsBody extends StatefulWidget {
 
 class _SongsBodyState extends State<_SongsBody> {
   late final ScrollController _scroll;
-  final _frac = ValueNotifier(0.0);
+  final _tick = ValueNotifier(0);
   double _maxExtent = 0;
   List<Track>? _sortedInput;
   LibrarySongSort? _sortedMode;
@@ -1807,7 +1850,11 @@ class _SongsBodyState extends State<_SongsBody> {
   bool? _rowsDescending;
   String? _rowsLocale;
   String? _rowsDay;
+  double? _rowsExtent;
   _SongRowsData? _rowsData;
+  _SongRowsData? _marksData;
+  double? _marksMaxExtent;
+  List<YearMark> _marks = const [];
 
   String _restorationKey(AppState app) => scrollRestoreKey([
     'library',
@@ -1848,13 +1895,15 @@ class _SongsBodyState extends State<_SongsBody> {
     final now = DateTime.now();
     final day = '${now.year}-${now.month}-${now.day}';
     final localeKey = locale.toLanguageTag();
+    final rowExtent = trackRowExtent();
     final cached = _rowsData;
     if (cached != null &&
         identical(tracks, _rowsInput) &&
         sort == _rowsSort &&
         descending == _rowsDescending &&
         localeKey == _rowsLocale &&
-        day == _rowsDay) {
+        day == _rowsDay &&
+        rowExtent == _rowsExtent) {
       return cached;
     }
 
@@ -1865,7 +1914,6 @@ class _SongsBodyState extends State<_SongsBody> {
     final rowStarts = <double>[];
     final rowEnds = <double>[];
     var y = 0.0;
-    final rowExtent = trackRowExtent();
     for (final s in sections) {
       final gap = rows.isEmpty ? 0 : 1;
       sectionRows.add((rows.length, s));
@@ -1880,17 +1928,23 @@ class _SongsBodyState extends State<_SongsBody> {
         rowEnds.add(y);
       }
     }
+    final playable = [
+      for (final track in tracks)
+        if (!(track.ref?.unavailable ?? false)) track,
+    ];
     final seconds = tracks.fold<int>(0, (a, t) => a + t.seconds);
     _rowsInput = tracks;
     _rowsSort = sort;
     _rowsDescending = descending;
     _rowsLocale = localeKey;
     _rowsDay = day;
+    _rowsExtent = rowExtent;
     return _rowsData = _SongRowsData(
       rows: rows,
       sectionRows: sectionRows,
       rowStarts: rowStarts,
       rowEnds: rowEnds,
+      playable: playable,
       totalHeight: y,
       totalSeconds: seconds,
     );
@@ -1908,14 +1962,15 @@ class _SongsBodyState extends State<_SongsBody> {
       final max = _maxExtent > 0
           ? _maxExtent
           : _scroll.position.maxScrollExtent;
-      _frac.value = max <= 0 ? 0 : (_scroll.offset / max).clamp(0.0, 1.0);
+      final frac = max <= 0 ? 0.0 : (_scroll.offset / max).clamp(0.0, 1.0);
+      _tick.value = YearTicksPainter.tickForFrac(frac);
     });
   }
 
   @override
   void dispose() {
     _scroll.dispose();
-    _frac.dispose();
+    _tick.dispose();
     super.dispose();
   }
 
@@ -1939,10 +1994,6 @@ class _SongsBodyState extends State<_SongsBody> {
     );
     final descending = app.songSortDescending;
     final tracks = _sortedFor(lib.tracks, sort, descending);
-    final playable = [
-      for (final track in tracks)
-        if (!(track.ref?.unavailable ?? false)) track,
-    ];
     final rowsData = _songRowsDataFor(
       tracks,
       l,
@@ -1950,6 +2001,7 @@ class _SongsBodyState extends State<_SongsBody> {
       descending,
       Localizations.localeOf(context),
     );
+    final playable = rowsData.playable;
     final seconds = rowsData.totalSeconds;
     final layout = C.library.songs;
     final header = Padding(
@@ -2060,25 +2112,32 @@ class _SongsBodyState extends State<_SongsBody> {
               final totalExtent = _songsTopPad + rowsTotalH + _songsBottomPad;
               final maxExtent = math.max(0.0, totalExtent - box.maxHeight);
               _maxExtent = maxExtent;
-              final marks = <YearMark>[];
-              final seenMarks = <String>{};
-              for (final (i, s) in rowsData.sectionRows) {
-                final label = sort == LibrarySongSort.added
-                    ? (s.year == null ? null : '${s.year}')
-                    : s.section.label;
-                if (label == null || !seenMarks.add(label)) continue;
-                final target = i == 0 ? 0.0 : _songsTopPad + rowStarts[i];
-                final frac = maxExtent > 0
-                    ? (target / maxExtent).clamp(0.0, 1.0)
-                    : (rowsTotalH > 0
-                          ? (rowStarts[i] / rowsTotalH).clamp(0.0, 1.0)
-                          : 0.0);
-                marks.add((
-                  label: label,
-                  frac: frac,
-                  hoverLabel: sectionLabel(s),
-                ));
+              if (!identical(_marksData, rowsData) ||
+                  _marksMaxExtent != maxExtent) {
+                final built = <YearMark>[];
+                final seenMarks = <String>{};
+                for (final (i, s) in rowsData.sectionRows) {
+                  final label = sort == LibrarySongSort.added
+                      ? (s.year == null ? null : '${s.year}')
+                      : s.section.label;
+                  if (label == null || !seenMarks.add(label)) continue;
+                  final target = i == 0 ? 0.0 : _songsTopPad + rowStarts[i];
+                  final frac = maxExtent > 0
+                      ? (target / maxExtent).clamp(0.0, 1.0)
+                      : (rowsTotalH > 0
+                            ? (rowStarts[i] / rowsTotalH).clamp(0.0, 1.0)
+                            : 0.0);
+                  built.add((
+                    label: label,
+                    frac: frac,
+                    hoverLabel: sectionLabel(s),
+                  ));
+                }
+                _marksData = rowsData;
+                _marksMaxExtent = maxExtent;
+                _marks = built;
               }
+              final marks = _marks;
               return Stack(
                 children: [
                   ScrollEdgeFade(
@@ -2137,10 +2196,10 @@ class _SongsBodyState extends State<_SongsBody> {
                   Positioned(
                     right: 24,
                     top: 24,
-                    child: ValueListenableBuilder(
-                      valueListenable: _frac,
-                      builder: (_, frac, _) => _YearScrubber(
-                        frac: frac,
+                    child: ValueListenableBuilder<int>(
+                      valueListenable: _tick,
+                      builder: (_, tick, _) => _YearScrubber(
+                        tick: tick,
                         marks: marks,
                         labelAt: (f) {
                           if (rows.isEmpty) return '';
@@ -2176,6 +2235,7 @@ class _SongRowsData {
     required this.sectionRows,
     required this.rowStarts,
     required this.rowEnds,
+    required this.playable,
     required this.totalHeight,
     required this.totalSeconds,
   });
@@ -2184,6 +2244,7 @@ class _SongRowsData {
   final List<(int, _SongSectionData)> sectionRows;
   final List<double> rowStarts;
   final List<double> rowEnds;
+  final List<Track> playable;
   final double totalHeight;
   final int totalSeconds;
 }
@@ -2547,12 +2608,12 @@ typedef PlacedYearMark = ({YearMark mark, int tick, double top, double bottom});
 /// the bulge follows only the current position; the column under the cursor becomes a white 60% pointer, with its month or initial on the left.
 class _YearScrubber extends StatefulWidget {
   const _YearScrubber({
-    required this.frac,
+    required this.tick,
     required this.onPick,
     this.marks = const [],
     this.labelAt,
   });
-  final double frac;
+  final int tick;
 
   /// Section markers in display order, each carrying the scroll fraction
   /// where that section's songs begin.
@@ -2608,7 +2669,7 @@ class _YearScrubberState extends State<_YearScrubber> {
 
   @override
   Widget build(BuildContext context) {
-    final cur = YearTicksPainter.tickForFrac(widget.frac);
+    final cur = widget.tick;
     final resolved = _resolve(_lastPos);
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -2863,45 +2924,55 @@ class _PlaylistsBodyState extends State<_PlaylistsBody> {
           const gap = 24.0;
           final cols = ((available + gap) / (180 + gap)).floor().clamp(3, 6);
           final cw = ((available - (cols - 1) * gap) / cols).floorToDouble();
+          final tileExtent = _coverCardGridExtent(context, cw);
+          final controller = _controllerFor(app, _playlistTab);
+          controller.retune(
+            controller.restorationKey,
+            restoreToken: '${list.length}/${lib.loading.contains('playlists')}',
+          );
           return AnimatedSwitcher(
             transitionBuilder: fadeOnly,
             duration: const Duration(milliseconds: 260),
             child: ScrollEdgeFade(
               key: ValueKey(_playlistTab),
-              child: SingleChildScrollView(
+              child: GridView.builder(
+                controller: controller,
                 padding: const EdgeInsets.fromLTRB(40, 16, 40, 120),
-                child: Wrap(
-                  spacing: gap,
-                  runSpacing: 28,
-                  children: [
-                    for (final (i, p) in list.indexed)
-                      FadeIn(
-                        delay: math.min(i, 24) * 25,
-                        dy: 12,
-                        child: _LibraryCoverCard(
-                          width: cw,
-                          surface: 'playlistCard',
-                          cover: p.card.cover,
-                          title: p.card.title,
-                          subtitle: p.card.meta,
-                          onTap: () => app.go(
-                            AppState.remoteRoute('playlist', source, p.card.id),
-                          ),
-                          onPlay: () => app.playPlaylist(source, p.card.id),
-                          onMenu: (pos) => showMenu(
-                            context,
-                            pos,
-                            remotePlaylistMenu(
-                              context,
-                              source,
-                              p.playlist,
-                              meta: p.card.meta,
-                            ),
-                          ),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: cols,
+                  crossAxisSpacing: gap,
+                  mainAxisSpacing: 28,
+                  mainAxisExtent: tileExtent,
+                ),
+                itemCount: list.length,
+                itemBuilder: (context, i) {
+                  final p = list[i];
+                  return FadeIn(
+                    delay: math.min(i, 24) * 25,
+                    dy: 12,
+                    child: _LibraryCoverCard(
+                      width: cw,
+                      surface: 'playlistCard',
+                      cover: p.card.cover,
+                      title: p.card.title,
+                      subtitle: p.card.meta,
+                      onTap: () => app.go(
+                        AppState.remoteRoute('playlist', source, p.card.id),
+                      ),
+                      onPlay: () => app.playPlaylist(source, p.card.id),
+                      onMenu: (pos) => showMenu(
+                        context,
+                        pos,
+                        remotePlaylistMenu(
+                          context,
+                          source,
+                          p.playlist,
+                          meta: p.card.meta,
                         ),
                       ),
-                  ],
-                ),
+                    ),
+                  );
+                },
               ),
             ),
           );
@@ -3148,7 +3219,11 @@ class _ArtistsBodyState extends State<_ArtistsBody> {
     );
     if (empty != null) return empty;
     if (C.library.artists == LibraryArtistsLayout.grid) {
-      return _ArtistGrid(artists: lib.artists);
+      (_scroll as RestoredScrollController).retune(
+        _restorationKey(app),
+        restoreToken: lib.artists.length,
+      );
+      return _ArtistGrid(artists: lib.artists, controller: _scroll);
     }
     final artists = lib.artists;
     (_scroll as RestoredScrollController).retune(
@@ -3181,8 +3256,9 @@ class _ArtistsBodyState extends State<_ArtistsBody> {
 
 /// Uniform multi-row grid of circular artist cards.
 class _ArtistGrid extends StatelessWidget {
-  const _ArtistGrid({required this.artists});
+  const _ArtistGrid({required this.artists, required this.controller});
   final List<LibraryArtist> artists;
+  final ScrollController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -3194,34 +3270,42 @@ class _ArtistGrid extends StatelessWidget {
         final cols = ((available + gap) / (156 + gap)).floor().clamp(3, 6);
         final tileW = ((available - (cols - 1) * gap) / cols).floorToDouble();
         final avatarSize = math.min(tileW, 148.0);
+        final scale = MediaQuery.textScalerOf(context);
+        final tyScale = activeLook.tokens.type.sizeScale;
+        final fontSize = avatarSize >= 140 ? 15.0 : 13.0;
+        final tileExtent =
+            (avatarSize + 6 + scale.scale(fontSize * tyScale) * 1.5 + 8)
+                .ceilToDouble();
+        final noTracks = app.library?.tracks.isEmpty ?? true;
         return ScrollEdgeFade(
-          child: SingleChildScrollView(
+          child: GridView.builder(
+            controller: controller,
             padding: const EdgeInsets.fromLTRB(40, 16, 40, 120),
-            child: Wrap(
-              spacing: gap,
-              runSpacing: 28,
-              children: [
-                for (final (i, a) in artists.indexed)
-                  SizedBox(
-                    width: tileW,
-                    child: FadeIn(
-                      delay: math.min(i, 24) * 25,
-                      dy: 12,
-                      child: _ArtistGridTile(
-                        diameter: avatarSize,
-                        artist: a,
-                        source: app.sourceId,
-                        subtitle: a.weight <= 0
-                            ? ''
-                            : (app.library?.tracks.isEmpty ?? true)
-                            ? context.l10n.countAlbums(a.weight)
-                            : context.l10n.countSongs(a.weight),
-                        selected: a.name == app.track.artist,
-                      ),
-                    ),
-                  ),
-              ],
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: cols,
+              crossAxisSpacing: gap,
+              mainAxisSpacing: 28,
+              mainAxisExtent: tileExtent,
             ),
+            itemCount: artists.length,
+            itemBuilder: (context, i) {
+              final a = artists[i];
+              return FadeIn(
+                delay: math.min(i, 24) * 25,
+                dy: 12,
+                child: _ArtistGridTile(
+                  diameter: avatarSize,
+                  artist: a,
+                  source: app.sourceId,
+                  subtitle: a.weight <= 0
+                      ? ''
+                      : noTracks
+                      ? context.l10n.countAlbums(a.weight)
+                      : context.l10n.countSongs(a.weight),
+                  selected: a.name == app.track.artist,
+                ),
+              );
+            },
           ),
         );
       },
@@ -3276,14 +3360,16 @@ class _ArtistGridTile extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: selected ? Border.all(color: accent, width: 3) : null,
-                boxShadow: [
-                  BoxShadow(
-                    color: ba(h ? 0.5 : 0),
-                    blurRadius: 30,
-                    offset: const Offset(0, 14),
-                    spreadRadius: -6,
-                  ),
-                ],
+                boxShadow: h
+                    ? [
+                        BoxShadow(
+                          color: ba(0.5),
+                          blurRadius: 30,
+                          offset: const Offset(0, 14),
+                          spreadRadius: -6,
+                        ),
+                      ]
+                    : null,
               ),
               child: ClipOval(child: _art(artist.cover, diameter / 3)),
             ),

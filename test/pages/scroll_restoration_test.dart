@@ -157,7 +157,7 @@ Finder _restoredVertical() => find.byWidgetPredicate((w) {
     return w.scrollDirection == Axis.vertical &&
         w.controller is RestoredScrollController;
   }
-  if (w is ListView) {
+  if (w is ScrollView) {
     return w.scrollDirection == Axis.vertical &&
         w.controller is RestoredScrollController;
   }
@@ -176,7 +176,7 @@ ScrollController _controller(WidgetTester t, Finder finder) {
   final w = t.widget(finder);
   return switch (w) {
     SingleChildScrollView() => w.controller!,
-    ListView() => w.controller!,
+    ScrollView() => w.controller!,
     _ => throw StateError('unexpected scrollable type: ${w.runtimeType}'),
   };
 }

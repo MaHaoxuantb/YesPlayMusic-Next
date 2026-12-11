@@ -347,9 +347,10 @@ class _SearchResultsState extends State<SearchResults> {
         return _lazyList(
           restorationKey: restorationKey,
           padding: const EdgeInsets.fromLTRB(32, 24, 32, 200),
-          itemCount: songs.length + 1,
+          itemCount: songs.length,
+          itemExtent: trackRowExtent(),
+          footer: _gutterInset(_moreButton(active)),
           itemBuilder: (_, i) {
-            if (i == songs.length) return _gutterInset(_moreButton(active));
             final t = songs[i];
             return FadeIn(
               delay: (i < 12 ? i : 12) * 25,
@@ -430,6 +431,8 @@ class _SearchResultsState extends State<SearchResults> {
     EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(40, 24, 40, 200),
     required int itemCount,
     required IndexedWidgetBuilder itemBuilder,
+    double? itemExtent,
+    Widget? footer,
   }) => _RestoredLazyList(
     key: ValueKey(restorationKey),
     store: context.appRead.scrollMemory,
@@ -437,6 +440,8 @@ class _SearchResultsState extends State<SearchResults> {
     padding: padding,
     itemCount: itemCount,
     itemBuilder: itemBuilder,
+    itemExtent: itemExtent,
+    footer: footer,
   );
 
   Widget _narrowCategoryItem(Widget child, {double width = 600}) => Align(
@@ -809,6 +814,8 @@ class _RestoredLazyList extends StatefulWidget {
     required this.padding,
     required this.itemCount,
     required this.itemBuilder,
+    this.itemExtent,
+    this.footer,
   });
 
   final ScrollRestorationStore store;
@@ -816,6 +823,8 @@ class _RestoredLazyList extends StatefulWidget {
   final EdgeInsetsGeometry padding;
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
+  final double? itemExtent;
+  final Widget? footer;
 
   @override
   State<_RestoredLazyList> createState() => _RestoredLazyListState();
@@ -846,12 +855,47 @@ class _RestoredLazyListState extends State<_RestoredLazyList> {
   }
 
   @override
-  Widget build(BuildContext context) => ListView.builder(
-    controller: _controller,
-    padding: widget.padding,
-    itemCount: widget.itemCount,
-    itemBuilder: widget.itemBuilder,
-  );
+  Widget build(BuildContext context) {
+    final extent = widget.itemExtent;
+    final footer = widget.footer;
+    if (extent != null) {
+      final resolved = widget.padding.resolve(Directionality.of(context));
+      return CustomScrollView(
+        controller: _controller,
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              resolved.left,
+              resolved.top,
+              resolved.right,
+              footer == null ? resolved.bottom : 0,
+            ),
+            sliver: SliverFixedExtentList.builder(
+              itemExtent: extent,
+              itemCount: widget.itemCount,
+              itemBuilder: widget.itemBuilder,
+            ),
+          ),
+          if (footer != null)
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                resolved.left,
+                0,
+                resolved.right,
+                resolved.bottom,
+              ),
+              sliver: SliverToBoxAdapter(child: footer),
+            ),
+        ],
+      );
+    }
+    return ListView.builder(
+      controller: _controller,
+      padding: widget.padding,
+      itemCount: widget.itemCount,
+      itemBuilder: widget.itemBuilder,
+    );
+  }
 }
 
 /// A song row: cover (play on hover), title and artist, album, year, heart, duration.

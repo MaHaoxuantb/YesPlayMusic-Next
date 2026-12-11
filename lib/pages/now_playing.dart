@@ -1101,6 +1101,7 @@ class _NpList extends StatelessWidget {
   Widget build(BuildContext context) {
     final labelColor = onLight ? P.muted : wa(0.6);
     final emptyColor = onLight ? P.muted : wa(0.5);
+    final wide = items.any((t) => t.mv);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1123,11 +1124,12 @@ class _NpList extends StatelessWidget {
                       child: ListView.builder(
                         padding: const EdgeInsets.only(bottom: 40),
                         itemCount: items.length,
+                        itemExtent: 65 + kRowGap,
                         itemBuilder: (context, i) => FadeIn(
                           delay: math.min(i, 8) * 30,
                           child: _NpRow(
                             track: items[i],
-                            wide: items.any((t) => t.mv),
+                            wide: wide,
                             showDur: showDur,
                             onLight: onLight,
                             flexibleWidth: flexibleWidth,
@@ -1208,30 +1210,24 @@ class _NpRow extends StatelessWidget {
                           child: Cover(t.cover, w: 45, h: 45, r: 8),
                         ),
                 ),
-                Positioned.fill(
-                  child: IgnorePointer(
-                    ignoring: !h,
-                    child: AnimatedOpacity(
-                      duration: fast,
-                      opacity: h ? 1 : 0,
-                      child: Tap(
-                        tip: context.l10n.actionPlay,
-                        tipOnCover: true,
-                        onTap: onTap,
-                        builder: (_, _, _) => Align(
-                          alignment: Alignment.centerLeft,
-                          child: Container(
-                            width: t.mv ? 80 : 45,
-                            height: 45,
-                            decoration: squircle(8, color: ba(0.4)),
-                            alignment: Alignment.center,
-                            child: const Ico('play', size: 20, color: white),
-                          ),
+                if (h)
+                  Positioned.fill(
+                    child: Tap(
+                      tip: context.l10n.actionPlay,
+                      tipOnCover: true,
+                      onTap: onTap,
+                      builder: (_, _, _) => Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          width: t.mv ? 80 : 45,
+                          height: 45,
+                          decoration: squircle(8, color: ba(0.4)),
+                          alignment: Alignment.center,
+                          child: const Ico('play', size: 20, color: white),
                         ),
                       ),
                     ),
                   ),
-                ),
               ],
             ),
             const SizedBox(width: 16),

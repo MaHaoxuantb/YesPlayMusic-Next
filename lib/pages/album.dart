@@ -245,15 +245,15 @@ class _AlbumPageState extends State<AlbumPage> {
                           color: null,
                           child: ScrollEdgeFade(
                             fadeStart: false,
-                            child: ListView.builder(
+                            child: CustomScrollView(
                               controller: _tracksScroll,
-                              padding: const EdgeInsets.only(
-                                top: 12,
-                                bottom: 200,
-                              ),
-                              itemCount: rows.length + 1,
-                              itemBuilder: (_, i) => i < rows.length
-                                  ? Padding(
+                              slivers: [
+                                SliverPadding(
+                                  padding: const EdgeInsets.only(top: 12),
+                                  sliver: SliverFixedExtentList.builder(
+                                    itemExtent: trackRowExtent(min: 38.0) + 2,
+                                    itemCount: rows.length,
+                                    itemBuilder: (_, i) => Padding(
                                       padding: const EdgeInsets.only(bottom: 2),
                                       child: FadeIn(
                                         delay: (i < 14 ? i : 14) * 20,
@@ -264,18 +264,28 @@ class _AlbumPageState extends State<AlbumPage> {
                                           album: al,
                                         ),
                                       ),
-                                    )
-                                  : Padding(
-                                      padding: const EdgeInsets.only(top: 22),
-                                      child: tx(
-                                        _footer(al, l),
-                                        12,
-                                        w: w500,
-                                        c: _faint,
-                                        lines: null,
-                                        h: 1.67,
-                                      ),
                                     ),
+                                  ),
+                                ),
+                                SliverPadding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    0,
+                                    22,
+                                    0,
+                                    200,
+                                  ),
+                                  sliver: SliverToBoxAdapter(
+                                    child: tx(
+                                      _footer(al, l),
+                                      12,
+                                      w: w500,
+                                      c: _faint,
+                                      lines: null,
+                                      h: 1.67,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
