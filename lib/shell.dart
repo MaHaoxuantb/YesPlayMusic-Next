@@ -1674,13 +1674,11 @@ class HeartButton extends StatelessWidget {
         width: box,
         height: box,
         child: Center(
-          child: TweenAnimationBuilder<double>(
-            key: ValueKey(liked),
-            tween: Tween(begin: liked ? 1.45 : 0.8, end: 1),
+          child: PopOnChange(
+            value: liked,
+            begin: liked ? 1.45 : 0.8,
             duration: const Duration(milliseconds: 420),
-            curve: bouncy,
-            builder: (_, s, c) =>
-                Transform.scale(scale: s * (p ? 0.85 : 1), child: c),
+            scale: p ? 0.85 : 1,
             child: Ico(
               liked ? 'heart-filled' : 'heart',
               size: size,

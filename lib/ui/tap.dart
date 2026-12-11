@@ -66,25 +66,96 @@ class Tap extends StatefulWidget {
 
 class _TapState extends State<Tap> {
   bool _hover = false;
+  bool _pendingHover = false;
   bool _pressed = false;
+  bool _owned = false;
+  bool _listeningMenu = false;
+  ScrollPosition? _scrollPos;
+  bool _listeningScroll = false;
 
   @override
-  void initState() {
-    super.initState();
-    menuOwner.addListener(_owner);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final nextPos = Scrollable.maybeOf(context)?.position;
+    if (!identical(nextPos, _scrollPos)) {
+      _detachScroll();
+      _scrollPos = nextPos;
+      _syncScrollListener();
+    }
   }
 
   @override
   void dispose() {
-    menuOwner.removeListener(_owner);
+    _detachScroll();
+    _detachMenu();
     if (menuOwner.value == this) menuOwner.value = null;
     super.dispose();
   }
 
-  bool _owned = false;
+  void _attachMenu() {
+    if (_listeningMenu) return;
+    _listeningMenu = true;
+    menuOwner.addListener(_owner);
+  }
+
+  void _detachMenu() {
+    if (!_listeningMenu) return;
+    _listeningMenu = false;
+    menuOwner.removeListener(_owner);
+  }
+
   void _owner() {
     final o = menuOwner.value == this;
-    if (o != _owned) setState(() => _owned = o);
+    if (!o) _detachMenu();
+    if (o != _owned && mounted) setState(() => _owned = o);
+  }
+
+  void _syncScrollListener() {
+    final want = (_hover || _pendingHover) && _scrollPos != null;
+    if (want && !_listeningScroll) {
+      _listeningScroll = true;
+      _scrollPos!.isScrollingNotifier.addListener(_onScrollingChanged);
+    } else if (!want && _listeningScroll) {
+      _detachScroll();
+    }
+  }
+
+  void _detachScroll() {
+    if (!_listeningScroll) return;
+    _listeningScroll = false;
+    _scrollPos?.isScrollingNotifier.removeListener(_onScrollingChanged);
+  }
+
+  void _onScrollingChanged() {
+    if (!mounted) return;
+    final scrolling = _scrollPos?.isScrollingNotifier.value ?? false;
+    if (scrolling) {
+      if (_hover) {
+        _pendingHover = true;
+        _setHover(false);
+      }
+    } else if (_pendingHover) {
+      _pendingHover = false;
+      _setHover(true);
+    }
+    _syncScrollListener();
+  }
+
+  void _onEnter() {
+    if (_scrollPos?.isScrollingNotifier.value ?? false) {
+      _pendingHover = true;
+      _syncScrollListener();
+      return;
+    }
+    _pendingHover = false;
+    _setHover(true);
+    _syncScrollListener();
+  }
+
+  void _onExit() {
+    _pendingHover = false;
+    _setHover(false);
+    _syncScrollListener();
   }
 
   void _setHover(bool v) {
@@ -107,6 +178,7 @@ class _TapState extends State<Tap> {
           : (d) {
               widget.onMenu!(d.globalPosition);
               // Keep this row's hover style while the menu is open
+              _attachMenu();
               menuOwner.value = this;
             },
       child: widget.builder(context, _hover || _owned, _pressed),
@@ -122,8 +194,8 @@ class _TapState extends State<Tap> {
     }
     child = MouseRegion(
       cursor: widget.cursor,
-      onEnter: (_) => _setHover(true),
-      onExit: (_) => _setHover(false),
+      onEnter: (_) => _onEnter(),
+      onExit: (_) => _onExit(),
       child: child,
     );
     // Screen readers: tappable things are buttons, and their inner text merges into the button name (icon buttons use the tooltip)

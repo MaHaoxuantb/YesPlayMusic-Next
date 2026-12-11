@@ -352,7 +352,7 @@ class _SearchResultsState extends State<SearchResults> {
             if (i == songs.length) return _gutterInset(_moreButton(active));
             final t = songs[i];
             return FadeIn(
-              delay: i * 25,
+              delay: (i < 12 ? i : 12) * 25,
               child: _SongRow(
                 track: t,
                 list: songs,

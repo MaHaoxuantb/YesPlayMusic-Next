@@ -31,6 +31,11 @@ void main() {
     expect(opacityOf(t, 0), 0);
     await t.pumpAndSettle();
     expect(opacityOf(t, 0), 1);
+    // Once the entrance finishes, FadeIn unwraps its Opacity/Transform layer.
+    expect(
+      find.ancestor(of: find.text('row 0'), matching: find.byType(Opacity)),
+      findsNothing,
+    );
   });
 
   testWidgets('滚动中新出现的行直接显示', (t) async {

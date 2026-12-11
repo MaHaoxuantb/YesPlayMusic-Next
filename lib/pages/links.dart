@@ -62,14 +62,79 @@ class LinkText extends StatefulWidget {
 
 class _LinkTextState extends State<LinkText> {
   int? _hover;
+  int? _pendingHover;
+  ScrollPosition? _scrollPos;
+  bool _listeningScroll = false;
   final _taps = <TapGestureRecognizer>[];
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final nextPos = Scrollable.maybeOf(context)?.position;
+    if (!identical(nextPos, _scrollPos)) {
+      _detachScroll();
+      _scrollPos = nextPos;
+      _syncScrollListener();
+    }
+  }
+
+  @override
   void dispose() {
+    _detachScroll();
     for (final r in _taps) {
       r.dispose();
     }
     super.dispose();
+  }
+
+  void _syncScrollListener() {
+    final want =
+        (_hover != null || _pendingHover != null) && _scrollPos != null;
+    if (want && !_listeningScroll) {
+      _listeningScroll = true;
+      _scrollPos!.isScrollingNotifier.addListener(_onScrollingChanged);
+    } else if (!want && _listeningScroll) {
+      _detachScroll();
+    }
+  }
+
+  void _detachScroll() {
+    if (!_listeningScroll) return;
+    _listeningScroll = false;
+    _scrollPos?.isScrollingNotifier.removeListener(_onScrollingChanged);
+  }
+
+  void _onScrollingChanged() {
+    if (!mounted) return;
+    final scrolling = _scrollPos?.isScrollingNotifier.value ?? false;
+    if (scrolling) {
+      if (_hover != null) {
+        _pendingHover = _hover;
+        setState(() => _hover = null);
+      }
+    } else if (_pendingHover != null) {
+      final next = _pendingHover;
+      _pendingHover = null;
+      if (next != _hover) setState(() => _hover = next);
+    }
+    _syncScrollListener();
+  }
+
+  void _onEnter(int i) {
+    if (_scrollPos?.isScrollingNotifier.value ?? false) {
+      _pendingHover = i;
+      _syncScrollListener();
+      return;
+    }
+    _pendingHover = null;
+    if (_hover != i) setState(() => _hover = i);
+    _syncScrollListener();
+  }
+
+  void _onExit(int i) {
+    if (_pendingHover == i) _pendingHover = null;
+    if (mounted && _hover == i) setState(() => _hover = null);
+    _syncScrollListener();
   }
 
   TapGestureRecognizer _tap(int i, String route) {
@@ -108,12 +173,8 @@ class _LinkTextState extends State<LinkText> {
                   : TextSpan(
                       text: p.text,
                       mouseCursor: SystemMouseCursors.click,
-                      onEnter: (_) => setState(() => _hover = i),
-                      onExit: (_) {
-                        if (mounted && _hover == i) {
-                          setState(() => _hover = null);
-                        }
-                      },
+                      onEnter: (_) => _onEnter(i),
+                      onExit: (_) => _onExit(i),
                       recognizer: _tap(i, p.route!),
                       style: _hover == i ? TextStyle(color: hc) : null,
                     ),

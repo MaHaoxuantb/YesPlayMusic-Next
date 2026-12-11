@@ -66,12 +66,10 @@ class RoundBtn extends StatelessWidget {
               color: p ? press : (h ? hover : bg),
               shape: BoxShape.circle,
             ),
-            child: TweenAnimationBuilder<double>(
-              key: ValueKey('$icon$on'),
-              tween: Tween(begin: on ? 1.3 : 0.9, end: 1),
+            child: PopOnChange(
+              value: '$icon$on',
+              begin: on ? 1.3 : 0.9,
               duration: const Duration(milliseconds: 380),
-              curve: bouncy,
-              builder: (_, s, c) => Transform.scale(scale: s, child: c),
               child: Ico(icon, size: spec.icon, color: col),
             ),
           ),
@@ -239,14 +237,7 @@ class RowIndex extends StatelessWidget {
     final box = SizedBox(
       width: width,
       height: double.infinity,
-      child: Align(
-        alignment: align,
-        child: AnimatedSwitcher(
-          transitionBuilder: fadeOnly,
-          duration: const Duration(milliseconds: 120),
-          child: child,
-        ),
-      ),
+      child: Align(alignment: align, child: child),
     );
     if (hover && onTap != null) {
       return Tap(onTap: onTap, builder: (_, _, _) => box);

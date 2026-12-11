@@ -2455,15 +2455,12 @@ class _SongRowView extends StatelessWidget {
             Expanded(
               child: tx(s.added, 13, w: w500, c: P.faint),
             ),
-            // Same as the album page: a heart appears on hover, liked songs always show a red heart
-            AnimatedOpacity(
-              duration: fast,
-              opacity: h || liked ? 1 : 0,
-              child: HeartSmall(
-                liked: liked,
-                onTap: () => app.toggleLike(track),
-              ),
-            ),
+            // Same as the album page: a heart appears on hover, liked songs always show a red heart.
+            // Keep a fixed 28 px slot when hidden so unliked rows don't mount an idle HeartSmall/Tap.
+            if (h || liked)
+              HeartSmall(liked: liked, onTap: () => app.toggleLike(track))
+            else
+              const SizedBox(width: 28),
             const SizedBox(width: 8),
             SizedBox(
               width: 36,
@@ -2522,13 +2519,11 @@ class HeartSmall extends StatelessWidget {
         width: 28,
         height: 28,
         child: Center(
-          child: TweenAnimationBuilder<double>(
-            key: ValueKey(liked),
-            tween: Tween(begin: liked ? 1.4 : 0.8, end: 1),
+          child: PopOnChange(
+            value: liked,
+            begin: liked ? 1.4 : 0.8,
             duration: const Duration(milliseconds: 400),
-            curve: bouncy,
-            builder: (_, sc, c) =>
-                Transform.scale(scale: sc * (p ? 0.85 : 1), child: c),
+            scale: p ? 0.85 : 1,
             child: Ico(
               liked ? 'heart-filled' : 'heart',
               size: 16,
@@ -3006,14 +3001,16 @@ class _PlaylistCardView extends StatelessWidget {
               decoration: squircle(
                 24,
                 color: pal.card,
-                shadows: [
-                  BoxShadow(
-                    color: ba(h ? 0.6 : 0),
-                    blurRadius: 40,
-                    offset: const Offset(0, 18),
-                    spreadRadius: -10,
-                  ),
-                ],
+                shadows: h
+                    ? [
+                        BoxShadow(
+                          color: ba(0.6),
+                          blurRadius: 40,
+                          offset: const Offset(0, 18),
+                          spreadRadius: -10,
+                        ),
+                      ]
+                    : null,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

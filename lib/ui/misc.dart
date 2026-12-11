@@ -23,6 +23,7 @@ class FadeIn extends StatefulWidget {
 
 class _FadeInState extends State<FadeIn> {
   bool? _animate;
+  bool _done = false;
 
   @override
   void didChangeDependencies() {
@@ -43,12 +44,15 @@ class _FadeInState extends State<FadeIn> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_animate!) return widget.child;
+    if (!_animate! || _done) return widget.child;
     final delay = widget.delay;
     final total = 360 + delay;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: total),
+      onEnd: () {
+        if (mounted && !_done) setState(() => _done = true);
+      },
       builder: (_, t, c) {
         final k = Curves.easeOutCubic.transform(
           ((t * total - delay) / 360).clamp(0.0, 1.0),
@@ -60,6 +64,83 @@ class _FadeInState extends State<FadeIn> {
             child: c,
           ),
         );
+      },
+      child: widget.child,
+    );
+  }
+}
+
+/// Scales [child] with a brief pop animation only when [value] changes after
+/// initial mount, avoiding mount-time Tickers when rows scroll into view.
+class PopOnChange extends StatefulWidget {
+  const PopOnChange({
+    super.key,
+    required this.value,
+    required this.begin,
+    required this.duration,
+    this.curve,
+    this.scale = 1.0,
+    required this.child,
+  });
+
+  final Object? value;
+  final double begin;
+  final Duration duration;
+  final Curve? curve;
+  final double scale;
+  final Widget child;
+
+  @override
+  State<PopOnChange> createState() => _PopOnChangeState();
+}
+
+class _PopOnChangeState extends State<PopOnChange>
+    with SingleTickerProviderStateMixin {
+  AnimationController? _controller;
+  double _begin = 1.0;
+
+  @override
+  void didUpdateWidget(PopOnChange oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.value != widget.value) {
+      _begin = widget.begin;
+      final duration = scaleDuration(widget.duration);
+      if (duration <= Duration.zero) {
+        _controller?.stop();
+        return;
+      }
+      final c = _controller ??= AnimationController(
+        vsync: this,
+        duration: duration,
+      );
+      c.duration = duration;
+      c.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _controller;
+    if (c == null) {
+      return widget.scale == 1.0
+          ? widget.child
+          : Transform.scale(scale: widget.scale, child: widget.child);
+    }
+    final curve = widget.curve ?? bouncy;
+    return AnimatedBuilder(
+      animation: c,
+      builder: (_, child) {
+        final pop = c.isAnimating
+            ? _begin + (1.0 - _begin) * curve.transform(c.value)
+            : 1.0;
+        final s = pop * widget.scale;
+        return s == 1.0 ? child! : Transform.scale(scale: s, child: child);
       },
       child: widget.child,
     );
