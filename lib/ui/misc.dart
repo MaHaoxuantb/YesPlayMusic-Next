@@ -22,6 +22,7 @@ class FadeIn extends StatefulWidget {
 }
 
 class _FadeInState extends State<FadeIn> {
+  final _childKey = GlobalKey();
   bool? _animate;
   bool _done = false;
 
@@ -44,7 +45,9 @@ class _FadeInState extends State<FadeIn> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_animate! || _done) return widget.child;
+    if (!_animate!) return widget.child;
+    final keyedChild = KeyedSubtree(key: _childKey, child: widget.child);
+    if (_done) return keyedChild;
     final delay = widget.delay;
     final total = 360 + delay;
     return TweenAnimationBuilder<double>(
@@ -65,7 +68,7 @@ class _FadeInState extends State<FadeIn> {
           ),
         );
       },
-      child: widget.child,
+      child: keyedChild,
     );
   }
 }

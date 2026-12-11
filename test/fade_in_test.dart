@@ -38,6 +38,22 @@ void main() {
     );
   });
 
+  testWidgets('FadeIn preserves stateful child state when unwrapping', (
+    t,
+  ) async {
+    var initCount = 0;
+    await t.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: FadeIn(child: _InitCounter(onInit: () => initCount++)),
+      ),
+    );
+    expect(initCount, 1);
+    await t.pumpAndSettle();
+    expect(initCount, 1);
+    expect(find.byType(Opacity), findsNothing);
+  });
+
   testWidgets('滚动中新出现的行直接显示', (t) async {
     final c = ScrollController();
     await t.pumpWidget(list(c));
@@ -50,4 +66,23 @@ void main() {
     expect(opacityOf(t, first), 1);
     await t.pumpAndSettle();
   });
+}
+
+class _InitCounter extends StatefulWidget {
+  const _InitCounter({required this.onInit});
+  final VoidCallback onInit;
+
+  @override
+  State<_InitCounter> createState() => _InitCounterState();
+}
+
+class _InitCounterState extends State<_InitCounter> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onInit();
+  }
+
+  @override
+  Widget build(BuildContext context) => const Text('stateful');
 }
