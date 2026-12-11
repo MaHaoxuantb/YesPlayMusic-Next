@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yesplaymusic/cover_color.dart';
 import 'package:yesplaymusic/ui.dart';
 
 void main() {
@@ -100,5 +101,55 @@ void main() {
         expect(hoveredRows.length, 1);
       },
     );
+  });
+
+  group('CoverPaletteBuilder', () {
+    testWidgets('rebuilds only when its own cover resolves', (tester) async {
+      CoverColors.instance.clear();
+      CoverColors.instance.debugExtractor = (id) async =>
+          CoverPalette.fromColor(const Color(0xFF335577));
+      addTearDown(() {
+        CoverColors.instance.debugExtractor = null;
+        CoverColors.instance.clear();
+      });
+
+      var buildsA = 0;
+      var buildsB = 0;
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Column(
+            children: [
+              CoverPaletteBuilder(
+                coverId: 'cover-a',
+                builder: (_, p) {
+                  buildsA++;
+                  return Text('A:${p != null}');
+                },
+              ),
+              CoverPaletteBuilder(
+                coverId: 'cover-b',
+                builder: (_, p) {
+                  buildsB++;
+                  return Text('B:${p != null}');
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(buildsA, 1);
+      expect(buildsB, 1);
+
+      // Let both resolve, then trigger an unrelated cover extraction.
+      await tester.pump(const Duration(milliseconds: 100));
+      final resolvedBuildsA = buildsA;
+      final resolvedBuildsB = buildsB;
+
+      CoverColors.instance.peek('cover-unrelated');
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(buildsA, resolvedBuildsA);
+      expect(buildsB, resolvedBuildsB);
+    });
   });
 }

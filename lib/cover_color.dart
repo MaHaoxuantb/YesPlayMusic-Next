@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
+
 import 'platform/io.dart';
+
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -524,20 +526,103 @@ class CoverTone extends StatefulWidget {
   State<CoverTone> createState() => _CoverToneState();
 }
 
+/// Rebuilds only when [coverId]'s extracted palette becomes available (or
+/// [coverId] changes), instead of rebuilding on every unrelated cover in
+/// [CoverColors.instance].
+class CoverPaletteBuilder extends StatefulWidget {
+  const CoverPaletteBuilder({
+    super.key,
+    required this.coverId,
+    required this.builder,
+  });
+
+  final String coverId;
+  final Widget Function(BuildContext context, CoverPalette? palette) builder;
+
+  @override
+  State<CoverPaletteBuilder> createState() => _CoverPaletteBuilderState();
+}
+
+class _CoverPaletteBuilderState extends State<CoverPaletteBuilder> {
+  CoverPalette? _palette;
+  bool _listening = false;
+
+  void _sync() {
+    if (widget.coverId.isEmpty) {
+      _palette = null;
+      _detach();
+      return;
+    }
+    _palette = CoverColors.instance.peek(widget.coverId);
+    if (_palette == null) {
+      _attach();
+    } else {
+      _detach();
+    }
+  }
+
+  void _attach() {
+    if (_listening) return;
+    _listening = true;
+    CoverColors.instance.addListener(_onColors);
+  }
+
+  void _detach() {
+    if (!_listening) return;
+    _listening = false;
+    CoverColors.instance.removeListener(_onColors);
+  }
+
+  void _onColors() {
+    if (!mounted) return;
+    final hit = CoverColors.instance.peek(widget.coverId);
+    if (hit != null) {
+      _detach();
+      if (!identical(hit, _palette)) {
+        setState(() => _palette = hit);
+      }
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(CoverPaletteBuilder oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.coverId != widget.coverId) {
+      _sync();
+    } else if (_palette == null && widget.coverId.isNotEmpty) {
+      _sync();
+    }
+  }
+
+  @override
+  void dispose() {
+    _detach();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _palette);
+}
+
 class _CoverToneState extends State<CoverTone> {
   CoverPalette? _lastValid;
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: CoverColors.instance,
-      builder: (context, _) {
+    return CoverPaletteBuilder(
+      coverId: widget.coverId,
+      builder: (context, hit) {
         final CoverPalette rawTarget;
         if (widget.coverId.isEmpty) {
           _lastValid = null;
           rawTarget = CoverPalette.fallback;
         } else {
-          final hit = CoverColors.instance.peek(widget.coverId);
           if (hit != null) {
             _lastValid = hit;
           }

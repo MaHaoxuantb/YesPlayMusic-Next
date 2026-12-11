@@ -27,6 +27,10 @@ import 'theme.dart';
 
 Future<void> main(List<String> args) async {
   AppBinding.init();
+  // Keep decoded list thumbnails warm across large library scrolls (default is 1000 / 100 MB).
+  PaintingBinding.instance.imageCache
+    ..maximumSize = 2000
+    ..maximumSizeBytes = 128 << 20;
   final safeMode = args.contains('--safe-mode');
   // Open the log first so errors during later initialization are recorded too
   AppLog.init(p.join(AppState.supportDir(), 'logs'));

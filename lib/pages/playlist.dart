@@ -923,111 +923,129 @@ class _PlRowView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final app = context.app;
     final r = track;
     final off = track.ref?.unavailable ?? false;
-    final current = app.track.key == track.key;
-    final liked = app.liked.contains(track.key);
     final tr = C.trackRow;
     final rowH = trackRowHeight();
-    void play() => current ? app.togglePlay() : onPlay();
-    final builtIn = Tap(
-      onDoubleTap: off ? null : play,
-      onMenu: (p) => showMenu(
-        context,
-        p,
-        trackMenu(context, track, playlist: playlist, onRemoved: onRemoved),
-      ),
-      builder: (_, h, _) => Container(
-        height: rowH,
-        margin: const EdgeInsets.symmetric(vertical: kRowGap / 2),
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: squircle(
-          12,
-          color: current || h
-              ? P.surface
-              : (tr.zebra && i.isOdd
-                    ? P.surface.withValues(alpha: 0.45)
-                    : P.surface.withValues(alpha: 0)),
-          side: tr.divider ? BorderSide(color: P.line, width: 0.5) : null,
-        ),
-        child: Row(
-          children: [
-            RowIndex(
-              n: i + 1,
-              hover: h && !off,
-              current: current,
-              playing: app.playing,
-              onTap: off ? null : play,
-            ),
-            if (tr.showCover) ...[
-              Cover(r.cover, w: 40, h: 40, r: 6),
-              const SizedBox(width: 12),
-            ],
-            SizedBox(
-              width: 272,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  tx(
-                    r.title,
-                    15,
-                    w: w700,
-                    c: current ? accent : (off ? P.faint : P.ink),
-                  ),
-                  const SizedBox(height: 5),
-                  LinkText(
-                    joinLinks([artistLinks(app, track)]),
-                    style: ts(12, w: w500, c: P.muted),
-                  ),
-                ],
+    return TrackRowStateBuilder(
+      trackKey: track.key,
+      builder:
+          (context, app, {required current, required playing, required liked}) {
+            void play() => current ? app.togglePlay() : onPlay();
+            final builtIn = Tap(
+              onDoubleTap: off ? null : play,
+              onMenu: (p) => showMenu(
+                context,
+                p,
+                trackMenu(
+                  context,
+                  track,
+                  playlist: playlist,
+                  onRemoved: onRemoved,
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            SizedBox(
-              width: 228,
-              child: LinkText(
-                albumLinks(app, track),
-                style: ts(13, w: w500, c: P.muted),
+              builder: (_, h, _) => Container(
+                height: rowH,
+                margin: const EdgeInsets.symmetric(vertical: kRowGap / 2),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                decoration: squircle(
+                  12,
+                  color: current || h
+                      ? P.surface
+                      : (tr.zebra && i.isOdd
+                            ? P.surface.withValues(alpha: 0.45)
+                            : P.surface.withValues(alpha: 0)),
+                  side: tr.divider
+                      ? BorderSide(color: P.line, width: 0.5)
+                      : null,
+                ),
+                child: Row(
+                  children: [
+                    RowIndex(
+                      n: i + 1,
+                      hover: h && !off,
+                      current: current,
+                      playing: playing,
+                      onTap: off ? null : play,
+                    ),
+                    if (tr.showCover) ...[
+                      Cover(r.cover, w: 40, h: 40, r: 6),
+                      const SizedBox(width: 12),
+                    ],
+                    SizedBox(
+                      width: 272,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          tx(
+                            r.title,
+                            15,
+                            w: w700,
+                            c: current ? accent : (off ? P.faint : P.ink),
+                          ),
+                          const SizedBox(height: 5),
+                          LinkText(
+                            joinLinks([artistLinks(app, track)]),
+                            style: ts(12, w: w500, c: P.muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    SizedBox(
+                      width: 228,
+                      child: LinkText(
+                        albumLinks(app, track),
+                        style: ts(13, w: w500, c: P.muted),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    tx(added, 13, w: w500, c: P.faint),
+                    const Spacer(),
+                    // Liked songs always show a red heart; others show an outlined heart only on hover
+                    if (h || liked) ...[
+                      HeartSmall(
+                        liked: liked,
+                        onTap: () => app.toggleLike(track),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    tx(r.dur, 13, w: w600, c: P.faint, tnum: true),
+                    if (reorderHandle != null) ...[
+                      const SizedBox(width: 8),
+                      Opacity(opacity: h ? 1 : 0.45, child: reorderHandle!),
+                    ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            tx(added, 13, w: w500, c: P.faint),
-            const Spacer(),
-            // Liked songs always show a red heart; others show an outlined heart only on hover
-            if (h || liked) ...[
-              HeartSmall(liked: liked, onTap: () => app.toggleLike(track)),
-              const SizedBox(width: 8),
-            ],
-            tx(r.dur, 13, w: w600, c: P.faint, tnum: true),
-            if (reorderHandle != null) ...[
-              const SizedBox(width: 8),
-              Opacity(opacity: h ? 1 : 0.45, child: reorderHandle!),
-            ],
-          ],
-        ),
-      ),
-    );
-    return SkinSurface(
-      surface: 'trackRow',
-      item: SkinItemData(
-        title: r.title,
-        subtitle: r.artist,
-        album: r.album,
-        cover: r.cover,
-        duration: r.dur,
-        source: r.ref?.source ?? 'local',
-        liked: liked,
-        onDoubleTap: off ? null : play,
-        onMenu: (p) => showMenu(
-          context,
-          p,
-          trackMenu(context, track, playlist: playlist, onRemoved: onRemoved),
-        ),
-        onToggleLike: () => app.toggleLike(track),
-      ),
-      fallback: builtIn,
+            );
+            return SkinSurface(
+              surface: 'trackRow',
+              item: SkinItemData(
+                title: r.title,
+                subtitle: r.artist,
+                album: r.album,
+                cover: r.cover,
+                duration: r.dur,
+                source: r.ref?.source ?? 'local',
+                liked: liked,
+                onDoubleTap: off ? null : play,
+                onMenu: (p) => showMenu(
+                  context,
+                  p,
+                  trackMenu(
+                    context,
+                    track,
+                    playlist: playlist,
+                    onRemoved: onRemoved,
+                  ),
+                ),
+                onToggleLike: () => app.toggleLike(track),
+              ),
+              fallback: builtIn,
+            );
+          },
     );
   }
 }

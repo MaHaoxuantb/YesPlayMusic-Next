@@ -913,120 +913,127 @@ class _SongRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final app = context.app;
     final t = track;
     final off = t.ref?.unavailable ?? false;
-    final current = app.track.key == t.key;
-    final liked = app.liked.contains(t.key);
     final year = t.ref?.album.year;
-    void play() {
-      if (off) return;
-      if (current) return app.togglePlay();
-      final ok = list.where((x) => !(x.ref?.unavailable ?? false)).toList();
-      app.playList(ok, start: ok.indexOf(t), name: name);
-      onPlay();
-    }
+    return TrackRowStateBuilder(
+      trackKey: t.key,
+      builder:
+          (context, app, {required current, required playing, required liked}) {
+            void play() {
+              if (off) return;
+              if (current) return app.togglePlay();
+              final ok = list
+                  .where((x) => !(x.ref?.unavailable ?? false))
+                  .toList();
+              app.playList(ok, start: ok.indexOf(t), name: name);
+              onPlay();
+            }
 
-    return Tap(
-      onDoubleTap: play,
-      onMenu: (p) => showMenu(context, p, trackMenu(context, t)),
-      builder: (_, h, _) => Container(
-        height: trackRowHeight(),
-        margin: const EdgeInsets.symmetric(vertical: kRowGap / 2),
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: squircle(
-          14,
-          color: h || current ? P.surface : P.surface.withValues(alpha: 0),
-        ),
-        child: Opacity(
-          opacity: off ? 0.4 : 1,
-          child: Row(
-            children: [
-              SizedBox(
-                width: 40,
-                height: 40,
-                child: Stack(
+            return Tap(
+              onDoubleTap: play,
+              onMenu: (p) => showMenu(context, p, trackMenu(context, t)),
+              builder: (_, h, _) {
+                final row = Row(
                   children: [
-                    Cover(t.cover, w: 40, h: 40, r: 8),
-                    if (h && !off)
-                      Tap(
-                        tip: current && app.playing
-                            ? context.l10n.actionPause
-                            : context.l10n.actionPlay,
-                        onTap: play,
-                        builder: (_, _, _) => Container(
-                          alignment: Alignment.center,
-                          decoration: squircle(8, color: ba(0.5)),
-                          child: Ico(
-                            current && app.playing ? 'pause' : 'play',
-                            size: 16,
-                            color: white,
-                          ),
-                        ),
+                    SizedBox(
+                      width: 40,
+                      height: 40,
+                      child: Stack(
+                        children: [
+                          Cover(t.cover, w: 40, h: 40, r: 8),
+                          if (h && !off)
+                            Tap(
+                              tip: playing
+                                  ? context.l10n.actionPause
+                                  : context.l10n.actionPlay,
+                              onTap: play,
+                              builder: (_, _, _) => Container(
+                                alignment: Alignment.center,
+                                decoration: squircle(8, color: ba(0.5)),
+                                child: Ico(
+                                  playing ? 'pause' : 'play',
+                                  size: 16,
+                                  color: white,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 5,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    tx(
-                      t.title,
-                      15,
-                      w: w700,
-                      f: F.semi,
-                      c: current ? accent : P.ink,
                     ),
-                    const SizedBox(height: 3),
-                    LinkText(
-                      joinLinks([artistLinks(app, t)]),
-                      style: ts(13, w: w500, c: P.muted),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 5,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          tx(
+                            t.title,
+                            15,
+                            w: w700,
+                            f: F.semi,
+                            c: current ? accent : P.ink,
+                          ),
+                          const SizedBox(height: 3),
+                          LinkText(
+                            joinLinks([artistLinks(app, t)]),
+                            style: ts(13, w: w500, c: P.muted),
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 3,
+                      child: LinkText(
+                        albumLinks(app, t),
+                        style: ts(13, w: w500, c: P.muted),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 80,
+                      child: tx(
+                        year == null ? '' : '$year',
+                        13,
+                        w: w500,
+                        c: P.faint,
+                        tnum: true,
+                      ),
+                    ),
+                    if ((h && !off) || liked) ...[
+                      HeartSmall(liked: liked, onTap: () => app.toggleLike(t)),
+                      const SizedBox(width: 8),
+                    ],
+                    SizedBox(
+                      width: 40,
+                      child: tx(
+                        t.dur,
+                        13,
+                        w: w500,
+                        c: P.faint,
+                        tnum: true,
+                        align: TextAlign.right,
+                      ),
+                    ),
+                    const SizedBox(width: 2),
                   ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 3,
-                child: LinkText(
-                  albumLinks(app, t),
-                  style: ts(13, w: w500, c: P.muted),
-                ),
-              ),
-              SizedBox(
-                width: 80,
-                child: tx(
-                  year == null ? '' : '$year',
-                  13,
-                  w: w500,
-                  c: P.faint,
-                  tnum: true,
-                ),
-              ),
-              if ((h && !off) || liked) ...[
-                HeartSmall(liked: liked, onTap: () => app.toggleLike(t)),
-                const SizedBox(width: 8),
-              ],
-              SizedBox(
-                width: 40,
-                child: tx(
-                  t.dur,
-                  13,
-                  w: w500,
-                  c: P.faint,
-                  tnum: true,
-                  align: TextAlign.right,
-                ),
-              ),
-              const SizedBox(width: 2),
-            ],
-          ),
-        ),
-      ),
+                );
+                return Container(
+                  height: trackRowHeight(),
+                  margin: const EdgeInsets.symmetric(vertical: kRowGap / 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  decoration: squircle(
+                    14,
+                    color: h || current
+                        ? P.surface
+                        : P.surface.withValues(alpha: 0),
+                  ),
+                  child: off ? Opacity(opacity: 0.4, child: row) : row,
+                );
+              },
+            );
+          },
     );
   }
 }

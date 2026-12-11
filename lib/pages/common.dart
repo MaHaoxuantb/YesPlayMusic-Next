@@ -968,3 +968,81 @@ Future<bool> confirmSignOut(BuildContext context, Source s) async {
   if (ok && context.mounted) await context.appRead.signOut(s);
   return ok;
 }
+
+/// Subscribes to [AppState] via [DistinctListenable] so a track row only
+/// rebuilds when its own `(current, playing, liked)` tuple changes, instead of
+/// rebuilding every visible row on unrelated [AppState] notifications.
+class TrackRowStateBuilder extends StatefulWidget {
+  const TrackRowStateBuilder({
+    super.key,
+    required this.trackKey,
+    required this.builder,
+  });
+
+  final String trackKey;
+  final Widget Function(
+    BuildContext context,
+    AppState app, {
+    required bool current,
+    required bool playing,
+    required bool liked,
+  })
+  builder;
+
+  @override
+  State<TrackRowStateBuilder> createState() => _TrackRowStateBuilderState();
+}
+
+class _TrackRowStateBuilderState extends State<TrackRowStateBuilder> {
+  AppState? _app;
+  DistinctListenable<(bool, bool, bool)>? _shown;
+
+  (bool, bool, bool) _select() {
+    final app = _app!;
+    final current = app.track.key == widget.trackKey;
+    return (
+      current,
+      current && app.playing,
+      app.liked.contains(widget.trackKey),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final app = context.appRead;
+    if (!identical(app, _app)) {
+      _app = app;
+      _shown?.dispose();
+      _shown = DistinctListenable(app, _select);
+    }
+  }
+
+  @override
+  void didUpdateWidget(TrackRowStateBuilder oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.trackKey != widget.trackKey) {
+      _shown?.select = _select;
+    }
+  }
+
+  @override
+  void dispose() {
+    _shown?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<(bool, bool, bool)>(
+      valueListenable: _shown!,
+      builder: (context, s, _) => widget.builder(
+        context,
+        _app!,
+        current: s.$1,
+        playing: s.$2,
+        liked: s.$3,
+      ),
+    );
+  }
+}

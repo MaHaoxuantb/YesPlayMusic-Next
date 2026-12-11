@@ -418,94 +418,99 @@ class _AlbumTrackRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final app = context.app;
-    final current = app.track.key == track.key;
-    final liked = app.liked.contains(track.key);
     final tr = C.trackRow;
     final rowH = trackRowHeight(min: 38.0);
-    void play() =>
-        current ? app.togglePlay() : app.playAlbum(album.id, start: i);
-    final builtIn = Tap(
-      onDoubleTap: play,
-      onMenu: (p) => showMenu(context, p, trackMenu(context, track)),
-      builder: (_, h, _) => Container(
-        height: rowH,
-        margin: const EdgeInsets.symmetric(vertical: kRowGap / 2),
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: squircle(
-          12,
-          color: current
-              ? (P.dark ? wa(0.08) : ba(0.05))
-              : (h
-                    ? (P.dark ? wa(0.05) : ba(0.03))
-                    : (tr.zebra && i.isOdd
-                          ? (P.dark ? wa(0.025) : ba(0.02))
-                          : const Color(0x00000000))),
-          side: tr.divider ? BorderSide(color: P.line, width: 0.5) : null,
-        ),
-        child: Row(
-          children: [
-            RowIndex(
-              n: i + 1,
-              hover: h,
-              current: current,
-              playing: app.playing,
-              width: 26,
-              align: Alignment.center,
-              color: _faint,
-              onTap: play,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Flexible(
-                    child: tx(
-                      track.title,
-                      15,
-                      w: w700,
-                      c: current ? accent : P.ink,
+    return TrackRowStateBuilder(
+      trackKey: track.key,
+      builder:
+          (context, app, {required current, required playing, required liked}) {
+            void play() =>
+                current ? app.togglePlay() : app.playAlbum(album.id, start: i);
+            final builtIn = Tap(
+              onDoubleTap: play,
+              onMenu: (p) => showMenu(context, p, trackMenu(context, track)),
+              builder: (_, h, _) => Container(
+                height: rowH,
+                margin: const EdgeInsets.symmetric(vertical: kRowGap / 2),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: squircle(
+                  12,
+                  color: current
+                      ? (P.dark ? wa(0.08) : ba(0.05))
+                      : (h
+                            ? (P.dark ? wa(0.05) : ba(0.03))
+                            : (tr.zebra && i.isOdd
+                                  ? (P.dark ? wa(0.025) : ba(0.02))
+                                  : const Color(0x00000000))),
+                  side: tr.divider
+                      ? BorderSide(color: P.line, width: 0.5)
+                      : null,
+                ),
+                child: Row(
+                  children: [
+                    RowIndex(
+                      n: i + 1,
+                      hover: h,
+                      current: current,
+                      playing: playing,
+                      width: 26,
+                      align: Alignment.center,
+                      color: _faint,
+                      onTap: play,
                     ),
-                  ),
-                  if (feat.isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: tx(feat, 12, w: w500, c: _muted),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Flexible(
+                            child: tx(
+                              track.title,
+                              15,
+                              w: w700,
+                              c: current ? accent : P.ink,
+                            ),
+                          ),
+                          if (feat.isNotEmpty) ...[
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: tx(feat, 12, w: w500, c: _muted),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
+                    if (h || liked) ...[
+                      HeartSmall(
+                        liked: liked,
+                        onTap: () => app.toggleLike(track),
+                        color: _faint,
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    tx(track.dur, 13, w: w600, c: _faint, tnum: true),
                   ],
-                ],
+                ),
               ),
-            ),
-            if (h || liked) ...[
-              HeartSmall(
+            );
+            return SkinSurface(
+              surface: 'trackRow',
+              item: SkinItemData(
+                title: track.title,
+                subtitle: track.artist,
+                album: track.album,
+                cover: track.cover,
+                duration: track.dur,
+                source: track.ref?.source ?? 'local',
                 liked: liked,
-                onTap: () => app.toggleLike(track),
-                color: _faint,
+                onDoubleTap: play,
+                onMenu: (p) => showMenu(context, p, trackMenu(context, track)),
+                onToggleLike: () => app.toggleLike(track),
               ),
-              const SizedBox(width: 8),
-            ],
-            tx(track.dur, 13, w: w600, c: _faint, tnum: true),
-          ],
-        ),
-      ),
-    );
-    return SkinSurface(
-      surface: 'trackRow',
-      item: SkinItemData(
-        title: track.title,
-        subtitle: track.artist,
-        album: track.album,
-        cover: track.cover,
-        duration: track.dur,
-        source: track.ref?.source ?? 'local',
-        liked: liked,
-        onDoubleTap: play,
-        onMenu: (p) => showMenu(context, p, trackMenu(context, track)),
-        onToggleLike: () => app.toggleLike(track),
-      ),
-      fallback: builtIn,
+              fallback: builtIn,
+            );
+          },
     );
   }
 }

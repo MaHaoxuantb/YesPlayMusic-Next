@@ -2376,58 +2376,74 @@ class _SongGridTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final app = context.app;
-    final playing = app.track.key == track.key;
-    final liked = app.liked.contains(track.key);
-    void play() => playing ? app.togglePlay() : onPlay();
-    return Tap(
-      onTap: play,
-      onMenu: (p) => showMenu(context, p, trackMenu(context, track)),
-      builder: (_, h, _) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: squircle(
-          12,
-          color: playing || h ? P.surface : P.surface.withValues(alpha: 0),
-        ),
-        child: Row(
-          children: [
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                Cover(track.cover, w: 46, h: 46, r: 8),
-                if (h || playing)
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: squircle(8, color: ba(0.42)),
-                    alignment: Alignment.center,
-                    child: Ico(
-                      playing && app.playing ? 'pause' : 'play',
-                      size: 16,
-                      color: white,
+    return TrackRowStateBuilder(
+      trackKey: track.key,
+      builder:
+          (context, app, {required current, required playing, required liked}) {
+            void play() => current ? app.togglePlay() : onPlay();
+            return Tap(
+              onTap: play,
+              onMenu: (p) => showMenu(context, p, trackMenu(context, track)),
+              builder: (_, h, _) => Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                decoration: squircle(
+                  12,
+                  color: current || h
+                      ? P.surface
+                      : P.surface.withValues(alpha: 0),
+                ),
+                child: Row(
+                  children: [
+                    Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Cover(track.cover, w: 46, h: 46, r: 8),
+                        if (h || current)
+                          Container(
+                            width: 46,
+                            height: 46,
+                            decoration: squircle(8, color: ba(0.42)),
+                            alignment: Alignment.center,
+                            child: Ico(
+                              playing ? 'pause' : 'play',
+                              size: 16,
+                              color: white,
+                            ),
+                          ),
+                      ],
                     ),
-                  ),
-              ],
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  tx(track.title, 14, w: w600, c: playing ? accent : P.ink),
-                  const SizedBox(height: 2),
-                  tx(track.artist, 12, w: w500, c: P.muted),
-                ],
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          tx(
+                            track.title,
+                            14,
+                            w: w600,
+                            c: current ? accent : P.ink,
+                          ),
+                          const SizedBox(height: 2),
+                          tx(track.artist, 12, w: w500, c: P.muted),
+                        ],
+                      ),
+                    ),
+                    if (liked || h) ...[
+                      const SizedBox(width: 6),
+                      HeartSmall(
+                        liked: liked,
+                        onTap: () => app.toggleLike(track),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ),
-            if (liked || h) ...[
-              const SizedBox(width: 6),
-              HeartSmall(liked: liked, onTap: () => app.toggleLike(track)),
-            ],
-          ],
-        ),
-      ),
+            );
+          },
     );
   }
 }
@@ -2446,114 +2462,122 @@ class _SongRowView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final app = context.app;
     final s = row;
     final off = track.ref?.unavailable ?? false;
-    final playing = app.track.key == track.key;
-    final liked = app.liked.contains(track.key);
     final tr = C.trackRow;
     final rowH = trackRowHeight();
-    void play() => playing ? app.togglePlay() : onPlay();
-    final builtIn = Tap(
-      key: ValueKey('song-row-${row.n}-${track.key}'),
-      onDoubleTap: off ? null : play,
-      onMenu: (p) => showMenu(context, p, trackMenu(context, track)),
-      builder: (_, h, _) => Container(
-        height: rowH,
-        margin: const EdgeInsets.symmetric(vertical: kRowGap / 2),
-        decoration: squircle(
-          14,
-          color: playing || h
-              ? P.surface
-              : (tr.zebra && s.n.isEven
-                    ? P.surface.withValues(alpha: 0.45)
-                    : P.surface.withValues(alpha: 0)),
-          side: tr.divider ? BorderSide(color: P.line, width: 0.5) : null,
-        ),
-        child: Row(
-          children: [
-            RowIndex(
-              n: s.n,
-              hover: h && !off,
-              current: playing,
-              playing: app.playing,
-              width: 48,
-              align: Alignment.center,
-              onTap: off ? null : play,
-            ),
-            if (tr.showCover) ...[
-              Cover(s.cover, w: 40, h: 40, r: 8),
-              const SizedBox(width: 12),
-            ],
-            SizedBox(
-              width: 456,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  tx(
-                    s.title,
-                    15,
-                    w: w700,
-                    f: F.semi,
-                    c: playing ? accent : (off ? P.faint : P.ink),
-                  ),
-                  const SizedBox(height: 4),
-                  LinkText(
-                    joinLinks([artistLinks(app, track)]),
-                    style: ts(13, w: w500, c: P.muted),
-                  ),
-                ],
+    return TrackRowStateBuilder(
+      trackKey: track.key,
+      builder:
+          (context, app, {required current, required playing, required liked}) {
+            void play() => current ? app.togglePlay() : onPlay();
+            final builtIn = Tap(
+              key: ValueKey('song-row-${row.n}-${track.key}'),
+              onDoubleTap: off ? null : play,
+              onMenu: (p) => showMenu(context, p, trackMenu(context, track)),
+              builder: (_, h, _) => Container(
+                height: rowH,
+                margin: const EdgeInsets.symmetric(vertical: kRowGap / 2),
+                decoration: squircle(
+                  14,
+                  color: current || h
+                      ? P.surface
+                      : (tr.zebra && s.n.isEven
+                            ? P.surface.withValues(alpha: 0.45)
+                            : P.surface.withValues(alpha: 0)),
+                  side: tr.divider
+                      ? BorderSide(color: P.line, width: 0.5)
+                      : null,
+                ),
+                child: Row(
+                  children: [
+                    RowIndex(
+                      n: s.n,
+                      hover: h && !off,
+                      current: current,
+                      playing: playing,
+                      width: 48,
+                      align: Alignment.center,
+                      onTap: off ? null : play,
+                    ),
+                    if (tr.showCover) ...[
+                      Cover(s.cover, w: 40, h: 40, r: 8),
+                      const SizedBox(width: 12),
+                    ],
+                    SizedBox(
+                      width: 456,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          tx(
+                            s.title,
+                            15,
+                            w: w700,
+                            f: F.semi,
+                            c: current ? accent : (off ? P.faint : P.ink),
+                          ),
+                          const SizedBox(height: 4),
+                          LinkText(
+                            joinLinks([artistLinks(app, track)]),
+                            style: ts(13, w: w500, c: P.muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      width: 300,
+                      child: LinkText(
+                        albumLinks(app, track),
+                        style: ts(13, w: w500, c: P.muted),
+                      ),
+                    ),
+                    Expanded(
+                      child: tx(s.added, 13, w: w500, c: P.faint),
+                    ),
+                    // Same as the album page: a heart appears on hover, liked songs always show a red heart.
+                    // Keep a fixed 28 px slot when hidden so unliked rows don't mount an idle HeartSmall/Tap.
+                    if (h || liked)
+                      HeartSmall(
+                        liked: liked,
+                        onTap: () => app.toggleLike(track),
+                      )
+                    else
+                      const SizedBox(width: 28),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 36,
+                      child: tx(
+                        s.dur,
+                        13,
+                        w: w500,
+                        c: P.faint,
+                        tnum: true,
+                        align: TextAlign.right,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                ),
               ),
-            ),
-            SizedBox(
-              width: 300,
-              child: LinkText(
-                albumLinks(app, track),
-                style: ts(13, w: w500, c: P.muted),
+            );
+            return SkinSurface(
+              surface: 'trackRow',
+              item: SkinItemData(
+                title: s.title,
+                subtitle: track.artist,
+                album: track.album,
+                cover: s.cover,
+                duration: s.dur,
+                source: track.ref?.source ?? 'local',
+                liked: liked,
+                onDoubleTap: off ? null : play,
+                onMenu: (p) => showMenu(context, p, trackMenu(context, track)),
+                onToggleLike: () => app.toggleLike(track),
               ),
-            ),
-            Expanded(
-              child: tx(s.added, 13, w: w500, c: P.faint),
-            ),
-            // Same as the album page: a heart appears on hover, liked songs always show a red heart.
-            // Keep a fixed 28 px slot when hidden so unliked rows don't mount an idle HeartSmall/Tap.
-            if (h || liked)
-              HeartSmall(liked: liked, onTap: () => app.toggleLike(track))
-            else
-              const SizedBox(width: 28),
-            const SizedBox(width: 8),
-            SizedBox(
-              width: 36,
-              child: tx(
-                s.dur,
-                13,
-                w: w500,
-                c: P.faint,
-                tnum: true,
-                align: TextAlign.right,
-              ),
-            ),
-            const SizedBox(width: 8),
-          ],
-        ),
-      ),
-    );
-    return SkinSurface(
-      surface: 'trackRow',
-      item: SkinItemData(
-        title: s.title,
-        subtitle: track.artist,
-        album: track.album,
-        cover: s.cover,
-        duration: s.dur,
-        source: track.ref?.source ?? 'local',
-        liked: liked,
-        onDoubleTap: off ? null : play,
-        onMenu: (p) => showMenu(context, p, trackMenu(context, track)),
-        onToggleLike: () => app.toggleLike(track),
-      ),
-      fallback: builtIn,
+              fallback: builtIn,
+            );
+          },
     );
   }
 }
@@ -3045,11 +3069,11 @@ class _PlaylistCardView extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = context.appRead;
     final p = card;
-    return ListenableBuilder(
-      listenable: CoverColors.instance,
-      builder: (context, _) {
+    return CoverPaletteBuilder(
+      coverId: p.cover,
+      builder: (context, hit) {
         // Card background and text color are both extracted from the cover
-        final pal = CoverColors.instance.peek(p.cover) ?? CoverPalette.fallback;
+        final pal = hit ?? CoverPalette.fallback;
         final fg = pal.onCard;
         void openMenu(Offset pos) => showMenu(
           context,

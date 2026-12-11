@@ -411,38 +411,63 @@ InlineSpan cjkify(InlineSpan span, TextStyle inherited) {
       Iterable.generate(kids!.length)
           .any((i) => !identical(kids[i], newKids[i]));
   final text = span.text;
-  final runs = <InlineSpan>[];
-  if (text != null && cw != w && text.runes.any(_isCjk)) {
-    final buf = StringBuffer();
+  List<InlineSpan>? runs;
+  if (text != null && cw != w && text.isNotEmpty) {
+    final len = text.length;
+    var i = 0;
+    var runStart = 0;
     bool? cur;
-    void flush() {
-      if (buf.isEmpty) return;
-      runs.add(
+    TextStyle? cjkStyle;
+
+    void flush(int end) {
+      if (end <= runStart) return;
+      runs!.add(
         TextSpan(
-          text: buf.toString(),
-          style: cur! ? TextStyle(fontWeight: cw) : null,
+          text: text.substring(runStart, end),
+          style: cur! ? (cjkStyle ??= TextStyle(fontWeight: cw)) : null,
           recognizer: span.recognizer,
           mouseCursor: span.mouseCursor,
           onEnter: span.onEnter,
           onExit: span.onExit,
         ),
       );
-      buf.clear();
+      runStart = end;
     }
 
-    for (final r in text.runes) {
-      final c = _isCjk(r);
-      if (cur != null && c != cur) flush();
-      cur = c;
-      buf.writeCharCode(r);
+    while (i < len) {
+      final cu = text.codeUnitAt(i);
+      int r = cu;
+      var step = 1;
+      if (cu >= 0xD800 && cu <= 0xDBFF && i + 1 < len) {
+        final lo = text.codeUnitAt(i + 1);
+        if (lo >= 0xDC00 && lo <= 0xDFFF) {
+          r = 0x10000 + ((cu - 0xD800) << 10) + (lo - 0xDC00);
+          step = 2;
+        }
+      }
+      final c = r >= 0x2E80 && _isCjk(r);
+      if (runs == null) {
+        if (c) {
+          runs = <InlineSpan>[];
+          if (i > 0) {
+            cur = false;
+            flush(i);
+          }
+          cur = true;
+        }
+      } else if (c != cur) {
+        flush(i);
+        cur = c;
+      }
+      i += step;
     }
-    flush();
+    if (runs != null) flush(len);
   }
-  if (runs.isEmpty && !kidsChanged) return span;
+  if (runs == null && !kidsChanged) return span;
   return TextSpan(
     style: span.style,
-    text: runs.isEmpty ? text : null,
-    children: [...runs, ...?(newKids ?? kids)],
+    text: runs == null ? text : null,
+    children: [...?runs, ...?(newKids ?? kids)],
     recognizer: span.recognizer,
     mouseCursor: span.mouseCursor,
     onEnter: span.onEnter,

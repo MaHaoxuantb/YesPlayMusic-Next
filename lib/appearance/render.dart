@@ -130,13 +130,19 @@ class _SkinSurfaceState extends State<SkinSurface> {
 
   @override
   Widget build(BuildContext context) {
-    final app = context.app;
-    if (activeLook.trusted || app.brokenSurfaces.contains(widget.surface)) {
+    // Avoid subscribing to AppScope on the common built-in path (no template
+    // for this surface). Switching appearance plugins calls _markAllNeedsBuild.
+    if (activeLook.trusted) {
       _setGuarded(false);
       return widget.fallback;
     }
     final tpl = activeLook.surfaces[widget.surface];
     if (tpl == null) {
+      _setGuarded(false);
+      return widget.fallback;
+    }
+    final app = context.app;
+    if (app.brokenSurfaces.contains(widget.surface)) {
       _setGuarded(false);
       return widget.fallback;
     }

@@ -27,6 +27,7 @@ class ImageDiskCache {
     if (dir == newDir) return;
     dir = newDir;
     _bytes = null;
+    _touched.clear();
   }
 
   // Some image CDNs block Dart's default UA with 403,
@@ -54,6 +55,8 @@ class ImageDiskCache {
   }
 
   final Map<String, Future<Uint8List>> _inflight = {};
+  final Set<String> _touched = {};
+  static const _maxTouched = 4096;
   int? _bytes;
   bool _trimming = false;
   Timer? _trimTimer;
@@ -81,8 +84,15 @@ class ImageDiskCache {
         if (await f.exists()) {
           final b = await f.readAsBytes();
           if (b.isNotEmpty) {
-            // Touch the file time on read: cleanup uses it to find the least recently used
-            f.setLastModified(DateTime.now()).ignore();
+            // Touch file mtime at most once per session so LRU trimming stays
+            // accurate across sessions without hammering disk metadata during
+            // fast scrolling.
+            if (_touched.add(url)) {
+              if (_touched.length > _maxTouched) {
+                _touched.remove(_touched.first);
+              }
+              f.setLastModified(DateTime.now()).ignore();
+            }
             return b;
           }
         }
@@ -170,6 +180,7 @@ class ImageDiskCache {
 
   /// Deletes the on-disk copy of [url] (e.g. what was stored isn't actually an image and failed to decode).
   Future<void> evict(String url) async {
+    _touched.remove(url);
     if (dir == null) return;
     final path = _path(url);
     await _saving[path];
@@ -278,6 +289,7 @@ class ImageDiskCache {
     } on FileSystemException catch (e) {
       debugPrint('image cache clear: $e');
     }
+    _touched.clear();
     _bytes = 0;
   }
 }

@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
+import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
@@ -139,22 +139,9 @@ class NowPlayingPage extends StatelessWidget {
                       npCfg.layout == NowPlayingLayout.lyricsFirst;
                   return Stack(
                     children: [
-                      if (npCfg.background == NowPlayingBackground.coverBlur &&
-                          t.cover.isNotEmpty)
+                      if (hasCoverBlur)
                         Positioned.fill(
-                          child: ImageFiltered(
-                            imageFilter: ImageFilter.blur(
-                              sigmaX: 48,
-                              sigmaY: 48,
-                            ),
-                            child: ColorFiltered(
-                              colorFilter: ColorFilter.mode(
-                                ba(0.45),
-                                BlendMode.darken,
-                              ),
-                              child: Cover(t.cover, r: 0, scale: 1.15),
-                            ),
-                          ),
+                          child: _BlurredCoverBackground(cover: t.cover),
                         ),
                       // Tilted cover / MV on the right (hidden in centered layout, toned down in lyricsFirst)
                       if (!centered)
@@ -1589,6 +1576,143 @@ class _Progress extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// Pre-blurs the cover image once per track into a small cached [ui.Image] so
+/// Now Playing's `coverBlur` background does not re-run a full-screen Gaussian
+/// blur shader on every lyric or visualizer animation frame.
+class _BlurredCoverBackground extends StatefulWidget {
+  const _BlurredCoverBackground({required this.cover});
+
+  final String cover;
+
+  @override
+  State<_BlurredCoverBackground> createState() =>
+      _BlurredCoverBackgroundState();
+}
+
+class _BlurredCoverBackgroundState extends State<_BlurredCoverBackground> {
+  static const int _targetPx = 160;
+  static const double _blurSigma = 10.0;
+
+  ImageStream? _stream;
+  ImageStreamListener? _listener;
+  ui.Image? _blurred;
+  int _generation = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _resolve();
+  }
+
+  @override
+  void didUpdateWidget(_BlurredCoverBackground oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.cover != widget.cover) {
+      _resolve();
+    }
+  }
+
+  void _clearStream() {
+    if (_stream != null && _listener != null) {
+      _stream!.removeListener(_listener!);
+    }
+    _stream = null;
+    _listener = null;
+  }
+
+  void _resolve() {
+    _clearStream();
+    final gen = ++_generation;
+    if (widget.cover.isEmpty) {
+      _setBlurred(null);
+      return;
+    }
+    final provider = ResizeImage.resizeIfNeeded(
+      _targetPx,
+      null,
+      coverImage(widget.cover, px: _targetPx),
+    );
+    final stream = provider.resolve(createLocalImageConfiguration(context));
+    final listener = ImageStreamListener(
+      (info, _) {
+        _renderBlurred(info.image, gen);
+      },
+      onError: (_, _) {
+        // Keep the underlying CoverTone background visible on failure.
+      },
+    );
+    _stream = stream;
+    _listener = listener;
+    stream.addListener(listener);
+  }
+
+  Future<void> _renderBlurred(ui.Image source, int gen) async {
+    final clone = source.clone();
+    try {
+      final rec = ui.PictureRecorder();
+      final canvas = Canvas(rec);
+      final size = _targetPx.toDouble();
+      final srcW = clone.width.toDouble();
+      final srcH = clone.height.toDouble();
+      final scale = math.max(size / srcW, size / srcH) * 1.15;
+      final drawW = srcW * scale;
+      final drawH = srcH * scale;
+      final dst = Rect.fromLTWH(
+        (size - drawW) / 2,
+        (size - drawH) / 2,
+        drawW,
+        drawH,
+      );
+      final paint = Paint()
+        ..filterQuality = FilterQuality.medium
+        ..colorFilter = ColorFilter.mode(ba(0.45), BlendMode.darken)
+        ..imageFilter = ui.ImageFilter.blur(
+          sigmaX: _blurSigma,
+          sigmaY: _blurSigma,
+          tileMode: TileMode.clamp,
+        );
+      canvas.drawImageRect(clone, Rect.fromLTWH(0, 0, srcW, srcH), dst, paint);
+      final pic = rec.endRecording();
+      final blurred = await pic.toImage(_targetPx, _targetPx);
+      pic.dispose();
+      if (!mounted || gen != _generation) {
+        blurred.dispose();
+        return;
+      }
+      _setBlurred(blurred);
+    } finally {
+      clone.dispose();
+    }
+  }
+
+  void _setBlurred(ui.Image? next) {
+    final prev = _blurred;
+    if (identical(prev, next)) return;
+    setState(() => _blurred = next);
+    prev?.dispose();
+  }
+
+  @override
+  void dispose() {
+    _generation++;
+    _clearStream();
+    _blurred?.dispose();
+    _blurred = null;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final img = _blurred;
+    if (img == null) return const SizedBox.shrink();
+    return RawImage(
+      image: img,
+      fit: BoxFit.cover,
+      filterQuality: FilterQuality.medium,
     );
   }
 }

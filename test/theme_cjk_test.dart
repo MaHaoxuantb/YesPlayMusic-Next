@@ -93,6 +93,17 @@ void main() {
       expect(leaves.map((l) => l.text), ['周深', ' Zhou']);
       expect(leaves.every((l) => l.recognizer == tap), isTrue);
     });
+
+    test('handles surrogate-pair CJK Extension B characters cleanly', () {
+      const extB = 'A\u{20000}B';
+      final s = cjkSpan(extB, ts(15, w: w700));
+      expect(s.toPlainText(), extB);
+      expect(runs(s), [
+        ('A', w700),
+        ('\u{20000}', FontWeight.w500),
+        ('B', w700),
+      ]);
+    });
   });
 
   testWidgets(
