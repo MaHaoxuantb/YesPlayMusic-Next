@@ -41,9 +41,15 @@ String commentTime(int ms, AppLocalizations l) {
       : l.dateYearMonthDay(t.year, t.month, t.day);
 }
 
+Color _fg(bool onLight, double a) =>
+    onLight ? P.ink.withValues(alpha: a) : wa(a);
+
+Color _fgSolid(bool onLight) => onLight ? P.ink : white;
+
 class CommentsPanel extends StatefulWidget {
-  const CommentsPanel({super.key, required this.track});
+  const CommentsPanel({super.key, required this.track, this.onLight = false});
   final Track track;
+  final bool onLight;
 
   @override
   State<CommentsPanel> createState() => _CommentsPanelState();
@@ -75,6 +81,7 @@ class _CommentsPanelState extends State<CommentsPanel> {
                             ? context.l10n.commentSortHot
                             : context.l10n.commentSortLatest,
                         active: s == _sort,
+                        onLight: widget.onLight,
                         onTap: () => setState(() => _sort = s),
                       ),
                       const SizedBox(width: 16),
@@ -86,7 +93,7 @@ class _CommentsPanelState extends State<CommentsPanel> {
                           ? tx(
                               context.l10n.countComments(playsText(feed.total)),
                               13,
-                              c: wa(0.5),
+                              c: _fg(widget.onLight, 0.5),
                               align: TextAlign.end,
                             )
                           : const SizedBox.shrink(),
@@ -97,7 +104,7 @@ class _CommentsPanelState extends State<CommentsPanel> {
                         label: context.l10n.commentWrite,
                         icon: 'edit',
                         size: BtnSize.s,
-                        onCover: true,
+                        onCover: !widget.onLight,
                         onTap: () => openComposer(context, widget.track, feed),
                       ),
                     ],
@@ -121,7 +128,7 @@ class _CommentsPanelState extends State<CommentsPanel> {
           : feed.error ?? l.commentEmpty;
       return Padding(
         padding: const EdgeInsets.only(top: 12),
-        child: tx(s, 15, w: w600, c: wa(0.5)),
+        child: tx(s, 15, w: w600, c: _fg(widget.onLight, 0.5)),
       );
     }
     return ScrollEdgeFade(
@@ -141,7 +148,7 @@ class _CommentsPanelState extends State<CommentsPanel> {
                 scheduleMicrotask(feed.loadMore);
                 return Padding(
                   padding: const EdgeInsets.only(left: 44, top: 4),
-                  child: tx(l.stateLoading, 13, c: wa(0.45)),
+                  child: tx(l.stateLoading, 13, c: _fg(widget.onLight, 0.45)),
                 );
               }
               final c = feed.items[i];
@@ -150,6 +157,7 @@ class _CommentsPanelState extends State<CommentsPanel> {
                 delay: math.min(i, 8) * 30,
                 child: _CommentRow(
                   comment: c,
+                  onLight: widget.onLight,
                   onLike: feed.canLike ? () => _like(feed, c) : null,
                   onReply: feed.canPost
                       ? () => openComposer(
@@ -181,10 +189,12 @@ class _SortTab extends StatelessWidget {
   const _SortTab({
     required this.label,
     required this.active,
+    this.onLight = false,
     required this.onTap,
   });
   final String label;
   final bool active;
+  final bool onLight;
   final VoidCallback onTap;
 
   @override
@@ -192,7 +202,7 @@ class _SortTab extends StatelessWidget {
     onTap: onTap,
     builder: (_, h, _) => AnimatedDefaultTextStyle(
       duration: fast,
-      style: ts(14, w: w700, c: wa(active ? 1 : (h ? 0.75 : 0.5))),
+      style: ts(14, w: w700, c: _fg(onLight, active ? 1 : (h ? 0.75 : 0.5))),
       child: CjkText(label),
     ),
   );
@@ -200,9 +210,15 @@ class _SortTab extends StatelessWidget {
 
 /// Commenter avatar: the image if the source gives one, otherwise the first character of the name.
 class _Avatar extends StatelessWidget {
-  const _Avatar({required this.name, required this.url, this.size = 32});
+  const _Avatar({
+    required this.name,
+    required this.url,
+    this.size = 32,
+    this.onLight = false,
+  });
   final String name, url;
   final double size;
+  final bool onLight;
 
   @override
   Widget build(BuildContext context) {
@@ -212,24 +228,33 @@ class _Avatar extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: wa(0.14), shape: BoxShape.circle),
-      child: tx(first.toUpperCase(), size * 0.42, w: w700, c: wa(0.85)),
+      decoration: BoxDecoration(
+        color: onLight ? P.ink.withValues(alpha: 0.1) : wa(0.14),
+        shape: BoxShape.circle,
+      ),
+      child: tx(
+        first.toUpperCase(),
+        size * 0.42,
+        w: w700,
+        c: _fg(onLight, 0.85),
+      ),
     );
   }
 }
 
 /// The comment being replied to: a vertical line on the left, "@name:" followed by the body, at most two lines.
 class _Quote extends StatelessWidget {
-  const _Quote(this.q, {this.size = 13});
+  const _Quote(this.q, {this.size = 13, this.onLight = false});
   final m.CommentQuote q;
   final double size;
+  final bool onLight;
 
   @override
   Widget build(BuildContext context) => IntrinsicHeight(
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(width: 2, decoration: squircle(1, color: wa(0.2))),
+        Container(width: 2, decoration: squircle(1, color: _fg(onLight, 0.2))),
         const SizedBox(width: 10),
         Expanded(
           child: Padding(
@@ -240,14 +265,14 @@ class _Quote extends StatelessWidget {
                   if (q.userName.isNotEmpty)
                     TextSpan(
                       text: '@${q.userName}：',
-                      style: ts(size, w: w700, c: wa(0.6)),
+                      style: ts(size, w: w700, c: _fg(onLight, 0.6)),
                     ),
                   TextSpan(text: q.text),
                 ],
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: ts(size, w: w500, c: wa(0.6), h: 1.5),
+              style: ts(size, w: w500, c: _fg(onLight, 0.6), h: 1.5),
             ),
           ),
         ),
@@ -257,20 +282,26 @@ class _Quote extends StatelessWidget {
 }
 
 class _CommentRow extends StatelessWidget {
-  const _CommentRow({required this.comment, this.onLike, this.onReply});
+  const _CommentRow({
+    required this.comment,
+    this.onLight = false,
+    this.onLike,
+    this.onReply,
+  });
   final m.Comment comment;
+  final bool onLight;
   final VoidCallback? onLike, onReply;
 
   @override
   Widget build(BuildContext context) {
     final c = comment;
-    final likeColor = c.liked ? accent : wa(0.55);
+    final likeColor = c.liked ? accent : _fg(onLight, 0.55);
     return Padding(
       padding: const EdgeInsets.only(bottom: 28),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _Avatar(name: c.userName, url: c.userImageUrl),
+          _Avatar(name: c.userName, url: c.userImageUrl, onLight: onLight),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -282,16 +313,16 @@ class _CommentRow extends StatelessWidget {
                       : c.userName,
                   13,
                   w: w700,
-                  c: white,
+                  c: _fgSolid(onLight),
                 ),
                 const SizedBox(height: 4),
                 CjkText(
                   c.text,
-                  style: ts(14, w: w500, c: wa(0.85), h: 1.57),
+                  style: ts(14, w: w500, c: _fg(onLight, 0.85), h: 1.57),
                 ),
                 if (c.replyTo != null) ...[
                   const SizedBox(height: 8),
-                  _Quote(c.replyTo!),
+                  _Quote(c.replyTo!, onLight: onLight),
                 ],
                 const SizedBox(height: 8),
                 // Time at the bottom left, likes and reply at the bottom right
@@ -301,7 +332,7 @@ class _CommentRow extends StatelessWidget {
                       commentTime(c.time, context.l10n),
                       12,
                       w: w500,
-                      c: wa(0.45),
+                      c: _fg(onLight, 0.45),
                     ),
                     const Spacer(),
                     Tap(
@@ -330,7 +361,7 @@ class _CommentRow extends StatelessWidget {
                           context.l10n.commentReply,
                           12,
                           w: w600,
-                          c: wa(h ? 0.85 : 0.55),
+                          c: _fg(onLight, h ? 0.85 : 0.55),
                         ),
                       ),
                     ],

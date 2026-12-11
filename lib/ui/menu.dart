@@ -471,21 +471,31 @@ class _MenuPanelState extends State<_MenuPanel> {
     var idx = 0;
     final children = <Widget>[];
     if (spec.title != null) {
+      final hasSubtitle = spec.subtitle != null && spec.subtitle!.isNotEmpty;
+      final compact = !hasSubtitle && spec.cover == null;
       children.add(
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
+          padding: EdgeInsets.fromLTRB(
+            12,
+            compact ? 10 : 14,
+            12,
+            compact ? 8 : 10,
+          ),
           child: Row(
             children: [
-              if (spec.cover != null)
+              if (spec.cover != null) ...[
                 Cover(spec.cover!, w: 36, h: 36, r: spec.round ? 18 : 6),
-              const SizedBox(width: 10),
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     tx(spec.title!, 14, w: w700),
-                    const SizedBox(height: 3),
-                    tx(spec.subtitle ?? '', 12, w: w500, c: P.muted),
+                    if (hasSubtitle) ...[
+                      const SizedBox(height: 3),
+                      tx(spec.subtitle!, 12, w: w500, c: P.muted),
+                    ],
                   ],
                 ),
               ),

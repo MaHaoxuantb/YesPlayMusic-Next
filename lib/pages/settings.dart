@@ -324,7 +324,7 @@ class _Section extends StatelessWidget {
           const SizedBox(height: 10),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(19),
             decoration: squircle(24, color: P.surface),
             child: child,
           ),
@@ -1101,7 +1101,7 @@ class _About extends StatelessWidget {
     final a = Analytics.instance;
     final l = context.l10n;
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(19),
       decoration: squircle(24, color: P.surface),
       child: ListenableBuilder(
         listenable: Listenable.merge([u, a]),
@@ -2953,7 +2953,7 @@ class _EmptyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(19),
       decoration: squircle(
         24,
         side: BorderSide(color: P.dark ? wa(0.08) : ba(0.08)),

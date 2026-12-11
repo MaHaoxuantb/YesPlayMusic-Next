@@ -54,7 +54,7 @@ class NowPlayingPage extends StatelessWidget {
       body = Padding(
         key: ValueKey('comments-${t.key}'),
         padding: const EdgeInsets.only(top: 228),
-        child: CommentsPanel(track: t),
+        child: CommentsPanel(track: t, onLight: builtInLight),
       );
     } else if (tab == NpTab.similar) {
       final list = app.similarTo(t);
@@ -246,7 +246,8 @@ class NowPlayingPage extends StatelessWidget {
               flexibleWidth: true,
               onTap: (i) => app.playQueueAt(app.index + 1 + i),
             ),
-            'slot.comments': (_) => CommentsPanel(track: t),
+            'slot.comments': (_) =>
+                CommentsPanel(track: t, onLight: onLightSlot),
             'slot.similar': (ctx) {
               final list = app.similarTo(t);
               return _NpList(
