@@ -1,11 +1,39 @@
 // Soft gradient fade at the scrollable edges of a list or scroll view.
-// Uses ShaderMask(BlendMode.dstIn) so it blends cleanly over any background
-// (dark/light theme, album cover color, frosted surfaces) without solid-color seams.
+//
+// When the scrollable sits over a known opaque background (via [fadeColor] or
+// an ancestor [ScrollFadeSurface]), paints thin edge-only gradient overlays in a
+// foreground CustomPainter — zero saveLayer, zero offscreen texture allocation,
+// and zero widget rebuilds while scrolling. When the background is non-solid
+// (e.g. a cover wash gradient, blurred artwork, or custom skin shell template),
+// falls back to ShaderMask(BlendMode.dstIn) so it blends without seams.
 
 import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+
+/// Declares the solid background color underneath descendant [ScrollEdgeFade]
+/// widgets so they can paint cheap edge overlays instead of full-viewport
+/// `ShaderMask` (`saveLayer`) passes.
+///
+/// Pass `color: null` when the background is non-solid (gradient, blurred
+/// cover, or custom appearance shell template) to force the alpha-mask path.
+class ScrollFadeSurface extends InheritedWidget {
+  const ScrollFadeSurface({
+    super.key,
+    required this.color,
+    required super.child,
+  });
+
+  final Color? color;
+
+  static Color? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ScrollFadeSurface>()?.color;
+
+  @override
+  bool updateShouldNotify(ScrollFadeSurface oldWidget) =>
+      oldWidget.color != color;
+}
 
 /// Wraps a scrollable widget and fades its start and/or end edges whenever
 /// there is scrollable content overflowing past that edge.
@@ -20,6 +48,7 @@ class ScrollEdgeFade extends StatefulWidget {
     this.fadeStart = true,
     this.fadeEnd = true,
     this.fadeSize = 24,
+    this.fadeColor,
   });
 
   final Widget child;
@@ -35,6 +64,11 @@ class ScrollEdgeFade extends StatefulWidget {
 
   /// Maximum width/height of the fade gradient in logical pixels.
   final double fadeSize;
+
+  /// Optional explicit solid background color to paint edge overlays with.
+  /// When omitted, inherits from the nearest [ScrollFadeSurface] (falling back
+  /// to `ShaderMask` when none is set or the color is not opaque).
+  final Color? fadeColor;
 
   static const _opaque = Color(0xFFFFFFFF);
 
@@ -168,6 +202,50 @@ class ScrollEdgeFadeState extends State<ScrollEdgeFade> {
 
   @override
   Widget build(BuildContext context) {
+    final resolvedColor =
+        widget.fadeColor ?? ScrollFadeSurface.maybeOf(context);
+    final useOverlay = resolvedColor != null && resolvedColor.a == 1.0;
+
+    final Widget body;
+    if (useOverlay) {
+      // Fast path: paint thin start/end gradient strips in a foreground
+      // painter driven directly by `_edges` — no saveLayer and no widget
+      // rebuilds during scrolling.
+      body = CustomPaint(
+        foregroundPainter: _ScrollEdgeOverlayPainter(
+          edges: _edges,
+          axis: widget.axis,
+          fadeSize: widget.fadeSize,
+          fadeStart: widget.fadeStart,
+          fadeEnd: widget.fadeEnd,
+          color: resolvedColor,
+        ),
+        child: KeyedSubtree(key: _childKey, child: widget.child),
+      );
+    } else {
+      body = ValueListenableBuilder<({double start, double end})>(
+        valueListenable: _edges,
+        child: widget.child,
+        builder: (_, edges, child) {
+          final start = widget.fadeStart ? edges.start : 0.0;
+          final end = widget.fadeEnd ? edges.end : 0.0;
+          final keyedChild = KeyedSubtree(key: _childKey, child: child!);
+          if (start <= 0 && end <= 0) return keyedChild;
+          return ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (bounds) => ScrollEdgeFade.buildGradient(
+              axis: widget.axis,
+              bounds: bounds,
+              fadeSize: widget.fadeSize,
+              start: start,
+              end: end,
+            ).createShader(bounds),
+            child: keyedChild,
+          );
+        },
+      );
+    }
+
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
         if (n.depth == 0 && n.metrics.axis == widget.axis) {
@@ -182,28 +260,78 @@ class ScrollEdgeFadeState extends State<ScrollEdgeFade> {
           }
           return false;
         },
-        child: ValueListenableBuilder<({double start, double end})>(
-          valueListenable: _edges,
-          child: widget.child,
-          builder: (_, edges, child) {
-            final start = widget.fadeStart ? edges.start : 0.0;
-            final end = widget.fadeEnd ? edges.end : 0.0;
-            final keyedChild = KeyedSubtree(key: _childKey, child: child!);
-            if (start <= 0 && end <= 0) return keyedChild;
-            return ShaderMask(
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (bounds) => ScrollEdgeFade.buildGradient(
-                axis: widget.axis,
-                bounds: bounds,
-                fadeSize: widget.fadeSize,
-                start: start,
-                end: end,
-              ).createShader(bounds),
-              child: keyedChild,
-            );
-          },
-        ),
+        child: body,
       ),
     );
   }
+}
+
+class _ScrollEdgeOverlayPainter extends CustomPainter {
+  _ScrollEdgeOverlayPainter({
+    required this.edges,
+    required this.axis,
+    required this.fadeSize,
+    required this.fadeStart,
+    required this.fadeEnd,
+    required this.color,
+  }) : super(repaint: edges);
+
+  final ValueNotifier<({double start, double end})> edges;
+  final Axis axis;
+  final double fadeSize;
+  final bool fadeStart;
+  final bool fadeEnd;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final v = edges.value;
+    final start = fadeStart ? v.start.clamp(0.0, 1.0) : 0.0;
+    final end = fadeEnd ? v.end.clamp(0.0, 1.0) : 0.0;
+    if (start <= 0 && end <= 0) return;
+    final vertical = axis == Axis.vertical;
+    final length = vertical ? size.height : size.width;
+    if (length <= 0 || fadeSize <= 0) return;
+    final maxFade = math.min(fadeSize, length / 2);
+    final transparent = color.withValues(alpha: 0.0);
+
+    if (start > 0) {
+      final rect = vertical
+          ? Rect.fromLTWH(0, 0, size.width, maxFade)
+          : Rect.fromLTWH(0, 0, maxFade, size.height);
+      final gradient = LinearGradient(
+        begin: vertical ? Alignment.topCenter : Alignment.centerLeft,
+        end: vertical ? Alignment.bottomCenter : Alignment.centerRight,
+        colors: [
+          color.withValues(alpha: start),
+          transparent,
+        ],
+      );
+      canvas.drawRect(rect, Paint()..shader = gradient.createShader(rect));
+    }
+
+    if (end > 0) {
+      final rect = vertical
+          ? Rect.fromLTWH(0, size.height - maxFade, size.width, maxFade)
+          : Rect.fromLTWH(size.width - maxFade, 0, maxFade, size.height);
+      final gradient = LinearGradient(
+        begin: vertical ? Alignment.topCenter : Alignment.centerLeft,
+        end: vertical ? Alignment.bottomCenter : Alignment.centerRight,
+        colors: [
+          transparent,
+          color.withValues(alpha: end),
+        ],
+      );
+      canvas.drawRect(rect, Paint()..shader = gradient.createShader(rect));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ScrollEdgeOverlayPainter old) =>
+      old.axis != axis ||
+      old.fadeSize != fadeSize ||
+      old.fadeStart != fadeStart ||
+      old.fadeEnd != fadeEnd ||
+      old.color != color ||
+      !identical(old.edges, edges);
 }

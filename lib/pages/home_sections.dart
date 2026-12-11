@@ -775,19 +775,10 @@ class _ShelfState extends State<Shelf> {
             fit: OverflowBoxFit.deferToChild,
             minWidth: c.maxWidth + bleed * 2,
             maxWidth: c.maxWidth + bleed * 2,
-            child: ShaderMask(
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (r) => LinearGradient(
-                colors: [
-                  _prev ? const Color(0x00FFFFFF) : const Color(0xFFFFFFFF),
-                  const Color(0xFFFFFFFF),
-                  const Color(0xFFFFFFFF),
-                  scrolls && _next
-                      ? const Color(0x00FFFFFF)
-                      : const Color(0xFFFFFFFF),
-                ],
-                stops: [0, fade / r.width, 1 - fade / r.width, 1],
-              ).createShader(r),
+            child: ScrollEdgeFade(
+              axis: Axis.horizontal,
+              fadeSize: fade,
+              fadeEnd: scrolls,
               child: SingleChildScrollView(
                 controller: _c,
                 scrollDirection: Axis.horizontal,
@@ -955,12 +946,10 @@ class CategoryCards extends StatefulWidget {
 class _CategoryCardsState extends State<CategoryCards> {
   final _c = ScrollController();
   final _on = GlobalKey();
-  bool _prev = false, _next = false;
 
   @override
   void initState() {
     super.initState();
-    _c.addListener(_edges);
     WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(false));
   }
 
@@ -978,22 +967,9 @@ class _CategoryCardsState extends State<CategoryCards> {
     super.dispose();
   }
 
-  void _edges() {
-    if (!_c.hasClients) return;
-    final p = _c.position;
-    final prev = p.pixels > 1, next = p.pixels < p.maxScrollExtent - 1;
-    if (prev != _prev || next != _next) {
-      setState(() {
-        _prev = prev;
-        _next = next;
-      });
-    }
-  }
-
   /// Scrolls the selected card into view (e.g. after picking a later channel from the expanded panel).
   void _reveal(bool animate) {
     if (!mounted) return;
-    _edges();
     final c = _on.currentContext;
     if (c == null || widget.expanded) return;
     Scrollable.ensureVisible(
@@ -1047,17 +1023,9 @@ class _CategoryCardsState extends State<CategoryCards> {
       child: Row(
         children: [
           Expanded(
-            child: ShaderMask(
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (r) => LinearGradient(
-                colors: [
-                  _prev ? const Color(0x00FFFFFF) : const Color(0xFFFFFFFF),
-                  const Color(0xFFFFFFFF),
-                  const Color(0xFFFFFFFF),
-                  _next ? const Color(0x00FFFFFF) : const Color(0xFFFFFFFF),
-                ],
-                stops: [0, fade / r.width, 1 - fade / r.width, 1],
-              ).createShader(r),
+            child: ScrollEdgeFade(
+              axis: Axis.horizontal,
+              fadeSize: fade,
               child: SingleChildScrollView(
                 controller: _c,
                 scrollDirection: Axis.horizontal,

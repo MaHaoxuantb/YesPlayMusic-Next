@@ -151,6 +151,7 @@ class _DiagnosticsViewState extends State<_DiagnosticsView> {
                   decoration: squircle(12, color: P.surface),
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: ScrollEdgeFade(
+                    fadeColor: P.surface,
                     child: SingleChildScrollView(
                       controller: _scroll,
                       padding: const EdgeInsets.symmetric(

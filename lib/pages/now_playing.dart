@@ -123,99 +123,109 @@ class NowPlayingPage extends StatelessWidget {
         final bg = npCfg.background == NowPlayingBackground.solid
             ? P.ground
             : pal.deep;
-        final builtIn = ColoredBox(
-          color: bg,
-          child: ClipRect(
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final centered = npCfg.layout == NowPlayingLayout.centered;
-                final lyricsFirst =
-                    npCfg.layout == NowPlayingLayout.lyricsFirst;
-                return Stack(
-                  children: [
-                    if (npCfg.background == NowPlayingBackground.coverBlur &&
-                        t.cover.isNotEmpty)
-                      Positioned.fill(
-                        child: ImageFiltered(
-                          imageFilter: ImageFilter.blur(sigmaX: 48, sigmaY: 48),
-                          child: ColorFiltered(
-                            colorFilter: ColorFilter.mode(
-                              ba(0.45),
-                              BlendMode.darken,
+        final hasCoverBlur =
+            npCfg.background == NowPlayingBackground.coverBlur &&
+            t.cover.isNotEmpty;
+        final lyricsFirstLayout = npCfg.layout == NowPlayingLayout.lyricsFirst;
+        final builtIn = ScrollFadeSurface(
+          color: hasCoverBlur || lyricsFirstLayout ? null : bg,
+          child: ColoredBox(
+            color: bg,
+            child: ClipRect(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final centered = npCfg.layout == NowPlayingLayout.centered;
+                  final lyricsFirst =
+                      npCfg.layout == NowPlayingLayout.lyricsFirst;
+                  return Stack(
+                    children: [
+                      if (npCfg.background == NowPlayingBackground.coverBlur &&
+                          t.cover.isNotEmpty)
+                        Positioned.fill(
+                          child: ImageFiltered(
+                            imageFilter: ImageFilter.blur(
+                              sigmaX: 48,
+                              sigmaY: 48,
                             ),
-                            child: Cover(t.cover, r: 0, scale: 1.15),
+                            child: ColorFiltered(
+                              colorFilter: ColorFilter.mode(
+                                ba(0.45),
+                                BlendMode.darken,
+                              ),
+                              child: Cover(t.cover, r: 0, scale: 1.15),
+                            ),
                           ),
                         ),
+                      // Tilted cover / MV on the right (hidden in centered layout, toned down in lyricsFirst)
+                      if (!centered)
+                        if (lyricsFirst)
+                          Positioned.fill(
+                            child: Opacity(
+                              opacity: 0.35,
+                              child: Stack(
+                                children: [
+                                  _Art(
+                                    track: t,
+                                    playing: app.playing,
+                                    back: app.skippedBack,
+                                    stageSize: box.biggest,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                        else
+                          _Art(
+                            track: t,
+                            playing: app.playing,
+                            back: app.skippedBack,
+                            stageSize: box.biggest,
+                          ),
+                      // The title bar area at the top can drag the window (beneath _TopBar so buttons stay clickable)
+                      const Positioned(
+                        left: 0,
+                        right: 0,
+                        top: 0,
+                        height: 80,
+                        child: DragWindow(),
                       ),
-                    // Tilted cover / MV on the right (hidden in centered layout, toned down in lyricsFirst)
-                    if (!centered)
-                      if (lyricsFirst)
+                      if (centered)
                         Positioned.fill(
-                          child: Opacity(
-                            opacity: 0.35,
-                            child: Stack(
-                              children: [
-                                _Art(
-                                  track: t,
-                                  playing: app.playing,
-                                  back: app.skippedBack,
-                                  stageSize: box.biggest,
+                          bottom: 110,
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 780),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 40,
                                 ),
-                              ],
+                                child: left,
+                              ),
                             ),
                           ),
                         )
                       else
-                        _Art(
-                          track: t,
-                          playing: app.playing,
-                          back: app.skippedBack,
-                          stageSize: box.biggest,
+                        Positioned(
+                          left: 40,
+                          top: 0,
+                          bottom: 110,
+                          width: lyricsFirst
+                              ? (box.maxWidth - 80).clamp(520, 960)
+                              : 780,
+                          child: left,
                         ),
-                    // The title bar area at the top can drag the window (beneath _TopBar so buttons stay clickable)
-                    const Positioned(
-                      left: 0,
-                      right: 0,
-                      top: 0,
-                      height: 80,
-                      child: DragWindow(),
-                    ),
-                    if (centered)
-                      Positioned.fill(
-                        bottom: 110,
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 780),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 40,
-                              ),
-                              child: left,
-                            ),
-                          ),
-                        ),
-                      )
-                    else
-                      Positioned(
+                      const _TopBar(),
+                      const Positioned(
                         left: 40,
-                        top: 0,
-                        bottom: 110,
-                        width: lyricsFirst
-                            ? (box.maxWidth - 80).clamp(520, 960)
-                            : 780,
-                        child: left,
+                        right: 40,
+                        bottom: 32,
+                        height: 240,
+                        child: TipScope(child: _BottomBar()),
                       ),
-                    const _TopBar(),
-                    const Positioned(
-                      left: 40,
-                      right: 40,
-                      bottom: 32,
-                      height: 240,
-                      child: TipScope(child: _BottomBar()),
-                    ),
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         );

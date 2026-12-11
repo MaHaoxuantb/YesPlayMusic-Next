@@ -302,11 +302,16 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         shellTpl != null &&
         templateContainsType(shellTpl.root, 'window.buttons');
     final underlay = full || app.path.startsWith('/settings')
-        ? builtInBody
+        ? ScrollFadeSurface(color: P.ground, child: builtInBody)
         : SkinSurface(
             surface: 'shell',
-            slots: {'slot.page': (_) => const PageHost()},
-            fallback: builtInBody,
+            // Custom appearance shell templates may paint non-solid backgrounds
+            // (images, gradients, glass), so keep ShaderMask for them.
+            slots: {
+              'slot.page': (_) =>
+                  const ScrollFadeSurface(color: null, child: PageHost()),
+            },
+            fallback: ScrollFadeSurface(color: P.ground, child: builtInBody),
           );
     return Container(
       color: P.ground,

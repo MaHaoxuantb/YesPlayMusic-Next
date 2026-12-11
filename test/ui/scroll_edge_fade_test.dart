@@ -397,5 +397,105 @@ void main() {
       expect(innerState.effectiveEdges.end, 0.0);
       expect(outerState.effectiveEdges.start, 0.0);
     });
+
+    testWidgets(
+      'uses foreground overlay painter without ShaderMask when ScrollFadeSurface is opaque',
+      (tester) async {
+        final controller = ScrollController();
+        addTearDown(controller.dispose);
+
+        await tester.pumpWidget(
+          wrap(
+            ScrollFadeSurface(
+              color: const Color(0xFF0B0B0D),
+              child: SizedBox(
+                width: 300,
+                height: 200,
+                child: ScrollEdgeFade(
+                  fadeSize: 24,
+                  child: ListView.builder(
+                    controller: controller,
+                    itemCount: 20,
+                    itemExtent: 40,
+                    itemBuilder: (_, i) => Text('Item $i'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(find.byType(ShaderMask), findsNothing);
+        final state = tester.state<ScrollEdgeFadeState>(
+          find.byType(ScrollEdgeFade),
+        );
+        expect(state.effectiveEdges.start, 0.0);
+        expect(state.effectiveEdges.end, 1.0);
+
+        controller.jumpTo(120);
+        await tester.pump();
+        expect(find.byType(ShaderMask), findsNothing);
+        expect(state.effectiveEdges.start, 1.0);
+        expect(state.effectiveEdges.end, 1.0);
+      },
+    );
+
+    testWidgets(
+      'falls back to ShaderMask when ScrollFadeSurface is null or translucent',
+      (tester) async {
+        final controller = ScrollController();
+        addTearDown(controller.dispose);
+
+        await tester.pumpWidget(
+          wrap(
+            ScrollFadeSurface(
+              color: const Color(0xFF0B0B0D),
+              child: ScrollFadeSurface(
+                color: null,
+                child: SizedBox(
+                  width: 300,
+                  height: 200,
+                  child: ScrollEdgeFade(
+                    fadeSize: 24,
+                    child: ListView.builder(
+                      controller: controller,
+                      itemCount: 20,
+                      itemExtent: 40,
+                      itemBuilder: (_, i) => Text('Item $i'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(find.byType(ShaderMask), findsOneWidget);
+
+        await tester.pumpWidget(
+          wrap(
+            ScrollFadeSurface(
+              color: const Color(0x800B0B0D),
+              child: SizedBox(
+                width: 300,
+                height: 200,
+                child: ScrollEdgeFade(
+                  fadeSize: 24,
+                  child: ListView.builder(
+                    controller: controller,
+                    itemCount: 20,
+                    itemExtent: 40,
+                    itemBuilder: (_, i) => Text('Item $i'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(find.byType(ShaderMask), findsOneWidget);
+      },
+    );
   });
 }

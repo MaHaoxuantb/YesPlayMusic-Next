@@ -572,6 +572,7 @@ class _MenuPanelState extends State<_MenuPanel> {
           ),
           child: ScrollEdgeFade(
             fadeSize: 16,
+            fadeColor: P.dark ? const Color(0xFF17171A) : white,
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,

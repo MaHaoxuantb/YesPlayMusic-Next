@@ -7,6 +7,7 @@ import '../l10n/l10n.dart';
 import '../theme.dart';
 import 'buttons.dart';
 import 'modal_depth.dart';
+import 'scroll_edge_fade.dart';
 
 // ───────────── Text dialog ─────────────
 
@@ -117,7 +118,12 @@ VoidCallback showDialogCard(
                           ],
                         ),
                         const SizedBox(height: 16),
-                        Flexible(child: body(close)),
+                        Flexible(
+                          child: ScrollFadeSurface(
+                            color: P.dark ? P.surface : P.ground,
+                            child: body(close),
+                          ),
+                        ),
                       ],
                     ),
                   ),
